@@ -1,138 +1,1094 @@
 {
-  "MA0139_1": {
-    "base_id": "MA0139",
-    "class": [
-      "C2H2 zinc finger factors"
-    ],
-    "collection": "CORE",
-    "comment": "TF has several motif variants.",
-    "family": [
-      "More than 3 adjacent zinc fingers"
-    ],
-    "matrix_id": "MA0139.1",
-    "medline": [
-      "17512414"
-    ],
-    "name": "CTCF",
-    "pazar_tf_id": [],
-    "pazar_tf_ids": [],
-    "pfm": {
-      "A": [
-        87.0,
-        167.0,
-        281.0,
-        56.0,
-        8.0,
-        744.0,
-        40.0,
-        107.0,
-        851.0,
-        5.0,
-        333.0,
-        54.0,
-        12.0,
-        56.0,
-        104.0,
-        372.0,
-        82.0,
-        117.0,
-        402.0
+  "classical-em-values": {
+    "by_hand": {
+      "start": {
+        "mu": [
+          1.0,
+          0.0
+        ],
+        "pi": [
+          0.5,
+          0.5
+        ],
+        "sd": [
+          1.0,
+          1.0
+        ]
+      },
+      "steps": [
+        {
+          "E_step_responsibilities": [
+            0.3775,
+            0.3775,
+            0.3775,
+            0.3775,
+            0.6225,
+            0.3775,
+            0.3775,
+            0.3775,
+            0.3775,
+            0.3775
+          ],
+          "M_step": {
+            "effective_n": [
+              4.0203,
+              5.9797
+            ],
+            "mu": [
+              0.1548,
+              0.0631
+            ],
+            "pi": [
+              0.402,
+              0.598
+            ],
+            "sd": [
+              0.3617,
+              0.2432
+            ]
+          },
+          "iteration": 1,
+          "log_likelihood": -11.3801,
+          "params_before": {
+            "mu": [
+              1.0,
+              0.0
+            ],
+            "pi": [
+              0.5,
+              0.5
+            ],
+            "sd": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "E_step_responsibilities": [
+            0.299,
+            0.299,
+            0.299,
+            0.299,
+            0.9801,
+            0.299,
+            0.299,
+            0.299,
+            0.299,
+            0.299
+          ],
+          "M_step": {
+            "effective_n": [
+              3.6714,
+              6.3286
+            ],
+            "mu": [
+              0.267,
+              0.0031
+            ],
+            "pi": [
+              0.3671,
+              0.6329
+            ],
+            "sd": [
+              0.4424,
+              0.056
+            ]
+          },
+          "iteration": 2,
+          "log_likelihood": -0.8022,
+          "params_before": {
+            "mu": [
+              0.1548,
+              0.0631
+            ],
+            "pi": [
+              0.402,
+              0.598
+            ],
+            "sd": [
+              0.3617,
+              0.2432
+            ]
+          }
+        }
       ],
-      "C": [
-        291.0,
-        145.0,
-        49.0,
-        800.0,
-        903.0,
-        13.0,
-        528.0,
-        433.0,
-        11.0,
-        0.0,
-        3.0,
-        12.0,
-        0.0,
-        8.0,
-        733.0,
-        13.0,
-        482.0,
-        322.0,
-        181.0
+      "true_labels": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
-      "G": [
-        76.0,
-        414.0,
-        449.0,
-        21.0,
+      "values": [
         0.0,
-        65.0,
-        334.0,
-        48.0,
-        32.0,
-        903.0,
-        566.0,
-        504.0,
-        890.0,
-        775.0,
-        5.0,
-        507.0,
-        307.0,
-        73.0,
-        266.0
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
       ],
-      "T": [
-        459.0,
-        187.0,
-        134.0,
-        36.0,
-        2.0,
-        91.0,
-        11.0,
-        324.0,
-        18.0,
-        3.0,
-        9.0,
-        341.0,
-        8.0,
-        71.0,
-        67.0,
-        17.0,
-        37.0,
-        396.0,
-        59.0
+      "window_centers": [
+        142475437,
+        135730370,
+        119598331,
+        91253443,
+        142472081,
+        102728100,
+        33376100,
+        46816100,
+        47472100,
+        24526100
       ]
     },
-    "pubmed_ids": [
-      "17512414"
-    ],
-    "remap_tf_name": "CTCF",
-    "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0139.1.svg",
-    "sites_url": null,
-    "species": [
+    "full_fit": {
+      "agreement_with_peak_labels": 0.5,
+      "final_log_likelihood": NaN,
+      "fraction_with_responsibility_between_0.1_and_0.9": 0.0,
+      "iterations_to_converge": 200,
+      "log_likelihood_first_five": [
+        -9216.38,
+        -3460.83,
+        -3404.12,
+        -3127.75,
+        -2942.69
+      ],
+      "mu": [
+        NaN,
+        NaN
+      ],
+      "pi": [
+        NaN,
+        NaN
+      ],
+      "sd": [
+        NaN,
+        NaN
+      ]
+    },
+    "kmeans_on_same_values": {
+      "agreement_with_peak_labels": 0.5377,
+      "centers": [
+        -0.0,
+        1.138
+      ],
+      "note": "k-means gives every window a 0 or 1, with no middle"
+    },
+    "real_data": {
+      "core_kmer": "GCCACC",
+      "feature": "occurrences of GCCACC or its reverse complement in a 200 bp window",
+      "max_count": 7,
+      "mean_in_background": 0.1715,
+      "mean_in_peaks": 0.2624,
+      "revcomp": "GGTGGC",
+      "sd_in_background": 0.4261,
+      "sd_in_peaks": 0.5299,
+      "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+      "true_mixing_proportion": 0.5,
+      "windows": 5282
+    }
+  },
+  "classical-hmm-values": {
+    "real_model": {
+      "baum_welch_iterations": 25,
+      "bin_size_bp": 200,
+      "bins_on_chr8": 725693,
+      "bins_used_for_training": 215975,
+      "bins_with_any_mark": 131077,
+      "emission_probabilities": {
+        "state 1": {
+          "CTCF": 0.053,
+          "H3K27ac": 0.0,
+          "H3K27me3": 0.0,
+          "H3K4me1": 0.0,
+          "H3K4me3": 0.049
+        },
+        "state 2": {
+          "CTCF": 0.006,
+          "H3K27ac": 0.0,
+          "H3K27me3": 0.905,
+          "H3K4me1": 0.0,
+          "H3K4me3": 0.0
+        },
+        "state 3": {
+          "CTCF": 0.045,
+          "H3K27ac": 0.0,
+          "H3K27me3": 0.0,
+          "H3K4me1": 0.97,
+          "H3K4me3": 0.071
+        },
+        "state 4": {
+          "CTCF": 0.037,
+          "H3K27ac": 0.967,
+          "H3K27me3": 0.0,
+          "H3K4me1": 0.714,
+          "H3K4me3": 0.0
+        },
+        "state 5": {
+          "CTCF": 0.063,
+          "H3K27ac": 0.921,
+          "H3K27me3": 0.0,
+          "H3K4me1": 0.844,
+          "H3K4me3": 0.989
+        },
+        "state 6": {
+          "CTCF": 0.074,
+          "H3K27ac": 0.155,
+          "H3K27me3": 0.864,
+          "H3K4me1": 0.469,
+          "H3K4me3": 0.368
+        }
+      },
+      "log_likelihood_first": -686229.2,
+      "log_likelihood_last": -170676.7,
+      "marks": {
+        "CTCF": "ENCFF072BUT",
+        "H3K27ac": "ENCFF282FCC",
+        "H3K27me3": "ENCFF139GNZ",
+        "H3K4me1": "ENCFF090TSM",
+        "H3K4me3": "ENCFF193OXS"
+      },
+      "n_states": 6,
+      "note": "the model produced states and emission probabilities; every biological name for them is added by a person afterwards",
+      "self_transition_probability": {
+        "state 1": 0.937,
+        "state 2": 0.968,
+        "state 3": 0.81,
+        "state 4": 0.801,
+        "state 5": 0.872,
+        "state 6": 0.747
+      },
+      "source": "ENCODE HCT116 peak calls, chr8 only",
+      "state_occupancy": {
+        "state 1": 0.3924,
+        "state 2": 0.3878,
+        "state 3": 0.0868,
+        "state 4": 0.0684,
+        "state 5": 0.0535,
+        "state 6": 0.011
+      }
+    },
+    "teaching_model": {
+      "emission_present": {
+        "enhancer": 0.8,
+        "quiescent": 0.05
+      },
+      "forward_cells": [
+        {
+          "alpha": [
+            0.04,
+            0.16
+          ],
+          "bin": 1,
+          "observation": 1,
+          "running_total": 0.2
+        },
+        {
+          "alpha": [
+            0.0042,
+            0.0928
+          ],
+          "bin": 2,
+          "observation": 1,
+          "running_total": 0.097
+        },
+        {
+          "alpha": [
+            0.030039,
+            0.013076
+          ],
+          "bin": 3,
+          "observation": 0,
+          "running_total": 0.043115
+        },
+        {
+          "alpha": [
+            0.0015479,
+            0.00972568
+          ],
+          "bin": 4,
+          "observation": 1,
+          "running_total": 0.01127358
+        },
+        {
+          "alpha": [
+            0.00021554,
+            0.00557021
+          ],
+          "bin": 5,
+          "observation": 1,
+          "running_total": 0.00578575
+        },
+        {
+          "alpha": [
+            0.0017718,
+            0.00078414
+          ],
+          "bin": 6,
+          "observation": 0,
+          "running_total": 0.00255594
+        }
+      ],
+      "forward_total_by_enumerating_all_paths": 0.0025559382,
+      "forward_total_probability": 0.0025559382,
+      "n_paths_enumerated": 64,
+      "observation_meaning": "1 = an H3K27ac peak overlaps the bin",
+      "observations": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "start": [
+        0.8,
+        0.2
+      ],
+      "states": [
+        "quiescent",
+        "enhancer"
+      ],
+      "transitions": [
+        [
+          0.9,
+          0.1
+        ],
+        [
+          0.3,
+          0.7
+        ]
+      ],
+      "viterbi_cells": [
+        {
+          "backpointer": null,
+          "bin": 1,
+          "delta": [
+            0.04,
+            0.16
+          ],
+          "observation": 1
+        },
+        {
+          "backpointer": [
+            "enhancer",
+            "enhancer"
+          ],
+          "bin": 2,
+          "delta": [
+            0.0024,
+            0.0896
+          ],
+          "observation": 1
+        },
+        {
+          "backpointer": [
+            "enhancer",
+            "enhancer"
+          ],
+          "bin": 3,
+          "delta": [
+            0.025536,
+            0.012544
+          ],
+          "observation": 0
+        },
+        {
+          "backpointer": [
+            "quiescent",
+            "enhancer"
+          ],
+          "bin": 4,
+          "delta": [
+            0.00114912,
+            0.00702464
+          ],
+          "observation": 1
+        },
+        {
+          "backpointer": [
+            "enhancer",
+            "enhancer"
+          ],
+          "bin": 5,
+          "delta": [
+            0.00010537,
+            0.0039338
+          ],
+          "observation": 1
+        },
+        {
+          "backpointer": [
+            "enhancer",
+            "enhancer"
+          ],
+          "bin": 6,
+          "delta": [
+            0.00112113,
+            0.00055073
+          ],
+          "observation": 0
+        }
+      ],
+      "viterbi_path": [
+        "enhancer",
+        "enhancer",
+        "enhancer",
+        "enhancer",
+        "enhancer",
+        "quiescent"
+      ],
+      "viterbi_path_probability": 0.0011211325,
+      "viterbi_share_of_total": 0.438638
+    }
+  },
+  "classical-knn-values": {
+    "curse_note": "distances computed between real chr8 windows; only the number of real k-mer features changes",
+    "curse_of_dimensionality": [
       {
-        "name": "Homo sapiens",
-        "tax_id": 9606
+        "features": 1,
+        "mean_contrast_ratio": 0.962,
+        "mean_farthest": 9.31,
+        "mean_nearest": 4.744
+      },
+      {
+        "features": 2,
+        "mean_contrast_ratio": 2.106,
+        "mean_farthest": 6.714,
+        "mean_nearest": 2.162
+      },
+      {
+        "features": 4,
+        "mean_contrast_ratio": 18.822,
+        "mean_farthest": 43.584,
+        "mean_nearest": 2.199
+      },
+      {
+        "features": 8,
+        "mean_contrast_ratio": 5.266,
+        "mean_farthest": 16.019,
+        "mean_nearest": 2.565
+      },
+      {
+        "features": 16,
+        "mean_contrast_ratio": 13.929,
+        "mean_farthest": 18.46,
+        "mean_nearest": 1.463
+      },
+      {
+        "features": 32,
+        "mean_contrast_ratio": 8.992,
+        "mean_farthest": 19.645,
+        "mean_nearest": 2.816
+      },
+      {
+        "features": 64,
+        "mean_contrast_ratio": 6.472,
+        "mean_farthest": 41.414,
+        "mean_nearest": 5.999
+      },
+      {
+        "features": 136,
+        "mean_contrast_ratio": 2.52,
+        "mean_farthest": 37.716,
+        "mean_nearest": 11.0
+      },
+      {
+        "features": 300,
+        "mean_contrast_ratio": 1.102,
+        "mean_farthest": 38.014,
+        "mean_nearest": 18.325
+      },
+      {
+        "features": 800,
+        "mean_contrast_ratio": 1.008,
+        "mean_farthest": 64.987,
+        "mean_nearest": 32.646
+      },
+      {
+        "features": 2080,
+        "mean_contrast_ratio": 1.379,
+        "mean_farthest": 128.372,
+        "mean_nearest": 54.443
       }
     ],
-    "tax_group": "vertebrates",
-    "tfbs_shape_id": "133",
-    "tfe_id": [],
-    "tfe_ids": [],
-    "tffm": {
-      "base_id": "TFFM0014",
-      "experiment_name": "wgEncodeSydhTfbsCh12CtcfbIggrabPk.narrowPeak",
-      "log_p_1st_order": 87772.8,
-      "log_p_detailed": 86597.0,
-      "tffm_id": "TFFM0014.1",
-      "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0014.1/",
-      "version": 1
-    },
-    "type": "ChIP-seq",
-    "uniprot_ids": [
-      "P49711"
+    "knn_vs_k": [
+      {
+        "accuracy": 0.5503,
+        "auroc": 0.5536,
+        "k": 1
+      },
+      {
+        "accuracy": 0.5469,
+        "auroc": 0.5828,
+        "k": 3
+      },
+      {
+        "accuracy": 0.565,
+        "auroc": 0.6044,
+        "k": 5
+      },
+      {
+        "accuracy": 0.5777,
+        "auroc": 0.617,
+        "k": 11
+      },
+      {
+        "accuracy": 0.579,
+        "auroc": 0.6292,
+        "k": 25
+      },
+      {
+        "accuracy": 0.5629,
+        "auroc": 0.633,
+        "k": 51
+      },
+      {
+        "accuracy": 0.56,
+        "auroc": 0.6376,
+        "k": 101
+      },
+      {
+        "accuracy": 0.5519,
+        "auroc": 0.6437,
+        "k": 201
+      },
+      {
+        "accuracy": 0.5279,
+        "auroc": 0.6558,
+        "k": 401
+      }
     ],
-    "version": 1,
-    "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0139/versions"
+    "knn_vs_metric": {
+      "cosine on raw counts": {
+        "auprc": 0.65,
+        "auroc": 0.628
+      },
+      "euclidean on raw counts": {
+        "auprc": 0.644,
+        "auroc": 0.62
+      },
+      "euclidean on standardized counts": {
+        "auprc": 0.651,
+        "auroc": 0.629
+      },
+      "manhattan on standardized counts": {
+        "auprc": 0.656,
+        "auroc": 0.628
+      }
+    },
+    "naive_bayes": {
+      "accuracy": 0.5811,
+      "auprc": 0.642,
+      "auroc": 0.633,
+      "top_log_ratio_kmers": [
+        [
+          "GCGC",
+          0.703
+        ],
+        [
+          "CGCG",
+          0.616
+        ],
+        [
+          "AGCG",
+          0.476
+        ],
+        [
+          "CGAC",
+          0.433
+        ],
+        [
+          "CGCA",
+          0.356
+        ],
+        [
+          "CCGC",
+          0.342
+        ],
+        [
+          "CTAG",
+          0.337
+        ],
+        [
+          "CGCC",
+          0.309
+        ]
+      ]
+    },
+    "pwm_as_naive_bayes": {
+      "aligned_sites": [
+        "TGACGT",
+        "TGACGT",
+        "TGACGA",
+        "TGACGT",
+        "TGCCGT",
+        "AGACGT",
+        "TGACTT",
+        "TGACGT"
+      ],
+      "columns": [
+        {
+          "counts": {
+            "A": 1,
+            "C": 0,
+            "G": 0,
+            "T": 7
+          },
+          "log2_odds": {
+            "A": -0.848,
+            "C": -3.1699,
+            "G": -3.1699,
+            "T": 1.6881
+          },
+          "position": 1,
+          "probs": {
+            "A": 0.1389,
+            "C": 0.0278,
+            "G": 0.0278,
+            "T": 0.8056
+          }
+        },
+        {
+          "counts": {
+            "A": 0,
+            "C": 0,
+            "G": 8,
+            "T": 0
+          },
+          "log2_odds": {
+            "A": -3.1699,
+            "C": -3.1699,
+            "G": 1.8745,
+            "T": -3.1699
+          },
+          "position": 2,
+          "probs": {
+            "A": 0.0278,
+            "C": 0.0278,
+            "G": 0.9167,
+            "T": 0.0278
+          }
+        },
+        {
+          "counts": {
+            "A": 7,
+            "C": 1,
+            "G": 0,
+            "T": 0
+          },
+          "log2_odds": {
+            "A": 1.6881,
+            "C": -0.848,
+            "G": -3.1699,
+            "T": -3.1699
+          },
+          "position": 3,
+          "probs": {
+            "A": 0.8056,
+            "C": 0.1389,
+            "G": 0.0278,
+            "T": 0.0278
+          }
+        },
+        {
+          "counts": {
+            "A": 0,
+            "C": 8,
+            "G": 0,
+            "T": 0
+          },
+          "log2_odds": {
+            "A": -3.1699,
+            "C": 1.8745,
+            "G": -3.1699,
+            "T": -3.1699
+          },
+          "position": 4,
+          "probs": {
+            "A": 0.0278,
+            "C": 0.9167,
+            "G": 0.0278,
+            "T": 0.0278
+          }
+        },
+        {
+          "counts": {
+            "A": 0,
+            "C": 0,
+            "G": 7,
+            "T": 1
+          },
+          "log2_odds": {
+            "A": -3.1699,
+            "C": -3.1699,
+            "G": 1.6881,
+            "T": -0.848
+          },
+          "position": 5,
+          "probs": {
+            "A": 0.0278,
+            "C": 0.0278,
+            "G": 0.8056,
+            "T": 0.1389
+          }
+        },
+        {
+          "counts": {
+            "A": 1,
+            "C": 0,
+            "G": 0,
+            "T": 7
+          },
+          "log2_odds": {
+            "A": -0.848,
+            "C": -3.1699,
+            "G": -3.1699,
+            "T": 1.6881
+          },
+          "position": 6,
+          "probs": {
+            "A": 0.1389,
+            "C": 0.0278,
+            "G": 0.0278,
+            "T": 0.8056
+          }
+        }
+      ],
+      "equivalently": "sum of per-position log-odds = log2 P(seq | bound) - log2 P(seq | background) under positional independence, which is naive Bayes",
+      "per_position_log2_odds": [
+        1.6881,
+        1.8745,
+        1.6881,
+        1.8745,
+        1.6881,
+        1.6881
+      ],
+      "pseudocount": 0.25,
+      "query": "TGACGT",
+      "total_score_bits": 10.5014
+    },
+    "real_data": {
+      "features": 136,
+      "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+      "test_windows": 2368,
+      "train_windows": 2914,
+      "windows": 5282
+    },
+    "teaching_example": {
+      "distances_raw_units": [
+        [
+          "B4",
+          0,
+          0.5314
+        ],
+        [
+          "B6",
+          0,
+          0.5831
+        ],
+        [
+          "A6",
+          1,
+          1.0032
+        ],
+        [
+          "B5",
+          0,
+          2.0004
+        ],
+        [
+          "A4",
+          1,
+          2.0209
+        ],
+        [
+          "B2",
+          0,
+          2.523
+        ],
+        [
+          "A2",
+          1,
+          3.5037
+        ],
+        [
+          "A5",
+          1,
+          4.0
+        ],
+        [
+          "B1",
+          0,
+          4.0084
+        ],
+        [
+          "B3",
+          0,
+          5.0014
+        ],
+        [
+          "A1",
+          1,
+          5.0058
+        ],
+        [
+          "A3",
+          1,
+          6.5008
+        ]
+      ],
+      "distances_rescaled": [
+        [
+          "A6",
+          1,
+          0.1041
+        ],
+        [
+          "B5",
+          0,
+          0.1392
+        ],
+        [
+          "B4",
+          0,
+          0.1831
+        ],
+        [
+          "A5",
+          1,
+          0.2674
+        ],
+        [
+          "A2",
+          1,
+          0.2829
+        ],
+        [
+          "B6",
+          0,
+          0.3018
+        ],
+        [
+          "A4",
+          1,
+          0.3192
+        ],
+        [
+          "B3",
+          0,
+          0.3543
+        ],
+        [
+          "B1",
+          0,
+          0.3724
+        ],
+        [
+          "B2",
+          0,
+          0.3787
+        ],
+        [
+          "A1",
+          1,
+          0.4107
+        ],
+        [
+          "A3",
+          1,
+          0.4447
+        ]
+      ],
+      "note": "the two orderings differ, which is the point: the distance metric is the model",
+      "query": [
+        7.0,
+        0.56
+      ],
+      "votes_raw": [
+        {
+          "k": 1,
+          "neighbors": [
+            "B4"
+          ],
+          "prediction": 0,
+          "votes_bound": 0,
+          "votes_unbound": 1
+        },
+        {
+          "k": 3,
+          "neighbors": [
+            "B4",
+            "B6",
+            "A6"
+          ],
+          "prediction": 0,
+          "votes_bound": 1,
+          "votes_unbound": 2
+        },
+        {
+          "k": 5,
+          "neighbors": [
+            "B4",
+            "B6",
+            "A6",
+            "B5",
+            "A4"
+          ],
+          "prediction": 0,
+          "votes_bound": 2,
+          "votes_unbound": 3
+        },
+        {
+          "k": 7,
+          "neighbors": [
+            "B4",
+            "B6",
+            "A6",
+            "B5",
+            "A4",
+            "B2",
+            "A2"
+          ],
+          "prediction": 0,
+          "votes_bound": 3,
+          "votes_unbound": 4
+        }
+      ],
+      "votes_rescaled": [
+        {
+          "k": 1,
+          "neighbors": [
+            "A6"
+          ],
+          "prediction": 1,
+          "votes_bound": 1,
+          "votes_unbound": 0
+        },
+        {
+          "k": 3,
+          "neighbors": [
+            "A6",
+            "B5",
+            "B4"
+          ],
+          "prediction": 0,
+          "votes_bound": 1,
+          "votes_unbound": 2
+        },
+        {
+          "k": 5,
+          "neighbors": [
+            "A6",
+            "B5",
+            "B4",
+            "A5",
+            "A2"
+          ],
+          "prediction": 1,
+          "votes_bound": 3,
+          "votes_unbound": 2
+        },
+        {
+          "k": 7,
+          "neighbors": [
+            "A6",
+            "B5",
+            "B4",
+            "A5",
+            "A2",
+            "B6",
+            "A4"
+          ],
+          "prediction": 1,
+          "votes_bound": 4,
+          "votes_unbound": 3
+        }
+      ]
+    },
+    "teaching_points": [
+      [
+        "A1",
+        12.0,
+        0.8,
+        1
+      ],
+      [
+        "A2",
+        10.5,
+        0.72,
+        1
+      ],
+      [
+        "A3",
+        13.5,
+        0.66,
+        1
+      ],
+      [
+        "A4",
+        9.0,
+        0.85,
+        1
+      ],
+      [
+        "A5",
+        11.0,
+        0.58,
+        1
+      ],
+      [
+        "A6",
+        8.0,
+        0.64,
+        1
+      ],
+      [
+        "B1",
+        3.0,
+        0.3,
+        0
+      ],
+      [
+        "B2",
+        4.5,
+        0.22,
+        0
+      ],
+      [
+        "B3",
+        2.0,
+        0.44,
+        0
+      ],
+      [
+        "B4",
+        6.5,
+        0.38,
+        0
+      ],
+      [
+        "B5",
+        5.0,
+        0.52,
+        0
+      ],
+      [
+        "B6",
+        7.5,
+        0.26,
+        0
+      ]
+    ]
   },
   "classical-pca-values": {
     "cell_lines": [
@@ -623,6 +1579,1157 @@
     "variance_explained_pc2_pct": 25.2,
     "variance_explained_pc3_pct": 15.3
   },
+  "classical-svm-values": {
+    "kernel_trick_check": {
+      "explicit_feature_dimension": 2080,
+      "gamma": 0.000481,
+      "gram_entries": 27899524,
+      "gram_matrix_size_for_n_windows": [
+        5282,
+        5282
+      ],
+      "k": 6,
+      "linear_kernel_is_inner_product": true,
+      "linear_kernel_value": 9.0,
+      "note": "the RBF value needs only the squared distance between the two count vectors, which is why the implied feature space is never built",
+      "rbf_kernel_value": 0.763233,
+      "squared_distance": 562.0
+    },
+    "margin_example": {
+      "b": 1.0816,
+      "boundary": "w1*x + w2*y + b = 0, so y = 0.6995 * x + 1.3411",
+      "decision_values": {
+        "N1": -0.9994,
+        "N2": -1.4353,
+        "N3": -1.0003,
+        "P1": 1.4034,
+        "P2": 0.9997,
+        "P3": 2.3219
+      },
+      "margin_width": 2.032,
+      "norm_w": 0.9842,
+      "points": [
+        [
+          "P1",
+          2.0,
+          1.0,
+          1
+        ],
+        [
+          "P2",
+          3.0,
+          2.2,
+          1
+        ],
+        [
+          "P3",
+          4.2,
+          1.4,
+          1
+        ],
+        [
+          "N1",
+          0.6,
+          3.0,
+          -1
+        ],
+        [
+          "N2",
+          1.4,
+          4.1,
+          -1
+        ],
+        [
+          "N3",
+          2.6,
+          4.4,
+          -1
+        ]
+      ],
+      "support_vectors": [
+        "N1",
+        "N3",
+        "P2"
+      ],
+      "w": [
+        0.5641,
+        -0.8065
+      ]
+    },
+    "real_data": {
+      "genome": "hg38 chr8 (UCSC)",
+      "positives": 2641,
+      "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+      "split": "window center below chr8:90,000,000 trains",
+      "test_windows": 2368,
+      "train_windows": 2914,
+      "windows": 5282
+    },
+    "real_kernel_comparison": {
+      "4": {
+        "RBF SVM": {
+          "auprc": 0.747,
+          "auroc": 0.701
+        },
+        "linear SVM (spectrum kernel)": {
+          "auprc": 0.704,
+          "auroc": 0.683
+        },
+        "logistic regression": {
+          "auprc": 0.709,
+          "auroc": 0.685
+        },
+        "n_features": 136,
+        "n_support_vectors": 2024,
+        "support_vector_fraction": 0.695,
+        "top_positive_weights": [
+          [
+            "AAAG",
+            0.783
+          ],
+          [
+            "GCGC",
+            0.662
+          ],
+          [
+            "TGCA",
+            0.568
+          ],
+          [
+            "CTTA",
+            0.52
+          ],
+          [
+            "AGAA",
+            0.492
+          ],
+          [
+            "GCGA",
+            0.486
+          ],
+          [
+            "CTAG",
+            0.433
+          ],
+          [
+            "ACCA",
+            0.425
+          ]
+        ]
+      },
+      "5": {
+        "RBF SVM": {
+          "auprc": 0.765,
+          "auroc": 0.722
+        },
+        "linear SVM (spectrum kernel)": {
+          "auprc": 0.724,
+          "auroc": 0.686
+        },
+        "logistic regression": {
+          "auprc": 0.728,
+          "auroc": 0.688
+        },
+        "n_features": 512,
+        "n_support_vectors": 1699,
+        "support_vector_fraction": 0.583,
+        "top_positive_weights": [
+          [
+            "ACCAC",
+            0.825
+          ],
+          [
+            "CAGGG",
+            0.791
+          ],
+          [
+            "CCTAG",
+            0.717
+          ],
+          [
+            "ACCAG",
+            0.66
+          ],
+          [
+            "AAAAC",
+            0.65
+          ],
+          [
+            "ATGTG",
+            0.623
+          ],
+          [
+            "TGCAA",
+            0.612
+          ],
+          [
+            "CCAAG",
+            0.601
+          ]
+        ]
+      },
+      "6": {
+        "RBF SVM": {
+          "auprc": 0.773,
+          "auroc": 0.738
+        },
+        "linear SVM (spectrum kernel)": {
+          "auprc": 0.692,
+          "auroc": 0.661
+        },
+        "logistic regression": {
+          "auprc": 0.698,
+          "auroc": 0.668
+        },
+        "n_features": 2080,
+        "n_support_vectors": 1286,
+        "support_vector_fraction": 0.441,
+        "top_positive_weights": [
+          [
+            "CACTAG",
+            0.379
+          ],
+          [
+            "CACCAG",
+            0.37
+          ],
+          [
+            "ACTAGG",
+            0.263
+          ],
+          [
+            "CCACCA",
+            0.24
+          ],
+          [
+            "GCCACC",
+            0.234
+          ],
+          [
+            "CACTGG",
+            0.234
+          ],
+          [
+            "GTGTAA",
+            0.23
+          ],
+          [
+            "CCACTA",
+            0.226
+          ]
+        ]
+      }
+    },
+    "spectrum_kernel_example": {
+      "distinct_kmers_per_sequence": {
+        "background 1": 15,
+        "background 2": 17,
+        "peak 1": 19,
+        "peak 2": 21
+      },
+      "feature_space_size": 64,
+      "gram_matrix": [
+        [
+          28,
+          7,
+          16,
+          9
+        ],
+        [
+          7,
+          24,
+          5,
+          9
+        ],
+        [
+          16,
+          5,
+          42,
+          10
+        ],
+        [
+          9,
+          9,
+          10,
+          34
+        ]
+      ],
+      "gram_row_labels": [
+        "peak 1",
+        "peak 2",
+        "background 1",
+        "background 2"
+      ],
+      "k": 3,
+      "length": 24,
+      "nonzero_counts": {
+        "background 1": {
+          "AGA": 1,
+          "ATT": 1,
+          "CAG": 1,
+          "CAT": 1,
+          "CCA": 2,
+          "CCC": 4,
+          "CCT": 2,
+          "CTC": 2,
+          "CTG": 1,
+          "GAC": 1,
+          "GCC": 1,
+          "TCC": 2,
+          "TCT": 1,
+          "TGC": 1,
+          "TTC": 1
+        },
+        "background 2": {
+          "AAG": 1,
+          "ACA": 1,
+          "AGC": 2,
+          "AGG": 1,
+          "CAA": 1,
+          "CAC": 1,
+          "CAG": 3,
+          "CCT": 1,
+          "CTC": 1,
+          "CTT": 1,
+          "GCA": 2,
+          "GCC": 1,
+          "GCT": 1,
+          "GGC": 1,
+          "TCA": 2,
+          "TGC": 1,
+          "TTC": 1
+        },
+        "peak 1": {
+          "ACG": 1,
+          "CAC": 1,
+          "CCC": 1,
+          "CCG": 1,
+          "CCT": 1,
+          "CGC": 2,
+          "CTC": 1,
+          "CTG": 2,
+          "CTT": 1,
+          "GCA": 1,
+          "GCC": 1,
+          "GCT": 1,
+          "GGG": 1,
+          "GTC": 1,
+          "TCC": 1,
+          "TCT": 2,
+          "TGG": 1,
+          "TGT": 1,
+          "TTC": 1
+        },
+        "peak 2": {
+          "AAT": 1,
+          "ACA": 1,
+          "AGC": 1,
+          "ATC": 1,
+          "ATT": 1,
+          "CAG": 1,
+          "CCT": 1,
+          "CGG": 1,
+          "CTG": 1,
+          "CTT": 1,
+          "GAA": 1,
+          "GCT": 1,
+          "GGA": 1,
+          "GGG": 1,
+          "GTA": 1,
+          "TAA": 1,
+          "TAC": 1,
+          "TAT": 1,
+          "TCG": 1,
+          "TGT": 1,
+          "TTA": 2
+        }
+      },
+      "self_similarity_note": "the diagonal is the sum of squared 3-mer counts of each sequence",
+      "sequences": [
+        {
+          "chr8_center": 206948,
+          "label": "peak 1",
+          "sequence": "GCACGCCCTCTTCTGTCCGCTGGG"
+        },
+        {
+          "chr8_center": 228349,
+          "label": "peak 2",
+          "sequence": "CCTGTAATTACAGCTTATCGGGAA"
+        },
+        {
+          "chr8_center": 144048100,
+          "label": "background 1",
+          "sequence": "CCTCTGCCCTCCCCATTCCCAGAC"
+        },
+        {
+          "chr8_center": 23938100,
+          "label": "background 2",
+          "sequence": "TGCCTTCAGCAAGGCTCAGCACAG"
+        }
+      ]
+    }
+  },
+  "classical-trees-values": {
+    "all_gini_splits": [
+      {
+        "feature": "conservation",
+        "gain": 0.3333,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 4,
+        "n_right": 6,
+        "right": 0.2778,
+        "right_positive": 5,
+        "threshold": 0.495,
+        "weighted_child": 0.1667
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.3333,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 4,
+        "n_right": 6,
+        "right": 0.2778,
+        "right_positive": 5,
+        "threshold": 5.05,
+        "weighted_child": 0.1667
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.3333,
+        "left": 0.2778,
+        "left_positive": 1,
+        "n_left": 6,
+        "n_right": 4,
+        "right": 0.0,
+        "right_positive": 4,
+        "threshold": 9.15,
+        "weighted_child": 0.1667
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.2143,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 3,
+        "n_right": 7,
+        "right": 0.4082,
+        "right_positive": 5,
+        "threshold": 0.395,
+        "weighted_child": 0.2857
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.2143,
+        "left": 0.4082,
+        "left_positive": 2,
+        "n_left": 7,
+        "n_right": 3,
+        "right": 0.0,
+        "right_positive": 3,
+        "threshold": 0.685,
+        "weighted_child": 0.2857
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.2143,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 3,
+        "n_right": 7,
+        "right": 0.4082,
+        "right_positive": 5,
+        "threshold": 2.65,
+        "weighted_child": 0.2857
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.2143,
+        "left": 0.4082,
+        "left_positive": 2,
+        "n_left": 7,
+        "n_right": 3,
+        "right": 0.0,
+        "right_positive": 3,
+        "threshold": 10.35,
+        "weighted_child": 0.2857
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.18,
+        "left": 0.32,
+        "left_positive": 1,
+        "n_left": 5,
+        "n_right": 5,
+        "right": 0.32,
+        "right_positive": 4,
+        "threshold": 0.58,
+        "weighted_child": 0.32
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.18,
+        "left": 0.32,
+        "left_positive": 1,
+        "n_left": 5,
+        "n_right": 5,
+        "right": 0.32,
+        "right_positive": 4,
+        "threshold": 7.85,
+        "weighted_child": 0.32
+      },
+      {
+        "feature": "motif",
+        "gain": 0.18,
+        "left": 0.32,
+        "left_positive": 1,
+        "n_left": 5,
+        "n_right": 5,
+        "right": 0.32,
+        "right_positive": 4,
+        "threshold": 0.5,
+        "weighted_child": 0.32
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.125,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 2,
+        "n_right": 8,
+        "right": 0.4688,
+        "right_positive": 5,
+        "threshold": 0.285,
+        "weighted_child": 0.375
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.125,
+        "left": 0.4688,
+        "left_positive": 3,
+        "n_left": 8,
+        "n_right": 2,
+        "right": 0.0,
+        "right_positive": 2,
+        "threshold": 0.745,
+        "weighted_child": 0.375
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.125,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 2,
+        "n_right": 8,
+        "right": 0.4688,
+        "right_positive": 5,
+        "threshold": 1.75,
+        "weighted_child": 0.375
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.125,
+        "left": 0.4688,
+        "left_positive": 3,
+        "n_left": 8,
+        "n_right": 2,
+        "right": 0.0,
+        "right_positive": 2,
+        "threshold": 11.8,
+        "weighted_child": 0.375
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.0833,
+        "left": 0.4444,
+        "left_positive": 2,
+        "n_left": 6,
+        "n_right": 4,
+        "right": 0.375,
+        "right_positive": 3,
+        "threshold": 0.635,
+        "weighted_child": 0.4167
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.0556,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 1,
+        "n_right": 9,
+        "right": 0.4938,
+        "right_positive": 5,
+        "threshold": 0.2,
+        "weighted_child": 0.4444
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.0556,
+        "left": 0.4938,
+        "left_positive": 4,
+        "n_left": 9,
+        "n_right": 1,
+        "right": 0.0,
+        "right_positive": 1,
+        "threshold": 0.8,
+        "weighted_child": 0.4444
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.0556,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 1,
+        "n_right": 9,
+        "right": 0.4938,
+        "right_positive": 5,
+        "threshold": 1.15,
+        "weighted_child": 0.4444
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.0556,
+        "left": 0.4938,
+        "left_positive": 4,
+        "n_left": 9,
+        "n_right": 1,
+        "right": 0.0,
+        "right_positive": 1,
+        "threshold": 13.2,
+        "weighted_child": 0.4444
+      }
+    ],
+    "best_split": {
+      "feature": "conservation",
+      "gain": 0.3333,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 4,
+      "n_right": 6,
+      "right": 0.2778,
+      "right_positive": 5,
+      "threshold": 0.495,
+      "weighted_child": 0.1667
+    },
+    "correlated_feature_dilution": {
+      "auroc_after": 0.754,
+      "auroc_before": 0.766,
+      "combined_importance_after": 0.0362,
+      "correlated_features_added": [
+        "ACACTAG",
+        "CCACTAG",
+        "CTAGTGC",
+        "CTAGTGA",
+        "CACTAGA",
+        "CACTAGC",
+        "CACTAGG",
+        "ACTAGTG"
+      ],
+      "correlation_with_winner": [
+        0.397,
+        0.783,
+        0.365,
+        0.396,
+        0.537,
+        0.361,
+        0.625,
+        0.453
+      ],
+      "drop_pct": 10.9,
+      "importance_after_adding_correlated": 0.01207,
+      "importance_alone": 0.01355,
+      "rank_after": 1,
+      "winning_kmer": "CACTAG"
+    },
+    "depth_sweep": [
+      {
+        "depth": 1,
+        "leaves": 2,
+        "test": 0.5609,
+        "train": 0.5842
+      },
+      {
+        "depth": 3,
+        "leaves": 8,
+        "test": 0.6596,
+        "train": 0.6906
+      },
+      {
+        "depth": 5,
+        "leaves": 27,
+        "test": 0.6743,
+        "train": 0.7536
+      },
+      {
+        "depth": 7,
+        "leaves": 63,
+        "test": 0.6608,
+        "train": 0.819
+      },
+      {
+        "depth": 9,
+        "leaves": 118,
+        "test": 0.6289,
+        "train": 0.8853
+      },
+      {
+        "depth": 11,
+        "leaves": 172,
+        "test": 0.6019,
+        "train": 0.9306
+      },
+      {
+        "depth": 13,
+        "leaves": 219,
+        "test": 0.5906,
+        "train": 0.959
+      },
+      {
+        "depth": 15,
+        "leaves": 264,
+        "test": 0.5773,
+        "train": 0.9787
+      },
+      {
+        "depth": 17,
+        "leaves": 291,
+        "test": 0.5926,
+        "train": 0.9885
+      },
+      {
+        "depth": 19,
+        "leaves": 318,
+        "test": 0.5696,
+        "train": 0.9937
+      },
+      {
+        "depth": 21,
+        "leaves": 330,
+        "test": 0.5741,
+        "train": 0.9961
+      },
+      {
+        "depth": 23,
+        "leaves": 337,
+        "test": 0.5853,
+        "train": 0.9972
+      },
+      {
+        "depth": 30,
+        "leaves": 357,
+        "test": 0.5759,
+        "train": 0.999
+      },
+      {
+        "depth": 40,
+        "leaves": 363,
+        "test": 0.5787,
+        "train": 0.9998
+      }
+    ],
+    "impurity_importance_top": [
+      {
+        "importance": 0.01355,
+        "in_ctcf_consensus": false,
+        "kmer": "CACTAG",
+        "revcomp": "CTAGTG"
+      },
+      {
+        "importance": 0.00784,
+        "in_ctcf_consensus": true,
+        "kmer": "CACCAG",
+        "revcomp": "CTGGTG"
+      },
+      {
+        "importance": 0.00626,
+        "in_ctcf_consensus": false,
+        "kmer": "CCACTA",
+        "revcomp": "TAGTGG"
+      },
+      {
+        "importance": 0.00495,
+        "in_ctcf_consensus": true,
+        "kmer": "AGGGGG",
+        "revcomp": "CCCCCT"
+      },
+      {
+        "importance": 0.0047,
+        "in_ctcf_consensus": false,
+        "kmer": "AGAGGG",
+        "revcomp": "CCCTCT"
+      },
+      {
+        "importance": 0.00466,
+        "in_ctcf_consensus": false,
+        "kmer": "ACTAGG",
+        "revcomp": "CCTAGT"
+      },
+      {
+        "importance": 0.00328,
+        "in_ctcf_consensus": true,
+        "kmer": "GCCACC",
+        "revcomp": "GGTGGC"
+      },
+      {
+        "importance": 0.00291,
+        "in_ctcf_consensus": true,
+        "kmer": "AGCGCC",
+        "revcomp": "GGCGCT"
+      },
+      {
+        "importance": 0.00286,
+        "in_ctcf_consensus": true,
+        "kmer": "CCACCA",
+        "revcomp": "TGGTGG"
+      },
+      {
+        "importance": 0.00273,
+        "in_ctcf_consensus": false,
+        "kmer": "GATGGC",
+        "revcomp": "GCCATC"
+      },
+      {
+        "importance": 0.00257,
+        "in_ctcf_consensus": false,
+        "kmer": "ACCTAG",
+        "revcomp": "CTAGGT"
+      },
+      {
+        "importance": 0.00254,
+        "in_ctcf_consensus": false,
+        "kmer": "AGGCTG",
+        "revcomp": "CAGCCT"
+      }
+    ],
+    "kmer_sweep": {
+      "4": {
+        "gradient boosting (300)": {
+          "auprc": 0.718,
+          "auroc": 0.68,
+          "auroc_train": 0.937
+        },
+        "logistic regression": {
+          "auprc": 0.709,
+          "auroc": 0.685,
+          "auroc_train": 0.773
+        },
+        "n_features": 136,
+        "random forest (300)": {
+          "auprc": 0.72,
+          "auroc": 0.688,
+          "auroc_train": 1.0
+        }
+      },
+      "5": {
+        "gradient boosting (300)": {
+          "auprc": 0.756,
+          "auroc": 0.715,
+          "auroc_train": 0.96
+        },
+        "logistic regression": {
+          "auprc": 0.728,
+          "auroc": 0.688,
+          "auroc_train": 0.864
+        },
+        "n_features": 512,
+        "random forest (300)": {
+          "auprc": 0.746,
+          "auroc": 0.714,
+          "auroc_train": 1.0
+        }
+      },
+      "6": {
+        "gradient boosting (300)": {
+          "auprc": 0.798,
+          "auroc": 0.764,
+          "auroc_train": 0.973
+        },
+        "logistic regression": {
+          "auprc": 0.696,
+          "auroc": 0.668,
+          "auroc_train": 1.0
+        },
+        "n_features": 2080,
+        "random forest (300)": {
+          "auprc": 0.788,
+          "auroc": 0.761,
+          "auroc_train": 1.0
+        }
+      }
+    },
+    "model_scores": {
+      "gradient boosting (500)": {
+        "auprc": 0.797,
+        "auroc": 0.765,
+        "auroc_train": 0.992
+      },
+      "logistic regression": {
+        "auprc": 0.696,
+        "auroc": 0.668,
+        "auroc_train": 1.0
+      },
+      "one stump (depth 1)": {
+        "auprc": 0.6,
+        "auroc": 0.561,
+        "auroc_train": 0.584
+      },
+      "one tree (depth 6)": {
+        "auprc": 0.691,
+        "auroc": 0.661,
+        "auroc_train": 0.784
+      },
+      "one tree (unpruned)": {
+        "auprc": 0.603,
+        "auroc": 0.583,
+        "auroc_train": 1.0
+      },
+      "random forest (500)": {
+        "auprc": 0.796,
+        "auroc": 0.766,
+        "auroc_train": 1.0
+      }
+    },
+    "n_candidate_splits": 19,
+    "parent_entropy": 1.0,
+    "parent_gini": 0.5,
+    "permutation_importance_top": [
+      {
+        "importance": 0.01198,
+        "kmer": "CACCAG"
+      },
+      {
+        "importance": 0.01167,
+        "kmer": "CACTAG"
+      },
+      {
+        "importance": 0.00917,
+        "kmer": "AGGGGG"
+      },
+      {
+        "importance": 0.00567,
+        "kmer": "AGAGGG"
+      },
+      {
+        "importance": 0.00436,
+        "kmer": "CCACTA"
+      },
+      {
+        "importance": 0.00338,
+        "kmer": "CCACCA"
+      },
+      {
+        "importance": 0.00307,
+        "kmer": "CCCTAG"
+      },
+      {
+        "importance": 0.00301,
+        "kmer": "GCCACC"
+      },
+      {
+        "importance": 0.00234,
+        "kmer": "ACCAGG"
+      },
+      {
+        "importance": 0.00226,
+        "kmer": "CCCCTA"
+      },
+      {
+        "importance": 0.00213,
+        "kmer": "GATGGC"
+      },
+      {
+        "importance": 0.00199,
+        "kmer": "AGCGCC"
+      }
+    ],
+    "real_data": {
+      "features_main": 2080,
+      "genome": "hg38 chr8 (UCSC)",
+      "k_main": 6,
+      "median_gc_negative": 0.445,
+      "median_gc_positive": 0.445,
+      "positives": 2641,
+      "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+      "split": "window center below chr8:90,000,000 trains",
+      "test_windows": 2368,
+      "train_windows": 2914,
+      "windows": 5282
+    },
+    "second_level": {
+      "left": {
+        "label": 0,
+        "pure": true,
+        "rows": [
+          "R3",
+          "R5",
+          "R7",
+          "R10"
+        ]
+      },
+      "right": {
+        "feature": "dnase",
+        "gain": 0.2778,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 1,
+        "n_right": 5,
+        "right": 0.0,
+        "right_positive": 5,
+        "rows": [
+          "R1",
+          "R2",
+          "R4",
+          "R6",
+          "R8",
+          "R9"
+        ],
+        "threshold": 5.05,
+        "weighted_child": 0.0
+      }
+    },
+    "teaching_table": [
+      [
+        "R1",
+        1,
+        0.82,
+        14.0,
+        1
+      ],
+      [
+        "R2",
+        1,
+        0.61,
+        9.5,
+        1
+      ],
+      [
+        "R3",
+        1,
+        0.44,
+        2.1,
+        0
+      ],
+      [
+        "R4",
+        1,
+        0.71,
+        11.2,
+        1
+      ],
+      [
+        "R5",
+        0,
+        0.35,
+        8.8,
+        0
+      ],
+      [
+        "R6",
+        0,
+        0.78,
+        12.4,
+        1
+      ],
+      [
+        "R7",
+        0,
+        0.22,
+        1.4,
+        0
+      ],
+      [
+        "R8",
+        1,
+        0.55,
+        6.9,
+        1
+      ],
+      [
+        "R9",
+        0,
+        0.66,
+        3.2,
+        0
+      ],
+      [
+        "R10",
+        0,
+        0.18,
+        0.9,
+        0
+      ]
+    ],
+    "teaching_table_columns": [
+      "region",
+      "motif",
+      "conservation",
+      "dnase",
+      "bound"
+    ],
+    "top_entropy_splits": [
+      {
+        "feature": "conservation",
+        "gain": 0.61,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 4,
+        "n_right": 6,
+        "right": 0.65,
+        "right_positive": 5,
+        "threshold": 0.495,
+        "weighted_child": 0.39
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.61,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 4,
+        "n_right": 6,
+        "right": 0.65,
+        "right_positive": 5,
+        "threshold": 5.05,
+        "weighted_child": 0.39
+      },
+      {
+        "feature": "dnase",
+        "gain": 0.61,
+        "left": 0.65,
+        "left_positive": 1,
+        "n_left": 6,
+        "n_right": 4,
+        "right": 0.0,
+        "right_positive": 4,
+        "threshold": 9.15,
+        "weighted_child": 0.39
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.3958,
+        "left": 0.0,
+        "left_positive": 0,
+        "n_left": 3,
+        "n_right": 7,
+        "right": 0.8631,
+        "right_positive": 5,
+        "threshold": 0.395,
+        "weighted_child": 0.6042
+      },
+      {
+        "feature": "conservation",
+        "gain": 0.3958,
+        "left": 0.8631,
+        "left_positive": 2,
+        "n_left": 7,
+        "n_right": 3,
+        "right": 0.0,
+        "right_positive": 3,
+        "threshold": 0.685,
+        "weighted_child": 0.6042
+      }
+    ]
+  },
   "deep_attention": {
     "K": [
       [
@@ -917,6 +3024,31 @@
         0.0
       ]
     ]
+  },
+  "deep_autoencoder": {
+    "abs_difference": 3.5981356929129515e-05,
+    "bottleneck": 2,
+    "epochs": 4000,
+    "lr": 0.02,
+    "mse_autoencoder": 0.06502354756530361,
+    "mse_pca": 0.06498756620837448,
+    "n_cells": 200,
+    "n_genes": 8,
+    "principal_angles_deg": [
+      0.011856797940365555,
+      0.05061250885699002
+    ],
+    "singular_values": [
+      40.41754572431396,
+      33.606352226047676,
+      4.617730576821791,
+      4.506718654744402,
+      4.10816679423362,
+      4.067306849207939,
+      3.8621860195350983,
+      3.742947629330816
+    ],
+    "variance_explained": 0.9637313916829797
   },
   "deep_backprop": {
     "W1": [
@@ -1648,6 +3780,100 @@
       2.9,
       3.4,
       4.4
+    ]
+  },
+  "deep_perceptron": {
+    "X": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "cases": [
+      "neither motif",
+      "motif A only",
+      "motif B only",
+      "both motifs"
+    ],
+    "logistic": {
+      "accuracy": 0.5,
+      "b": 0.0,
+      "loss": 0.6931471805599453,
+      "p": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "steps": 20000,
+      "w": [
+        0.0,
+        0.0
+      ]
+    },
+    "mlp": {
+      "W1": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "W2": [
+        1.0,
+        -2.0
+      ],
+      "accuracy": 1.0,
+      "b1": [
+        0.0,
+        -1.0
+      ],
+      "b2": 0.0,
+      "hidden": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          2.0,
+          1.0
+        ]
+      ],
+      "output": [
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    "y": [
+      0.0,
+      1.0,
+      1.0,
+      0.0
     ]
   },
   "deep_receptive_field": {
@@ -4875,6 +7101,37 @@
     "train_loss_at_best": 0.11337164846899259,
     "val_acc_at_best": 0.7725
   },
+  "deep_transfer": {
+    "epochs": 400,
+    "finetune_lr": 0.1,
+    "hidden": 32,
+    "lr": 0.5,
+    "n_source": 2000,
+    "n_target": 20,
+    "n_val": 400,
+    "results": {
+      "fine-tuned": {
+        "accuracy": 0.8275,
+        "loss": 0.38467771174049126
+      },
+      "from scratch": {
+        "accuracy": 0.7025,
+        "loss": 0.8577887351386349
+      },
+      "frozen features": {
+        "accuracy": 0.925,
+        "loss": 0.18965920178627094
+      },
+      "source model as is": {
+        "accuracy": 0.9625,
+        "loss": 0.11335339193697241
+      }
+    },
+    "source_accuracy": 0.997,
+    "source_core": "GATA",
+    "source_loss": 0.02306557984456481,
+    "target_core": "GATAA"
+  },
   "foundations_biasvariance": {
     "best_degree": 9,
     "best_test_mse": 0.0224,
@@ -5888,11 +8145,10 @@
         "auroc": 0.8373320556032299
       },
       "kmer_at_imbalance": {
-        "auprc": 0.007054871181026101,
-        "auroc": 0.914991961414791,
-        "baseline_auprc": 0.0008032128514056225,
-        "negatives": 2488,
-        "positives": 2
+        "auprc": 0.03373425516091442,
+        "auroc": 0.8373320556032299,
+        "baseline_auprc": 0.001,
+        "prevalence": 0.001
       },
       "n_negatives_test": 2488,
       "n_negatives_train": 4371,
@@ -5913,11 +8169,10 @@
         "auroc": 0.7477646723565721
       },
       "kmer_at_imbalance": {
-        "auprc": 0.023684656131081283,
-        "auroc": 0.8926848874598071,
-        "baseline_auprc": 0.0008032128514056225,
-        "negatives": 2488,
-        "positives": 2
+        "auprc": 0.010980372428040518,
+        "auroc": 0.7477646723565721,
+        "baseline_auprc": 0.001,
+        "prevalence": 0.001
       },
       "n_negatives_test": 2488,
       "n_negatives_train": 4371,
@@ -5938,11 +8193,10 @@
         "auroc": 0.7461014638754769
       },
       "kmer_at_imbalance": {
-        "auprc": 0.008698497898876667,
-        "auroc": 0.9320739549839229,
-        "baseline_auprc": 0.0008032128514056225,
-        "negatives": 2488,
-        "positives": 2
+        "auprc": 0.0075674334107409345,
+        "auroc": 0.7461014638754769,
+        "baseline_auprc": 0.001,
+        "prevalence": 0.001
       },
       "n_negatives_test": 2488,
       "n_negatives_train": 4371,
@@ -5963,11 +8217,10 @@
         "auroc": 0.9864180865582448
       },
       "kmer_at_imbalance": {
-        "auprc": 0.513513513840735,
-        "auroc": 0.9855305466237941,
-        "baseline_auprc": 0.0008032128514056225,
-        "negatives": 2488,
-        "positives": 2
+        "auprc": 0.619460662750261,
+        "auroc": 0.9864180865582448,
+        "baseline_auprc": 0.001,
+        "prevalence": 0.001
       },
       "n_negatives_test": 2488,
       "n_negatives_train": 4371,
@@ -5988,11 +8241,10 @@
         "auroc": 0.7676642094271151
       },
       "kmer_at_imbalance": {
-        "auprc": 0.0017583940643817186,
-        "auroc": 0.6384646302250804,
-        "baseline_auprc": 0.0008032128514056225,
-        "negatives": 2488,
-        "positives": 2
+        "auprc": 0.025784289775498462,
+        "auroc": 0.7676642094271151,
+        "baseline_auprc": 0.001,
+        "prevalence": 0.001
       },
       "n_negatives_test": 2488,
       "n_negatives_train": 4371,
@@ -6016,5 +8268,18 @@
       "train_chrom": "chr1",
       "window_bp": 200
     }
+  },
+  "reading_prevalence": {
+    "hg38_all_sequences_bp": 3209286105,
+    "hg38_primary_bp": 3088269832,
+    "hg38_primary_gb": 3.09,
+    "n_peaks_primary_chromosomes": 49313,
+    "n_peaks_total": 49313,
+    "n_primary_chromosomes": 24,
+    "n_windows": 15441349,
+    "one_positive_per": 313,
+    "peak_file": "ENCFF072BUT",
+    "prevalence": 0.0031935681267226067,
+    "window_bp": 200
   }
 }

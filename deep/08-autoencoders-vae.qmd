@@ -1,0 +1,253 @@
+---
+title: "Autoencoders and the variational version"
+subtitle: "Deep learning 8"
+description: "Squeeze the data through a narrow layer and make it come out the other side. What survives the squeeze is structure, and a linear version of this is PCA."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Compression as a way to find structure when you have no labels.
+- What a bottleneck is, and what a latent space is and is not.
+- A linear autoencoder landing on the same subspace as PCA, computed, with the principal angles to prove it.
+- Why single-cell genomics went variational, and what the KL term actually does.
+:::
+
+## Learning without labels
+
+Everything so far needed labels: accessible or not, bound or not, coverage in
+this bin. A great deal of genomics data has no labels. You have a counts matrix
+of 30,000 cells and no idea how many cell types are in it.
+
+One thing you can always do without labels is ask the data to reconstruct
+itself. Build a network that takes a cell's expression vector, squeezes it
+through a layer much narrower than the input, and expands it back out to the
+same number of genes. Train it to make the output match the input.
+
+The task sounds circular, because the identity function would solve it. The
+narrow layer is what stops that. If you force 20,000 genes through 10 numbers,
+the network cannot pass the data through, so it has to decide what is worth
+keeping. What it keeps is whatever structure lets it rebuild the rest.
+
+```{=html}
+<svg viewBox="0 0 560 200" role="img" aria-label="An hourglass shaped network: a wide input layer of genes narrows through two layers to a bottleneck of two units labeled latent space, then widens back out through two layers to an output layer of the same width, labeled reconstruction." style="max-width:560px;width:100%;height:auto;color:inherit">
+  <g fill="none" stroke="currentColor" stroke-width="1.3">
+    <rect x="40" y="25" width="26" height="150" rx="4"/>
+    <rect x="130" y="55" width="26" height="90" rx="4"/>
+    <rect x="220" y="85" width="26" height="30" rx="4"/>
+    <rect x="310" y="55" width="26" height="90" rx="4"/>
+    <rect x="400" y="25" width="26" height="150" rx="4"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.45">
+    <line x1="66" y1="100" x2="130" y2="100"/><line x1="156" y1="100" x2="220" y2="100"/>
+    <line x1="246" y1="100" x2="310" y2="100"/><line x1="336" y1="100" x2="400" y2="100"/>
+  </g>
+  <rect x="220" y="85" width="26" height="30" rx="4" fill="var(--ok-vermillion, #D55E00)" opacity="0.8"/>
+  <g font-family="sans-serif" font-size="10" fill="currentColor" text-anchor="middle">
+    <text x="53" y="192">genes</text>
+    <text x="233" y="133" fill="var(--ok-vermillion, #D55E00)">bottleneck</text>
+    <text x="413" y="192">genes again</text>
+    <text x="110" y="16">encoder</text>
+    <text x="360" y="16">decoder</text>
+  </g>
+</svg>
+```
+
+The first half is the encoder, the second half the decoder, and the narrow layer
+in the middle is the bottleneck. The vector of numbers at the bottleneck is the
+latent representation, or embedding, of that cell. The space those vectors live
+in is the latent space.
+
+## A linear autoencoder is PCA
+
+This is the anchor for the whole page, and it can be checked.
+
+Take away the nonlinearities: encoder is one matrix, decoder is another, no
+ReLU anywhere. Train it to minimize squared reconstruction error. The best
+possible rank-$k$ reconstruction of a matrix in squared error is its top $k$
+principal components, so a linear autoencoder with a $k$-unit bottleneck can do
+no better than PCA, and gradient descent gets it there.
+
+Computed, as a teaching example: 200 cells, 8 genes, built from two underlying
+expression programs plus noise, with a fixed seed
+(`_scripts/fig_deep_autoencoder.py`).
+
+| | reconstruction MSE |
+|---|---|
+| PCA, 2 components | 0.064988 |
+| linear autoencoder, bottleneck 2, after 4,000 steps | 0.065024 |
+
+: The same error to four decimal places {.striped}
+
+The difference is $3.6 \times 10^{-5}$. Those two components carry 96.37% of the
+variance, which the singular values make obvious: 40.4 and 33.6 for the first
+two, then 4.6, 4.5, 4.1 and smaller.
+
+It is not only the error that matches, it is the subspace. The principal angles
+between the plane the autoencoder's decoder spans and the plane PCA's top two
+components span are **0.012 and 0.051 degrees**. They are the same plane.
+
+![Left: the autoencoder's reconstruction error falling to the PCA error and sitting on it. Right: the two-dimensional coordinates from PCA and from the autoencoder, which land on the same picture once the autoencoder's code is rotated. Computed by `_scripts/fig_deep_autoencoder.py`.](../_generated/deep_autoencoder_pca.svg){#fig-ae-pca}
+
+One difference worth keeping in mind: PCA's components are ordered and
+orthogonal, and an autoencoder's bottleneck units are neither. The autoencoder
+finds the same plane but an arbitrary pair of axes within it, which is why the
+figure needs a rotation before the two sets of coordinates line up. The unit you
+call "latent dimension 1" has no claim to being the largest source of variation,
+and nothing stops it from mixing two biological programs together.
+
+So what does the nonlinear version buy? [Classical 4](../classical/04-pca-svd-nmf.qmd)
+shows PCA fitting a flat subspace through the data. An autoencoder with ReLUs
+fits a curved surface instead. When the biology is a branching trajectory or a
+set of discrete states, curvature helps. When it is a straight gradient, it
+does not, and PCA is faster, deterministic, and explains itself.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Encoder $f$, decoder $g$, reconstruction loss
+
+$$L = \frac{1}{n}\sum_{i=1}^{n}\lVert x_i - g(f(x_i))\rVert^2$$
+
+With $f(x) = W_e x$ and $g(z) = W_d z$ and a bottleneck of size $k$, the
+composition $W_d W_e$ has rank at most $k$, and the Eckart-Young theorem says the
+best rank-$k$ approximation of $X$ in Frobenius norm is $U_k \Sigma_k V_k^{\top}$
+from the SVD. So the optimum spans the same subspace as the top $k$ principal
+components; the individual axes are determined only up to an invertible $k
+\times k$ transformation, which is why they come out rotated.
+:::
+
+## How to read a latent space honestly
+
+You will plot the latent space. Two rules, both of which are the same rules as
+for [t-SNE and UMAP](../classical/06-embeddings.qmd).
+
+Distances between far-apart points mean little. The bottleneck was trained to
+reconstruct, not to preserve distances, and nothing in the loss cares whether
+two unrelated clusters end up adjacent or across the plot.
+
+Axes have no meaning on their own. There is no "differentiation axis" unless you
+went and checked what varies along it with genes you trust. A latent dimension
+is a direction that helped reconstruct a counts matrix.
+
+The honest use of a latent space is as an input to something else: cluster in
+it, compute neighbors in it, correct batch effects in it, then validate what you
+find against marker genes or held-out data.
+
+## Why a distribution instead of a point
+
+An ordinary autoencoder maps each cell to one point. Nothing constrains the
+space between points, so a location halfway between two cells may decode to
+nonsense, and nothing stops the encoder from scattering cells into isolated
+pockets with empty space between them. That is fine if you only want
+compression. It is not fine if you want to ask what a cell's representation
+means, or to generate from it, or to say how confident you are.
+
+A variational autoencoder maps each cell to a distribution: the encoder outputs
+a mean and a variance, and the representation is a sample from that Gaussian.
+Two consequences follow. A cell is now a blob rather than a dot, so nearby
+points in latent space have to decode to similar things, because the decoder
+keeps seeing samples from the whole blob during training. And a cell measured
+with 500 counts can be given a wide blob while a cell with 50,000 counts gets a
+narrow one, so the uncertainty from sequencing depth is in the model rather than
+glossed over.
+
+The loss gains a second term. The first is still reconstruction. The second is a
+Kullback-Leibler divergence, which measures how far each cell's distribution has
+drifted from a standard Gaussian centered at zero. It is a pull toward the
+middle. Without it, the model would shrink every variance to near zero and
+collapse back into an ordinary autoencoder, because tiny blobs reconstruct
+better. The KL term says the latent space has to stay filled in.
+
+The two terms pull against each other, and the balance is the thing to watch. Too
+much weight on the KL term and every cell collapses to the same blob at the
+origin, reconstructing a population average and nothing else; this failure has a
+name, posterior collapse, and it looks like a latent space where all your cell
+types sit on top of each other. Too little and you have an ordinary autoencoder
+with extra steps.
+
+::: {.callout-note collapse="true"}
+## The math
+
+The encoder outputs $\mu_i$ and $\sigma_i$ per cell; the representation is
+$z_i = \mu_i + \sigma_i \odot \epsilon$ with $\epsilon \sim \mathcal{N}(0, I)$,
+which is the reparameterization trick and is what makes the sampling step
+differentiable. The objective is a lower bound on the log-likelihood:
+
+$$\mathcal{L} = \underbrace{\mathbb{E}_{q(z|x)}\left[\log p(x \mid z)\right]}_{\text{reconstruction}}
+- \underbrace{D_{\mathrm{KL}}\!\left(q(z \mid x) \,\|\, p(z)\right)}_{\text{pull toward } \mathcal{N}(0, I)}$$
+
+For two Gaussians with diagonal covariance the KL term has a closed form, so
+there is nothing to sample for it.
+
+The reconstruction term is a likelihood, which means you choose a distribution
+for the data. scVI uses a zero-inflated negative binomial for counts, the same
+family DESeq2 and edgeR use in [Foundations 6](../foundations/06-glms.qmd), with
+a per-cell size factor for depth. That choice, rather than the neural network,
+is what makes it a count model.
+
+Variational autoencoders come from Kingma and Welling, arXiv:1312.6114. It is a
+conference paper and is not indexed in PubMed.
+:::
+
+## Why single cell adopted it
+
+The fit is unusually good, and for reasons specific to the assay.
+
+Counts are small and noisy, and the noise is structured: a zero can mean the
+gene is off or that nobody sampled it. A model whose reconstruction term is a
+count likelihood with a per-cell depth term handles both without a separate
+normalization step. Batch effects are everywhere, and a model that takes the
+batch label as an extra input to the decoder can be asked to reconstruct a cell
+"as if" it came from another batch. And the latent space is small enough to
+cluster, visualize and compute neighbors in.
+
+scVI put those pieces together, describing itself as using "stochastic
+optimization and deep neural networks to aggregate information across similar
+cells and genes and to approximate the distributions that underlie observed
+expression values, while accounting for batch effects and limited sensitivity",
+applied to batch correction, visualization, clustering and differential
+expression (Lopez, Regier, Cole, Jordan and Yosef, *Nat Methods* 2018,
+[PMID 30504886](https://pubmed.ncbi.nlm.nih.gov/30504886/)).
+
+The sequence side of the field borrowed the idea too. scBasset replaces the
+"learn a latent space from the counts" step with "learn a latent space from the
+sequence under each peak", a convolutional network predicting single-cell ATAC
+accessibility from DNA, used for clustering, denoising, data integration and
+transcription factor activity inference (Yuan and Kelley, *Nat Methods* 2022,
+[PMID 35941239](https://pubmed.ncbi.nlm.nih.gov/35941239/)).
+
+```{python}
+#| eval: false
+#| filename: the shape of a VAE encoder
+import torch
+import torch.nn as nn
+
+class Encoder(nn.Module):
+    def __init__(self, n_genes, n_latent=10, n_hidden=128):
+        super().__init__()
+        self.body = nn.Sequential(nn.Linear(n_genes, n_hidden), nn.ReLU())
+        self.mu = nn.Linear(n_hidden, n_latent)
+        self.log_var = nn.Linear(n_hidden, n_latent)   # variance, not a point
+
+    def forward(self, x):
+        h = self.body(x)
+        mu, log_var = self.mu(h), self.log_var(h)
+        z = mu + torch.exp(0.5 * log_var) * torch.randn_like(mu)   # reparameterized
+        return z, mu, log_var
+```
+
+```{r}
+#| eval: false
+#| filename: in R, the same object usually arrives through reticulate
+library(zellkonverter)   # read the .h5ad a Python workflow produced
+sce <- readH5AD("pbmc_scvi.h5ad")
+reducedDim(sce, "X_scVI") |> head()
+```
+
+## Where this shows up
+
+- [scVI](../atlas/scvi.qmd) is this page applied to counts, and [scBasset](../atlas/scbasset.qmd) applies it to sequence.
+- [PCA, SVD and NMF](../classical/04-pca-svd-nmf.qmd) is the linear case, and the honest baseline to beat.
+- [t-SNE and UMAP](../classical/06-embeddings.qmd) covers how to misread a two-dimensional plot of any of these.
+- [GLMs](../foundations/06-glms.qmd) is where the negative binomial comes from.

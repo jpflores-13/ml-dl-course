@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="100%" role="img" aria-label="Responsibilities assigned to component 1 for ten real chr8 windows after the first and second E step, with each window's GCCACC count and its true label underneath. Windows with no copy of the core move toward component 2 and windows with two or more move toward component 1, and the middle of the range stays undecided." font-family="system-ui, sans-serif">
+<title>Responsibilities assigned to component 1 for ten real chr8 windows after the first and second E step, with each window's GCCACC count and its true label underneath. Windows with no copy of the core move toward component 2 and windows with two or more move toward component 1, and the middle of the range stays undecided.</title>
+<defs></defs>
+<line x1="60" y1="260.00" x2="656" y2="260.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="60" y1="204.29" x2="656" y2="204.29" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="60" y1="148.57" x2="656" y2="148.57" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="60" y1="92.86" x2="656" y2="92.86" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="60" y1="37.14" x2="656" y2="37.14" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="60" y1="260" x2="656" y2="260" stroke="currentColor" stroke-width="1.2" />
+<line x1="60" y1="26" x2="60" y2="260" stroke="currentColor" stroke-width="1.2" />
+<line x1="56" y1="260.00" x2="60" y2="260.00" stroke="currentColor" stroke-width="1" />
+<text x="52.00" y="264.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<line x1="56" y1="204.29" x2="60" y2="204.29" stroke="currentColor" stroke-width="1" />
+<text x="52.00" y="208.29" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.25</text>
+<line x1="56" y1="148.57" x2="60" y2="148.57" stroke="currentColor" stroke-width="1" />
+<text x="52.00" y="152.57" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.50</text>
+<line x1="56" y1="92.86" x2="60" y2="92.86" stroke="currentColor" stroke-width="1" />
+<text x="52.00" y="96.86" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.75</text>
+<line x1="56" y1="37.14" x2="60" y2="37.14" stroke="currentColor" stroke-width="1" />
+<text x="52.00" y="41.14" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1.00</text>
+<text x="14" y="143.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 143.00)">responsibility of component 1</text>
+<rect x="72.85" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="96.23" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="95.06" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="95.06" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">peak</text>
+<rect x="131.29" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="154.66" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="153.49" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="153.49" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">peak</text>
+<rect x="189.72" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="213.09" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="211.92" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="211.92" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">peak</text>
+<rect x="248.15" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="271.52" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="270.35" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="270.35" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">peak</text>
+<rect x="306.58" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="329.95" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="328.78" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="328.78" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">bg</text>
+<rect x="365.01" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="388.38" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="387.22" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="387.22" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">bg</text>
+<rect x="423.44" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="446.82" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="445.65" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="445.65" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">bg</text>
+<rect x="481.87" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="505.25" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="504.08" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="504.08" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">bg</text>
+<rect x="540.31" y="175.87" width="21.04" height="84.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="563.68" y="193.37" width="21.04" height="66.63" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="562.51" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">0</text>
+<text x="562.51" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">bg</text>
+<rect x="598.74" y="121.27" width="21.04" height="138.73" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="622.11" y="41.58" width="21.04" height="218.42" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="620.94" y="274.00" text-anchor="middle" font-size="10.5" fill="currentColor" font-family="ui-monospace, monospace">1</text>
+<text x="620.94" y="288.00" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.75">peak</text>
+<line x1="60.00" y1="148.57" x2="656.00" y2="148.57" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 3" opacity="1.0" />
+<text x="340.00" y="324.00" text-anchor="middle" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">count of GCCACC in the window, and its true label</text>
+<rect x="71" y="35" width="10" height="10" fill="var(--ok-blue, #0072B2)" />
+<text x="87.00" y="44.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">after E step 1</text>
+<rect x="71" y="52" width="10" height="10" fill="var(--ok-vermillion, #D55E00)" />
+<text x="87.00" y="61.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">after E step 2</text>
+</svg>

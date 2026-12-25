@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 350" width="100%" role="img" aria-label="Stability of a k-means solution on the real chr8 windows: for each k, 50 random 80 percent subsamples are clustered again and compared with the full solution by adjusted Rand index. Bars show one standard deviation. Stability is highest at k = 2 (0.98) and falls as k grows." font-family="system-ui, sans-serif">
+<title>Stability of a k-means solution on the real chr8 windows: for each k, 50 random 80 percent subsamples are clustered again and compared with the full solution by adjusted Rand index. Bars show one standard deviation. Stability is highest at k = 2 (0.98) and falls as k grows.</title>
+<defs></defs>
+<line x1="66" y1="298.00" x2="636" y2="298.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="232.76" x2="636" y2="232.76" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="167.52" x2="636" y2="167.52" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="102.29" x2="636" y2="102.29" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="37.05" x2="636" y2="37.05" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="298" x2="636" y2="298" stroke="currentColor" stroke-width="1.2" />
+<line x1="66" y1="24" x2="66" y2="298" stroke="currentColor" stroke-width="1.2" />
+<line x1="97.67" y1="298" x2="97.67" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="97.67" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">2</text>
+<line x1="161.00" y1="298" x2="161.00" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="161.00" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">3</text>
+<line x1="224.33" y1="298" x2="224.33" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="224.33" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">4</text>
+<line x1="287.67" y1="298" x2="287.67" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="287.67" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">5</text>
+<line x1="351.00" y1="298" x2="351.00" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="351.00" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">6</text>
+<line x1="414.33" y1="298" x2="414.33" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="414.33" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">7</text>
+<line x1="477.67" y1="298" x2="477.67" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="477.67" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">8</text>
+<line x1="541.00" y1="298" x2="541.00" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="541.00" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">9</text>
+<line x1="604.33" y1="298" x2="604.33" y2="302" stroke="currentColor" stroke-width="1" />
+<text x="604.33" y="315.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">10</text>
+<line x1="62" y1="298.00" x2="66" y2="298.00" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="302.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<line x1="62" y1="232.76" x2="66" y2="232.76" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="236.76" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.25</text>
+<line x1="62" y1="167.52" x2="66" y2="167.52" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="171.52" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.50</text>
+<line x1="62" y1="102.29" x2="66" y2="102.29" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="106.29" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.75</text>
+<line x1="62" y1="37.05" x2="66" y2="37.05" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="41.05" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1.00</text>
+<text x="351.00" y="342.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">k</text>
+<text x="14" y="161.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 161.00)">mean adjusted Rand index over 50 subsamples</text>
+<line x1="97.67" y1="47.82" x2="97.67" y2="38.59" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="97.67" cy="43.21" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="161.00" y1="113.43" x2="161.00" y2="37.05" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="161.00" cy="60.17" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="224.33" y1="78.88" x2="224.33" y2="57.32" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="224.33" cy="68.10" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="287.67" y1="127.75" x2="287.67" y2="44.88" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="287.67" cy="86.32" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="351.00" y1="154.63" x2="351.00" y2="94.87" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="351.00" cy="124.75" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="414.33" y1="128.12" x2="414.33" y2="37.05" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="414.33" cy="79.95" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="477.67" y1="92.94" x2="477.67" y2="37.05" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="477.67" cy="64.11" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="541.00" y1="150.17" x2="541.00" y2="83.05" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="541.00" cy="116.61" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="604.33" y1="173.06" x2="604.33" y2="117.53" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="604.33" cy="145.29" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="97.67" y="33.21" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.98</text>
+</svg>

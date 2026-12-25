@@ -1,0 +1,58 @@
+{
+  "data": {
+    "experiments": [
+      "ENCSR615EEK",
+      "ENCSR792OIJ",
+      "ENCSR885DVH"
+    ],
+    "files": [
+      "ENCFF928NYA",
+      "ENCFF003XKT",
+      "ENCFF713BHS",
+      "ENCFF366SYN",
+      "ENCFF421TJX"
+    ],
+    "filter": "TPM >= 1 in all five files, non-zero sample variance",
+    "genes_used": 11159,
+    "replicates": 5,
+    "source": "ENCODE total RNA-seq, five K562 files"
+  },
+  "deseq2_style": {
+    "dispersion_iqr_after": 0.08294,
+    "dispersion_iqr_before": 0.09889,
+    "dispersion_median_after": 0.06453,
+    "dispersion_median_before": 0.05542,
+    "genes_with_estimable_dispersion": 11034,
+    "sd_of_log_residuals": 1.3612,
+    "shrinkage_weight_on_the_gene": 0.7418,
+    "trend_a1_over_mu": 2.1692,
+    "trend_asymptotic_a0": 0.09574
+  },
+  "limma_style": {
+    "equivalent_extra_replicates": 2.1,
+    "genes_whose_variance_fell": 6329,
+    "genes_whose_variance_rose": 4830,
+    "moderated_variance_max": 21.1643,
+    "moderated_variance_median": 0.09211,
+    "moderated_variance_min": 0.02695,
+    "prior_degrees_of_freedom_d0": 2.1,
+    "prior_variance_s0_squared": 0.07807,
+    "prior_weight_d0_over_d0_plus_df": 0.3443,
+    "range_ratio_after": 785.2,
+    "range_ratio_before": 275342.5,
+    "raw_variance_max": 32.2345,
+    "raw_variance_median": 0.09949,
+    "raw_variance_min": 0.000117,
+    "residual_degrees_of_freedom": 4,
+    "top200_overlap_raw_vs_moderated_t": 94
+  },
+  "three_replicates": {
+    "genes_compared": 11159,
+    "note_on_variance_ranking": "moderation is monotone in the sample variance at fixed df, so the variance ranking is identical (0.8744); what it changes is which genes come top on the statistic",
+    "prior_degrees_of_freedom_d0": 1.837,
+    "prior_variance_s0_squared": 0.06561,
+    "spearman_of_variance_with_five_replicate_estimate": 0.8744,
+    "top200_from_three_replicates_also_top200_at_five_moderated_t": 151,
+    "top200_from_three_replicates_also_top200_at_five_raw_t": 46
+  }
+}

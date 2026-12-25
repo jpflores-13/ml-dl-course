@@ -93,27 +93,31 @@ def curse(d, dims=(1, 2, 4, 8, 16, 32, 64, 136, 300, 800, 2080), n=400,
     """For each feature count, the mean ratio (farthest - nearest) / nearest
     over n real query windows."""
     rng = np.random.default_rng(seed)
-    X6 = seqdata.count_kmers(d["seqs"], 6)
-    X = np.hstack([d["X"], X6])            # 4-mer and 6-mer counts, all real
-    X = X / (X.std(axis=0) + 1e-9)
+    X6 = np.log1p(seqdata.count_kmers(d["seqs"], 6))
+    X = X6 / (X6.std(axis=0) + 1e-9)       # real 6-mer features, equal weight
     idx = rng.choice(X.shape[0], 1200, replace=False)
     qs = rng.choice(idx, n, replace=False)
     out = []
     for p in dims:
         if p > X.shape[1]:
             continue
-        cols = rng.choice(X.shape[1], p, replace=False)
-        S = X[np.ix_(idx, cols)]
-        Q = X[np.ix_(qs, cols)]
-        D = np.sqrt(((Q[:, None, :] - S[None, :, :]) ** 2).sum(-1))
-        D[D == 0] = np.inf
-        near = D.min(axis=1)
-        far = np.where(np.isinf(D), -np.inf, D).max(axis=1)
+        ratios, nears, fars = [], [], []
+        for _ in range(8):                 # average over 8 random subsets
+            cols = rng.choice(X.shape[1], p, replace=False)
+            S = X[np.ix_(idx, cols)]
+            Q = X[np.ix_(qs, cols)]
+            D = np.sqrt(((Q[:, None, :] - S[None, :, :]) ** 2).sum(-1))
+            D[D == 0] = np.inf
+            near = D.min(axis=1)
+            far = np.where(np.isinf(D), -np.inf, D).max(axis=1)
+            keep = np.isfinite(near) & (near > 0)
+            ratios.append(float(np.mean((far[keep] - near[keep]) / near[keep])))
+            nears.append(float(near[keep].mean()))
+            fars.append(float(far[keep].mean()))
         out.append({"features": int(p),
-                    "mean_nearest": round(float(near.mean()), 3),
-                    "mean_farthest": round(float(far.mean()), 3),
-                    "mean_contrast_ratio": round(
-                        float(np.mean((far - near) / near)), 3)})
+                    "mean_nearest": round(float(np.mean(nears)), 3),
+                    "mean_farthest": round(float(np.mean(fars)), 3),
+                    "mean_contrast_ratio": round(float(np.mean(ratios)), 3)})
     return out
 
 

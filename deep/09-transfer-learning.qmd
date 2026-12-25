@@ -1,0 +1,207 @@
+---
+title: "Transfer learning"
+subtitle: "Deep learning 9"
+description: "A model trained on thousands of public tracks already knows what a motif is. Starting from its weights instead of from noise is the difference between a usable model and an unusable one when you have three replicates."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Pretraining and fine-tuning, and why the order matters.
+- Feature extraction versus full fine-tuning, compared on a 20-example target task.
+- The published version of this: Basset learning a new cell type in a single pass.
+- The honest counterpoint, which is that a well-tuned small model trained from scratch often wins.
+:::
+
+## The problem this solves
+
+You ran CUT&RUN for your factor in your cell line. Three replicates, 12,000
+reproducible peaks. You would like a sequence model of where it binds.
+
+Twelve thousand positive examples is not enough to learn, from noise, that DNA
+has motifs in it, that motifs have reverse complements, that GC content matters,
+that CpG islands exist, that a promoter looks different from an intergenic
+region. Those facts are common to every chromatin assay ever run. A model
+trained on thousands of ENCODE tracks has already learned all of them, and that
+knowledge sits in its early layers as filters.
+
+Transfer learning is starting from those weights rather than from random ones.
+
+```{=html}
+<svg viewBox="0 0 560 190" role="img" aria-label="Two panels. On the left a model is trained on many public tracks, its early layers filled in and its output layer wide. On the right the same early layers are reused, the output layer is replaced with a narrow one, and only the new layer or the whole model is trained on a small dataset." style="max-width:560px;width:100%;height:auto;color:inherit">
+  <g fill="none" stroke="currentColor" stroke-width="1.3">
+    <rect x="30" y="40" width="34" height="100" rx="4"/>
+    <rect x="80" y="55" width="34" height="70" rx="4"/>
+    <rect x="130" y="30" width="22" height="120" rx="4"/>
+    <rect x="330" y="40" width="34" height="100" rx="4"/>
+    <rect x="380" y="55" width="34" height="70" rx="4"/>
+    <rect x="430" y="80" width="22" height="20" rx="4"/>
+  </g>
+  <g fill="var(--ok-blue, #0072B2)" opacity="0.6">
+    <rect x="30" y="40" width="34" height="100" rx="4"/>
+    <rect x="80" y="55" width="34" height="70" rx="4"/>
+    <rect x="330" y="40" width="34" height="100" rx="4"/>
+    <rect x="380" y="55" width="34" height="70" rx="4"/>
+  </g>
+  <g fill="var(--ok-vermillion, #D55E00)" opacity="0.85">
+    <rect x="430" y="80" width="22" height="20" rx="4"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.4" fill="none">
+    <path d="M175 90 L 315 90" marker-end="url(#ta)"/>
+  </g>
+  <defs><marker id="ta" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+    <path d="M0 0 L8 4 L0 8 z" fill="currentColor"/></marker></defs>
+  <g font-family="sans-serif" font-size="10" fill="currentColor" text-anchor="middle">
+    <text x="91" y="20">trained on many public tracks</text>
+    <text x="141" y="168">many outputs</text>
+    <text x="392" y="20">reused on your assay</text>
+    <text x="441" y="168" fill="var(--ok-vermillion, #D55E00)">one new output</text>
+    <text x="245" y="80">keep the</text><text x="245" y="104">early layers</text>
+  </g>
+</svg>
+```
+
+## Two ways to reuse the weights
+
+**Feature extraction.** Freeze everything up to some layer, replace the output
+layer with one that fits your task, and train only the new layer. The pretrained
+part acts as a fixed sequence featurizer, and you are fitting a small model on
+top of its representations. Few parameters to fit, so a small dataset can fit
+them.
+
+**Full fine-tuning.** Replace the output layer, then train the whole model,
+usually at a much lower learning rate than the original training used. The early
+layers can adapt to anything peculiar about your assay, at the cost of having
+far more parameters than your dataset supports.
+
+The choice is the bias-variance tradeoff from
+[Foundations 7](../foundations/07-bias-variance.qmd), in a new costume. Freezing
+restricts the model and risks underfitting if your task genuinely differs.
+Fine-tuning frees it and risks destroying the pretrained knowledge, which has a
+name, catastrophic forgetting: a few hundred steps at a careless learning rate
+on 20 examples will overwrite filters that took a million sequences to learn.
+
+## Computed, on twenty examples
+
+Teaching example, fixed seed (`_scripts/fig_deep_transfer.py`). The source task
+is 2,000 sequences, half carrying a `GATA` core; a small network learns it to
+0.997 accuracy. The target task is the extended core `GATAA`, with **20 labeled
+sequences**. All four approaches are evaluated on the same 400 held-out target
+sequences.
+
+| | held-out accuracy | loss |
+|---|---|---|
+| trained from scratch on the 20 | 0.703 | 0.8578 |
+| frozen features, new output layer only | 0.925 | 0.1897 |
+| full fine-tuning at one fifth the learning rate | 0.828 | 0.3847 |
+| the source model used as it is, no target training | 0.963 | 0.1134 |
+
+: Four ways to handle a tiny target task {.striped}
+
+![The same four approaches as a bar chart of held-out accuracy, with the unmodified source model highest and training from scratch lowest. Computed by `_scripts/fig_deep_transfer.py`.](../_generated/deep_transfer.svg){#fig-transfer}
+
+Three things in that table are worth sitting with.
+
+Training from scratch on 20 examples gets 0.703, barely above the 0.5 a coin
+would get. This is the situation a three-replicate experiment puts you in.
+
+Freezing beats fine-tuning here, 0.925 against 0.828. With 20 examples, letting
+the early layers move does more damage than good. The usual advice follows from
+this: freeze when the target set is small and the tasks are related, fine-tune
+when the target set is large or the tasks differ.
+
+And the source model used unchanged beats everything, at 0.963. The two tasks
+are close enough that adapting to the target at all was a mistake. That result
+is a warning about the whole business: before you fine-tune, check what the
+pretrained model already predicts on your data. Sometimes the answer is that you
+did not need to train anything.
+
+## What this looks like in the literature
+
+Basset ran the same experiment on real data. The authors removed 15 of their 164
+DNase-seq datasets, retrained on the remaining 149 as a stand-in for "public
+data", then for each held-out cell type initialized a model with those weights,
+replaced the final hidden layer, and made **a single training pass** at half the
+learning rate. That single pass produced "models with predictive accuracies
+rivaling those from the full 164 cell model", and the authors note that
+"additional passes through the data overfit this smaller prediction task"
+(Kelley, Snoek and Rinn, *Genome Res* 2016,
+[PMID 27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/)).
+
+The compute numbers from that paper are the part to quote at anyone who thinks
+this requires a cluster: 6.5 hours on a 2.8-GHz Intel Core i7 laptop, or 18
+minutes on an NVIDIA Tesla K20m. Pretraining was the expensive part, and someone
+else had already paid for it.
+
+One of the 15 did not benefit: renal cortical epithelial cells, where training
+jointly with the many other similar epithelial cell types was better than the
+pretrain-and-adapt route. Multi-task training is the other way to borrow
+strength across datasets, and when a close relative of your assay is already in
+the training compendium, including yours alongside it can beat adapting a model
+afterward.
+
+## The counterpoint
+
+The current enthusiasm is for much larger pretrained models: transformers
+trained on genome sequence with no labels at all, in the style of a language
+model, then fine-tuned for whatever you need. The pitch is that the pretraining
+captures regulatory grammar.
+
+The evidence does not support that pitch yet. Tang, Somia, Yu and Koo evaluated
+pre-trained genomic language models across six functional genomics prediction
+tasks and reported that "probing the representations of current pre-trained gLMs
+do not offer substantial advantages over conventional machine learning
+approaches that use one-hot encoded sequences", and that "highly tuned
+supervised models trained from scratch using one-hot encoded sequences can
+achieve performance competitive with or better than pre-trained models across
+the datasets explored in this study" (*Genome Biol* 2025,
+[PMID 40660356](https://pubmed.ncbi.nlm.nih.gov/40660356/)).
+
+Read that carefully, because it is narrower than "foundation models do not work".
+It says that on these tasks, with these models, a well-built supervised CNN on
+one-hot sequence is a serious baseline that the large pretrained models did not
+clearly beat. Their phrase "highly tuned" is doing work: the comparison is
+against a baseline someone put effort into, not a default.
+
+The practical reading for a lab:
+
+Pretraining within the same kind of data, where the source model was trained on
+thousands of tracks of the assay you care about, has a solid published record.
+That is the Basset result, and it is also why the Basenji and Enformer weights
+are worth starting from for a coverage-prediction task.
+
+Pretraining on raw sequence with a masked-language objective, and expecting the
+representation to transfer to a chromatin task, is unproven. If you try it,
+train the one-hot CNN baseline properly and report both.
+
+Either way, the evaluation rules from [Training a model](05-training.qmd) apply
+without exception. Fine-tuning does not relax the need for held-out chromosomes;
+if anything it makes leakage easier, because the pretrained model may have seen
+your held-out chromosomes during pretraining. Check what the source model was
+trained on before you believe your test numbers.
+
+```{python}
+#| eval: false
+#| filename: feature extraction, then optional fine-tuning
+import torch, torch.nn as nn
+
+model = load_pretrained()                     # trained on public tracks
+for p in model.trunk.parameters():
+    p.requires_grad = False                   # freeze the sequence featurizer
+model.head = nn.Linear(model.n_features, 1)   # one new output for your assay
+
+opt = torch.optim.Adam(model.head.parameters(), lr=1e-3)
+# ... train, watch the validation loss, stop at its minimum ...
+
+# only if the target set is large enough to support it:
+for p in model.trunk.parameters():
+    p.requires_grad = True
+opt = torch.optim.Adam(model.parameters(), lr=1e-5)   # two orders down
+```
+
+## Where this shows up
+
+- [Foundation models](../atlas/foundation-models.qmd) is the current state of the large-pretraining argument.
+- [Basset](../atlas/basset.qmd) is where the single-pass adaptation result comes from.
+- [Enformer](../atlas/enformer.qmd) and [Borzoi](../atlas/borzoi.qmd) are the published weights most labs actually start from.
+- [Leakage](../reading/01-leakage.qmd) covers what pretraining does to a test set.

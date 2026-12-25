@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="100%" role="img" aria-label="Held-out auROC of k-nearest neighbors on CTCF peak versus GC-matched background windows from chr8, against k. One neighbor gives 0.554; the best value here is 0.656 at k = 401, after which more neighbors start to blur the boundary." font-family="system-ui, sans-serif">
+<title>Held-out auROC of k-nearest neighbors on CTCF peak versus GC-matched background windows from chr8, against k. One neighbor gives 0.554; the best value here is 0.656 at k = 401, after which more neighbors start to blur the boundary.</title>
+<defs></defs>
+<line x1="66" y1="280.00" x2="616" y2="280.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="172.36" x2="616" y2="172.36" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="64.72" x2="616" y2="64.72" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="308" x2="616" y2="308" stroke="currentColor" stroke-width="1.2" />
+<line x1="66" y1="24" x2="66" y2="308" stroke="currentColor" stroke-width="1.2" />
+<line x1="89.21" y1="308" x2="89.21" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="89.21" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1</text>
+<line x1="181.51" y1="308" x2="181.51" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="181.51" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">3</text>
+<line x1="290.67" y1="308" x2="290.67" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="290.67" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">11</text>
+<line x1="419.54" y1="308" x2="419.54" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="419.54" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">51</text>
+<line x1="534.76" y1="308" x2="534.76" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="534.76" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">201</text>
+<line x1="592.79" y1="308" x2="592.79" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="592.79" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">401</text>
+<line x1="62" y1="280.00" x2="66" y2="280.00" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="284.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.55</text>
+<line x1="62" y1="172.36" x2="66" y2="172.36" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="176.36" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.60</text>
+<line x1="62" y1="64.72" x2="66" y2="64.72" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="68.72" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.65</text>
+<text x="341.00" y="352.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">k, the number of neighbors that vote</text>
+<text x="14" y="166.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 166.00)">held-out auROC</text>
+<path d="M 89.21,272.25 L 181.51,209.39 L 224.43,162.89 L 290.67,135.76 L 359.64,109.50 L 419.54,101.32 L 476.95,91.42 L 534.76,78.28 L 592.79,52.24" fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="89.21" cy="272.25" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="181.51" cy="209.39" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="224.43" cy="162.89" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="290.67" cy="135.76" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="359.64" cy="109.50" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="419.54" cy="101.32" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="476.95" cy="91.42" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="534.76" cy="78.28" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="592.79" cy="52.24" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="592.79" y="42.24" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">k = 401, auROC 0.656</text>
+</svg>

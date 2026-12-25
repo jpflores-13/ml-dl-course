@@ -25,6 +25,11 @@ quarto render foundations/04-pwm.qmd         # one page
 GUIDE_SKIP_GENERATE=1 quarto render          # skip the pre-render step
 ```
 
+Render a single page as `quarto render path/to/page.qmd`, with no `--to`.
+Adding `--to html` replaces the project's whole `format: html` block, so the
+page comes out with Quarto's default theme: no palette, no `.fig-svg` styles and
+no dark mode. If a figure looks unstyled, that is almost always why.
+
 `quarto render` runs `_scripts/generate.py` first (see below). The site goes to
 `_site/`, which is not committed: GitHub Actions builds and publishes it on
 every push to `main` (`.github/workflows/publish.yml`). That workflow needs

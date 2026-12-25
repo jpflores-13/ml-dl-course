@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="100%" role="img" aria-label="Contrast between the farthest and the nearest of 1,200 real chr8 windows, as the number of k-mer features in the distance grows from 1 to 2080. The ratio falls from about 1.0 to about 1.38: with enough features every window is roughly the same distance from every other." font-family="system-ui, sans-serif">
+<title>Contrast between the farthest and the nearest of 1,200 real chr8 windows, as the number of k-mer features in the distance grows from 1 to 2080. The ratio falls from about 1.0 to about 1.38: with enough features every window is roughly the same distance from every other.</title>
+<defs></defs>
+<line x1="64" y1="308.00" x2="616" y2="308.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="240.64" x2="616" y2="240.64" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="173.28" x2="616" y2="173.28" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="105.92" x2="616" y2="105.92" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="38.56" x2="616" y2="38.56" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="308" x2="616" y2="308" stroke="currentColor" stroke-width="1.2" />
+<line x1="64" y1="24" x2="64" y2="308" stroke="currentColor" stroke-width="1.2" />
+<line x1="79.69" y1="308" x2="79.69" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="79.69" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1</text>
+<line x1="236.59" y1="308" x2="236.59" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="236.59" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">10</text>
+<line x1="393.50" y1="308" x2="393.50" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="393.50" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">100</text>
+<line x1="550.40" y1="308" x2="550.40" y2="312" stroke="currentColor" stroke-width="1" />
+<text x="550.40" y="325.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1000</text>
+<line x1="60" y1="308.00" x2="64" y2="308.00" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="312.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0</text>
+<line x1="60" y1="240.64" x2="64" y2="240.64" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="244.64" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">5</text>
+<line x1="60" y1="173.28" x2="64" y2="173.28" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="177.28" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">10</text>
+<line x1="60" y1="105.92" x2="64" y2="105.92" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="109.92" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">15</text>
+<line x1="60" y1="38.56" x2="64" y2="38.56" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="42.56" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">20</text>
+<text x="340.00" y="352.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">number of real k-mer features used for the distance</text>
+<text x="14" y="166.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 166.00)">(farthest − nearest) / nearest</text>
+<path d="M 79.69,295.04 L 126.92,279.63 L 174.16,54.43 L 221.39,237.06 L 268.62,120.35 L 315.86,186.86 L 363.09,220.81 L 414.45,274.05 L 468.36,293.15 L 535.20,294.42 L 600.31,289.42" fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="79.69" cy="295.04" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="126.92" cy="279.63" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="174.16" cy="54.43" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="221.39" cy="237.06" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="268.62" cy="120.35" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="315.86" cy="186.86" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="363.09" cy="220.81" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="414.45" cy="274.05" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="468.36" cy="293.15" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="535.20" cy="294.42" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="600.31" cy="289.42" r="4" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="600.31" y="280.42" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1.38</text>
+<text x="79.69" y="286.04" text-anchor="start" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1.0</text>
+</svg>

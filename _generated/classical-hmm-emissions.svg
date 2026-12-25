@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="100%" role="img" aria-label="Emission probabilities of a 6-state multivariate-Bernoulli HMM trained by Baum-Welch on binarized ENCODE HCT116 peak calls for five marks across chr8, with the share of bins each state takes. Each cell is the probability that the mark is present in a bin assigned to that state; the states are numbered, not named." font-family="system-ui, sans-serif">
+<title>Emission probabilities of a 6-state multivariate-Bernoulli HMM trained by Baum-Welch on binarized ENCODE HCT116 peak calls for five marks across chr8, with the share of bins each state takes. Each cell is the probability that the mark is present in a bin assigned to that state; the states are numbered, not named.</title>
+<defs></defs>
+<line x1="78" y1="296" x2="520" y2="296" stroke="currentColor" stroke-width="1.2" />
+<line x1="78" y1="30" x2="78" y2="296" stroke="currentColor" stroke-width="1.2" />
+<rect x="90.75" y="37.72" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="129.00" y="59.74" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.05</text>
+<rect x="175.75" y="37.72" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="214.00" y="59.74" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="260.75" y="37.72" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="299.00" y="59.74" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="345.75" y="37.72" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="384.00" y="59.74" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="430.75" y="37.72" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="469.00" y="59.74" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.05</text>
+<text x="70.00" y="59.74" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">state 1</text>
+<text x="526.00" y="59.74" text-anchor="start" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">39.2% of bins</text>
+<rect x="90.75" y="80.63" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="129.00" y="102.65" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="175.75" y="80.63" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="214.00" y="102.65" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="260.75" y="80.63" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="299.00" y="102.65" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="345.75" y="80.63" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9049146260798316" />
+<text x="384.00" y="102.65" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.90</text>
+<rect x="430.75" y="80.63" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="469.00" y="102.65" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.01</text>
+<text x="70.00" y="102.65" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">state 2</text>
+<text x="526.00" y="102.65" text-anchor="start" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">38.8% of bins</text>
+<rect x="90.75" y="123.53" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.07084507913253922" />
+<text x="129.00" y="145.55" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.07</text>
+<rect x="175.75" y="123.53" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="214.00" y="145.55" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="260.75" y="123.53" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9697230410818548" />
+<text x="299.00" y="145.55" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.97</text>
+<rect x="345.75" y="123.53" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="384.00" y="145.55" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="430.75" y="123.53" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="469.00" y="145.55" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.04</text>
+<text x="70.00" y="145.55" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">state 3</text>
+<text x="526.00" y="145.55" text-anchor="start" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">8.7% of bins</text>
+<rect x="90.75" y="166.43" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="129.00" y="188.45" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="175.75" y="166.43" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9672479481831046" />
+<text x="214.00" y="188.45" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.97</text>
+<rect x="260.75" y="166.43" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.7139778004237336" />
+<text x="299.00" y="188.45" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.71</text>
+<rect x="345.75" y="166.43" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="384.00" y="188.45" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="430.75" y="166.43" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="469.00" y="188.45" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.04</text>
+<text x="70.00" y="188.45" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">state 4</text>
+<text x="526.00" y="188.45" text-anchor="start" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">6.8% of bins</text>
+<rect x="90.75" y="209.34" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9886647399644375" />
+<text x="129.00" y="231.35" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.99</text>
+<rect x="175.75" y="209.34" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9209684348672771" />
+<text x="214.00" y="231.35" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.92</text>
+<rect x="260.75" y="209.34" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.8438811567732567" />
+<text x="299.00" y="231.35" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.84</text>
+<rect x="345.75" y="209.34" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06" />
+<text x="384.00" y="231.35" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<rect x="430.75" y="209.34" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.06268736293591613" />
+<text x="469.00" y="231.35" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.06</text>
+<text x="70.00" y="231.35" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">state 5</text>
+<text x="526.00" y="231.35" text-anchor="start" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">5.4% of bins</text>
+<rect x="90.75" y="252.24" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.36816441544702516" />
+<text x="129.00" y="274.26" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.37</text>
+<rect x="175.75" y="252.24" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.15507847863681076" />
+<text x="214.00" y="274.26" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.16</text>
+<rect x="260.75" y="252.24" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.4689295251653228" />
+<text x="299.00" y="274.26" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.47</text>
+<rect x="345.75" y="252.24" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.8635785014418803" />
+<text x="384.00" y="274.26" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.86</text>
+<rect x="430.75" y="252.24" width="76.50" height="36.04" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.07375811259560512" />
+<text x="469.00" y="274.26" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.07</text>
+<text x="70.00" y="274.26" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">state 6</text>
+<text x="526.00" y="274.26" text-anchor="start" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">1.1% of bins</text>
+<text x="129.00" y="293.85" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-35 129.00 293.85)">H3K4me3</text>
+<text x="214.00" y="293.85" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-35 214.00 293.85)">H3K27ac</text>
+<text x="299.00" y="293.85" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-35 299.00 293.85)">H3K4me1</text>
+<text x="384.00" y="293.85" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-35 384.00 293.85)">H3K27me3</text>
+<text x="469.00" y="293.85" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-35 469.00 293.85)">CTCF</text>
+</svg>

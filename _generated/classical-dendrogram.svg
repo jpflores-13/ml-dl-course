@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420" width="100%" role="img" aria-label="Average-linkage dendrogram of thirteen ENCODE total RNA-seq samples, distance 1 minus Spearman correlation of log2 TPM. Replicates of each cell line merge first, at heights from 0.005; the final merge joins everything at 0.321." font-family="system-ui, sans-serif">
+<title>Average-linkage dendrogram of thirteen ENCODE total RNA-seq samples, distance 1 minus Spearman correlation of log2 TPM. Replicates of each cell line merge first, at heights from 0.005; the final merge joins everything at 0.321.</title>
+<defs></defs>
+<line x1="150" y1="374" x2="644" y2="374" stroke="currentColor" stroke-width="1.2" />
+<line x1="150" y1="22" x2="150" y2="374" stroke="currentColor" stroke-width="1.2" />
+<line x1="150.00" y1="374" x2="150.00" y2="378" stroke="currentColor" stroke-width="1" />
+<text x="150.00" y="391.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<line x1="295.18" y1="374" x2="295.18" y2="378" stroke="currentColor" stroke-width="1" />
+<text x="295.18" y="391.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.10</text>
+<line x1="440.37" y1="374" x2="440.37" y2="378" stroke="currentColor" stroke-width="1" />
+<text x="440.37" y="391.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.20</text>
+<line x1="585.55" y1="374" x2="585.55" y2="378" stroke="currentColor" stroke-width="1" />
+<text x="585.55" y="391.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.30</text>
+<text x="397.00" y="412.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">merge height  (1 − Spearman correlation of log2 TPM)</text>
+<line x1="150.00" y1="358.00" x2="157.99" y2="358.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="331.33" x2="157.99" y2="331.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="157.99" y1="358.00" x2="157.99" y2="331.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="278.00" x2="158.86" y2="278.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="251.33" x2="158.86" y2="251.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="158.86" y1="278.00" x2="158.86" y2="251.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="198.00" x2="159.44" y2="198.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="171.33" x2="159.44" y2="171.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="159.44" y1="198.00" x2="159.44" y2="171.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="304.67" x2="195.88" y2="304.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="158.86" y1="264.67" x2="195.88" y2="264.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="195.88" y1="304.67" x2="195.88" y2="264.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="224.67" x2="216.35" y2="224.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="159.44" y1="184.67" x2="216.35" y2="184.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="216.35" y1="224.67" x2="216.35" y2="184.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="64.67" x2="258.02" y2="64.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="38.00" x2="258.02" y2="38.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="258.02" y1="64.67" x2="258.02" y2="38.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="157.99" y1="344.67" x2="362.98" y2="344.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="195.88" y1="284.67" x2="362.98" y2="284.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="362.98" y1="344.67" x2="362.98" y2="284.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<text x="362.98" y="309.67" text-anchor="start" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.147</text>
+<line x1="150.00" y1="144.67" x2="422.65" y2="144.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="150.00" y1="118.00" x2="422.65" y2="118.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="422.65" y1="144.67" x2="422.65" y2="118.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<text x="422.65" y="126.33" text-anchor="start" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.188</text>
+<line x1="216.35" y1="204.67" x2="483.63" y2="204.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="422.65" y1="131.33" x2="483.63" y2="131.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="483.63" y1="204.67" x2="483.63" y2="131.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<text x="483.63" y="163.00" text-anchor="start" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.230</text>
+<line x1="362.98" y1="314.67" x2="529.07" y2="314.67" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="483.63" y1="168.00" x2="529.07" y2="168.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="529.07" y1="314.67" x2="529.07" y2="168.00" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<text x="529.07" y="236.33" text-anchor="start" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.261</text>
+<line x1="150.00" y1="91.33" x2="557.38" y2="91.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="258.02" y1="51.33" x2="557.38" y2="51.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="557.38" y1="91.33" x2="557.38" y2="51.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<text x="557.38" y="66.33" text-anchor="start" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.281</text>
+<line x1="529.07" y1="241.33" x2="616.04" y2="241.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="557.38" y1="71.33" x2="616.04" y2="71.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<line x1="616.04" y1="241.33" x2="616.04" y2="71.33" stroke="currentColor" stroke-width="1.4" opacity="1.0" />
+<text x="616.04" y="151.33" text-anchor="start" font-size="10" font-weight="normal" fill="currentColor" opacity="1.0">0.321</text>
+<text x="142.00" y="362.00" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">K562 3BHS</text>
+<text x="142.00" y="335.33" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">K562 6SYN</text>
+<text x="142.00" y="308.67" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">K562 1TJX</text>
+<text x="142.00" y="282.00" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">K562 8NYA</text>
+<text x="142.00" y="255.33" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">K562 3XKT</text>
+<text x="142.00" y="228.67" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">GM12878 4FUG</text>
+<text x="142.00" y="202.00" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">GM12878 3VWU</text>
+<text x="142.00" y="175.33" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">GM12878 5SHY</text>
+<text x="142.00" y="148.67" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">HCT116 5PHM</text>
+<text x="142.00" y="122.00" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">MCF-7 1BRA</text>
+<text x="142.00" y="95.33" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">HepG2 3QWG</text>
+<text x="142.00" y="68.67" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">HepG2 3FSL</text>
+<text x="142.00" y="42.00" text-anchor="end" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">HepG2 2QVJ</text>
+</svg>

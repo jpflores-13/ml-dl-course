@@ -29,6 +29,16 @@
     ],
     "hash": "ce4b8e02c59f3f39d79b058246004b945105594580ddfdac84dc4a078e9b32b3"
   },
+  "fig_deep_autoencoder": {
+    "script": "_scripts/fig_deep_autoencoder.py",
+    "returncode": 0,
+    "seconds": 3.0,
+    "files": [
+      "deep_autoencoder.json",
+      "deep_autoencoder_pca.svg"
+    ],
+    "hash": "ec2963c79916af9b6eba3a0112d6fe2f3eff777dad2bb23fbfb373e685eb7858"
+  },
   "fig_deep_backprop": {
     "script": "_scripts/fig_deep_backprop.py",
     "returncode": 0,
@@ -75,6 +85,16 @@
     ],
     "hash": "a8ff15f26a1c8591d49280f539430af32ded6814ab5cc8dcd711dc3e7f876541"
   },
+  "fig_deep_perceptron": {
+    "script": "_scripts/fig_deep_perceptron.py",
+    "returncode": 0,
+    "seconds": 1.2,
+    "files": [
+      "deep_perceptron.json",
+      "deep_xor_boundary.svg"
+    ],
+    "hash": "df26c086e01fc7dfb96a6ffa1707e430d451edfe8476ed1421eeda0279f4e113"
+  },
   "fig_deep_receptive_field": {
     "script": "_scripts/fig_deep_receptive_field.py",
     "returncode": 0,
@@ -88,13 +108,23 @@
   "fig_deep_training": {
     "script": "_scripts/fig_deep_training.py",
     "returncode": 0,
-    "seconds": 1.2,
+    "seconds": 31.7,
     "files": [
       "deep_seed_spread.svg",
       "deep_training_curves.json",
       "deep_training_curves.svg"
     ],
-    "hash": "e00034808a11ae5c4e97c9a7fedee280251c2cbebbb7776d8567673362c04e3c"
+    "hash": "447ff8f081739bab2edc66be740a6886b68f84fb724fffb3988718e35c50cc49"
+  },
+  "fig_deep_transfer": {
+    "script": "_scripts/fig_deep_transfer.py",
+    "returncode": 0,
+    "seconds": 9.4,
+    "files": [
+      "deep_transfer.json",
+      "deep_transfer.svg"
+    ],
+    "hash": "6e5d060c930415d8832d04e1c426034018dcc9b9ac7bafdc30f7d2dd868a37cb"
   },
   "fig_foundations_common": {
     "script": "_scripts/fig_foundations_common.py",

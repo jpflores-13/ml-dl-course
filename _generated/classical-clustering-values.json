@@ -1,0 +1,503 @@
+{
+  "ari_vs_peak_label_at_k2": 0.0013,
+  "best_k_by_bootstrap_stability": 2,
+  "best_k_by_silhouette": 3,
+  "choosing_k": [
+    {
+      "ari_vs_peak_label": 0.0013,
+      "k": 2,
+      "mean_bootstrap_ari": 0.9764,
+      "mean_silhouette": 0.2599,
+      "sd_bootstrap_ari": 0.0177,
+      "wcss": 14518.1
+    },
+    {
+      "ari_vs_peak_label": 0.0065,
+      "k": 3,
+      "mean_bootstrap_ari": 0.9114,
+      "mean_silhouette": 0.2822,
+      "sd_bootstrap_ari": 0.2041,
+      "wcss": 11987.2
+    },
+    {
+      "ari_vs_peak_label": 0.0062,
+      "k": 4,
+      "mean_bootstrap_ari": 0.881,
+      "mean_silhouette": 0.2007,
+      "sd_bootstrap_ari": 0.0413,
+      "wcss": 10361.2
+    },
+    {
+      "ari_vs_peak_label": 0.0056,
+      "k": 5,
+      "mean_bootstrap_ari": 0.8112,
+      "mean_silhouette": 0.1908,
+      "sd_bootstrap_ari": 0.1588,
+      "wcss": 9569.6
+    },
+    {
+      "ari_vs_peak_label": 0.0033,
+      "k": 6,
+      "mean_bootstrap_ari": 0.6639,
+      "mean_silhouette": 0.1867,
+      "sd_bootstrap_ari": 0.1145,
+      "wcss": 8999.1
+    },
+    {
+      "ari_vs_peak_label": 0.0031,
+      "k": 7,
+      "mean_bootstrap_ari": 0.8356,
+      "mean_silhouette": 0.178,
+      "sd_bootstrap_ari": 0.1846,
+      "wcss": 8445.1
+    },
+    {
+      "ari_vs_peak_label": 0.0041,
+      "k": 8,
+      "mean_bootstrap_ari": 0.8963,
+      "mean_silhouette": 0.1509,
+      "sd_bootstrap_ari": 0.1105,
+      "wcss": 8010.9
+    },
+    {
+      "ari_vs_peak_label": 0.0051,
+      "k": 9,
+      "mean_bootstrap_ari": 0.6951,
+      "mean_silhouette": 0.1444,
+      "sd_bootstrap_ari": 0.1286,
+      "wcss": 7737.2
+    },
+    {
+      "ari_vs_peak_label": 0.0051,
+      "k": 10,
+      "mean_bootstrap_ari": 0.5852,
+      "mean_silhouette": 0.1385,
+      "sd_bootstrap_ari": 0.1064,
+      "wcss": 7519.0
+    }
+  ],
+  "dendrogram": {
+    "largest_height": 0.321,
+    "leaf_order": [
+      "K562 3BHS",
+      "K562 6SYN",
+      "K562 1TJX",
+      "K562 8NYA",
+      "K562 3XKT",
+      "GM12878 4FUG",
+      "GM12878 3VWU",
+      "GM12878 5SHY",
+      "HCT116 5PHM",
+      "MCF-7 1BRA",
+      "HepG2 3QWG",
+      "HepG2 3FSL",
+      "HepG2 2QVJ"
+    ],
+    "merges": [
+      {
+        "height": 0.0055,
+        "left": 5,
+        "members": [
+          "K562 3BHS",
+          "K562 6SYN"
+        ],
+        "merge": 1,
+        "right": 6
+      },
+      {
+        "height": 0.0061,
+        "left": 3,
+        "members": [
+          "K562 8NYA",
+          "K562 3XKT"
+        ],
+        "merge": 2,
+        "right": 4
+      },
+      {
+        "height": 0.0065,
+        "left": 0,
+        "members": [
+          "GM12878 3VWU",
+          "GM12878 5SHY"
+        ],
+        "merge": 3,
+        "right": 1
+      },
+      {
+        "height": 0.0316,
+        "left": 7,
+        "members": [
+          "K562 1TJX",
+          "K562 8NYA",
+          "K562 3XKT"
+        ],
+        "merge": 4,
+        "right": 14
+      },
+      {
+        "height": 0.0457,
+        "left": 2,
+        "members": [
+          "GM12878 4FUG",
+          "GM12878 3VWU",
+          "GM12878 5SHY"
+        ],
+        "merge": 5,
+        "right": 15
+      },
+      {
+        "height": 0.0744,
+        "left": 9,
+        "members": [
+          "HepG2 3FSL",
+          "HepG2 2QVJ"
+        ],
+        "merge": 6,
+        "right": 10
+      },
+      {
+        "height": 0.1467,
+        "left": 13,
+        "members": [
+          "K562 3BHS",
+          "K562 6SYN",
+          "K562 1TJX",
+          "K562 8NYA",
+          "K562 3XKT"
+        ],
+        "merge": 7,
+        "right": 16
+      },
+      {
+        "height": 0.1878,
+        "left": 11,
+        "members": [
+          "HCT116 5PHM",
+          "MCF-7 1BRA"
+        ],
+        "merge": 8,
+        "right": 12
+      },
+      {
+        "height": 0.2298,
+        "left": 17,
+        "members": [
+          "GM12878 4FUG",
+          "GM12878 3VWU",
+          "GM12878 5SHY",
+          "HCT116 5PHM",
+          "MCF-7 1BRA"
+        ],
+        "merge": 9,
+        "right": 20
+      },
+      {
+        "height": 0.2611,
+        "left": 19,
+        "members": [
+          "K562 3BHS",
+          "K562 6SYN",
+          "K562 1TJX",
+          "K562 8NYA",
+          "K562 3XKT",
+          "GM12878 4FUG",
+          "GM12878 3VWU",
+          "GM12878 5SHY",
+          "HCT116 5PHM",
+          "MCF-7 1BRA"
+        ],
+        "merge": 10,
+        "right": 21
+      },
+      {
+        "height": 0.2806,
+        "left": 8,
+        "members": [
+          "HepG2 3QWG",
+          "HepG2 3FSL",
+          "HepG2 2QVJ"
+        ],
+        "merge": 11,
+        "right": 18
+      },
+      {
+        "height": 0.321,
+        "left": 22,
+        "members": [
+          "K562 3BHS",
+          "K562 6SYN",
+          "K562 1TJX",
+          "K562 8NYA",
+          "K562 3XKT",
+          "GM12878 4FUG",
+          "GM12878 3VWU",
+          "GM12878 5SHY",
+          "HCT116 5PHM",
+          "MCF-7 1BRA",
+          "HepG2 3QWG",
+          "HepG2 3FSL",
+          "HepG2 2QVJ"
+        ],
+        "merge": 12,
+        "right": 23
+      }
+    ],
+    "samples": [
+      "GM12878 3VWU",
+      "GM12878 5SHY",
+      "GM12878 4FUG",
+      "K562 8NYA",
+      "K562 3XKT",
+      "K562 3BHS",
+      "K562 6SYN",
+      "K562 1TJX",
+      "HepG2 3QWG",
+      "HepG2 3FSL",
+      "HepG2 2QVJ",
+      "HCT116 5PHM",
+      "MCF-7 1BRA"
+    ],
+    "smallest_height": 0.0055
+  },
+  "kmeans_iterations": [
+    {
+      "assignment": {
+        "a": 1,
+        "b": 1,
+        "c": 1,
+        "d": 2,
+        "e": 2,
+        "f": 2,
+        "g": 2,
+        "h": 1
+      },
+      "centroids_after": [
+        [
+          1.625,
+          2.375
+        ],
+        [
+          4.125,
+          5.375
+        ]
+      ],
+      "centroids_before": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "distances": {
+        "a": [
+          0.0,
+          7.2111
+        ],
+        "b": [
+          1.118,
+          6.1033
+        ],
+        "c": [
+          3.6056,
+          3.6056
+        ],
+        "d": [
+          7.2111,
+          0.0
+        ],
+        "e": [
+          4.717,
+          2.5
+        ],
+        "f": [
+          5.3151,
+          2.0616
+        ],
+        "g": [
+          4.3012,
+          2.9155
+        ],
+        "h": [
+          1.5,
+          6.0208
+        ]
+      },
+      "iteration": 1,
+      "members": {
+        "cluster 1": [
+          "a",
+          "b",
+          "c",
+          "h"
+        ],
+        "cluster 2": [
+          "d",
+          "e",
+          "f",
+          "g"
+        ]
+      },
+      "moved": true,
+      "wcss": 12.75
+    },
+    {
+      "assignment": {
+        "a": 1,
+        "b": 1,
+        "c": 2,
+        "d": 2,
+        "e": 2,
+        "f": 2,
+        "g": 2,
+        "h": 1
+      },
+      "centroids_after": [
+        [
+          1.1667,
+          1.8333
+        ],
+        [
+          3.9,
+          5.1
+        ]
+      ],
+      "centroids_before": [
+        [
+          1.625,
+          2.375
+        ],
+        [
+          4.125,
+          5.375
+        ]
+      ],
+      "distances": {
+        "a": [
+          1.5104,
+          5.3765
+        ],
+        "b": [
+          0.3953,
+          4.2757
+        ],
+        "c": [
+          2.1287,
+          1.7766
+        ],
+        "d": [
+          5.7255,
+          1.8456
+        ],
+        "e": [
+          3.2259,
+          0.7289
+        ],
+        "f": [
+          3.8931,
+          0.5303
+        ],
+        "g": [
+          2.8339,
+          1.0753
+        ],
+        "h": [
+          0.6374,
+          4.2463
+        ]
+      },
+      "iteration": 2,
+      "members": {
+        "cluster 1": [
+          "a",
+          "b",
+          "h"
+        ],
+        "cluster 2": [
+          "c",
+          "d",
+          "e",
+          "f",
+          "g"
+        ]
+      },
+      "moved": true,
+      "wcss": 9.2333
+    }
+  ],
+  "kmeans_start_centroids": [
+    [
+      1.0,
+      1.0
+    ],
+    [
+      5.0,
+      7.0
+    ]
+  ],
+  "kmeans_teaching_points": [
+    [
+      "a",
+      1.0,
+      1.0
+    ],
+    [
+      "b",
+      1.5,
+      2.0
+    ],
+    [
+      "c",
+      3.0,
+      4.0
+    ],
+    [
+      "d",
+      5.0,
+      7.0
+    ],
+    [
+      "e",
+      3.5,
+      5.0
+    ],
+    [
+      "f",
+      4.5,
+      5.0
+    ],
+    [
+      "g",
+      3.5,
+      4.5
+    ],
+    [
+      "h",
+      1.0,
+      2.5
+    ]
+  ],
+  "real_chr8": {
+    "n_pcs": 10,
+    "n_points": 2500,
+    "pc_variance_explained": [
+      0.032,
+      0.0153,
+      0.008,
+      0.0067,
+      0.0055,
+      0.0049,
+      0.0048,
+      0.0045,
+      0.0039,
+      0.0038
+    ]
+  },
+  "silhouette_range": [
+    0.1385,
+    0.2822
+  ]
+}

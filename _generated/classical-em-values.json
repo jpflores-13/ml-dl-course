@@ -1,0 +1,198 @@
+{
+  "by_hand": {
+    "start": {
+      "mu": [
+        1.0,
+        0.0
+      ],
+      "pi": [
+        0.5,
+        0.5
+      ],
+      "sd": [
+        1.0,
+        1.0
+      ]
+    },
+    "steps": [
+      {
+        "E_step_responsibilities": [
+          0.3775,
+          0.3775,
+          0.3775,
+          0.3775,
+          0.6225,
+          0.3775,
+          0.3775,
+          0.3775,
+          0.3775,
+          0.3775
+        ],
+        "M_step": {
+          "effective_n": [
+            4.0203,
+            5.9797
+          ],
+          "mu": [
+            0.1548,
+            0.0631
+          ],
+          "pi": [
+            0.402,
+            0.598
+          ],
+          "sd": [
+            0.3617,
+            0.2432
+          ]
+        },
+        "iteration": 1,
+        "log_likelihood": -11.3801,
+        "params_before": {
+          "mu": [
+            1.0,
+            0.0
+          ],
+          "pi": [
+            0.5,
+            0.5
+          ],
+          "sd": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "E_step_responsibilities": [
+          0.299,
+          0.299,
+          0.299,
+          0.299,
+          0.9801,
+          0.299,
+          0.299,
+          0.299,
+          0.299,
+          0.299
+        ],
+        "M_step": {
+          "effective_n": [
+            3.6714,
+            6.3286
+          ],
+          "mu": [
+            0.267,
+            0.0031
+          ],
+          "pi": [
+            0.3671,
+            0.6329
+          ],
+          "sd": [
+            0.4424,
+            0.056
+          ]
+        },
+        "iteration": 2,
+        "log_likelihood": -0.8022,
+        "params_before": {
+          "mu": [
+            0.1548,
+            0.0631
+          ],
+          "pi": [
+            0.402,
+            0.598
+          ],
+          "sd": [
+            0.3617,
+            0.2432
+          ]
+        }
+      }
+    ],
+    "true_labels": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "window_centers": [
+      142475437,
+      135730370,
+      119598331,
+      91253443,
+      142472081,
+      102728100,
+      33376100,
+      46816100,
+      47472100,
+      24526100
+    ]
+  },
+  "full_fit": {
+    "agreement_with_peak_labels": 0.5,
+    "final_log_likelihood": NaN,
+    "fraction_with_responsibility_between_0.1_and_0.9": 0.0,
+    "iterations_to_converge": 200,
+    "log_likelihood_first_five": [
+      -9216.38,
+      -3460.83,
+      -3404.12,
+      -3127.75,
+      -2942.69
+    ],
+    "mu": [
+      NaN,
+      NaN
+    ],
+    "pi": [
+      NaN,
+      NaN
+    ],
+    "sd": [
+      NaN,
+      NaN
+    ]
+  },
+  "kmeans_on_same_values": {
+    "agreement_with_peak_labels": 0.5377,
+    "centers": [
+      -0.0,
+      1.138
+    ],
+    "note": "k-means gives every window a 0 or 1, with no middle"
+  },
+  "real_data": {
+    "core_kmer": "GCCACC",
+    "feature": "occurrences of GCCACC or its reverse complement in a 200 bp window",
+    "max_count": 7,
+    "mean_in_background": 0.1715,
+    "mean_in_peaks": 0.2624,
+    "revcomp": "GGTGGC",
+    "sd_in_background": 0.4261,
+    "sd_in_peaks": 0.5299,
+    "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+    "true_mixing_proportion": 0.5,
+    "windows": 5282
+  }
+}

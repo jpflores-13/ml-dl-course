@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="100%" role="img" aria-label="Forward trellis of a two-state teaching HMM over six bins, with the alpha value printed in each cell and the Viterbi path highlighted. The forward algorithm totals 2.556e-03 over all 64 paths; the single best path carries 1.121e-03, which is 44 percent of it." font-family="system-ui, sans-serif">
+<title>Forward trellis of a two-state teaching HMM over six bins, with the alpha value printed in each cell and the Viterbi path highlighted. The forward algorithm totals 2.556e-03 over all 64 paths; the single best path carries 1.121e-03, which is 44 percent of it.</title>
+<defs></defs>
+<line x1="96" y1="294" x2="570" y2="294" stroke="currentColor" stroke-width="1.2" />
+<line x1="96" y1="30" x2="96" y2="294" stroke="currentColor" stroke-width="1.2" />
+<circle cx="128.69" cy="102.00" r="13" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="128.69" y="106.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">4.00e-2</text>
+<circle cx="128.69" cy="222.00" r="16" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="128.69" y="226.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">1.60e-1</text>
+<circle cx="210.41" cy="102.00" r="13" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="210.41" y="106.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">4.20e-3</text>
+<line x1="128.69" y1="102.00" x2="210.41" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="128.69" y1="222.00" x2="210.41" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="210.41" cy="222.00" r="16" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="210.41" y="226.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">9.28e-2</text>
+<line x1="128.69" y1="102.00" x2="210.41" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="128.69" y1="222.00" x2="210.41" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="292.14" cy="102.00" r="13" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="292.14" y="106.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">3.00e-2</text>
+<line x1="210.41" y1="102.00" x2="292.14" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="210.41" y1="222.00" x2="292.14" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="292.14" cy="222.00" r="16" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="292.14" y="226.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">1.31e-2</text>
+<line x1="210.41" y1="102.00" x2="292.14" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="210.41" y1="222.00" x2="292.14" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="373.86" cy="102.00" r="13" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="373.86" y="106.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">1.55e-3</text>
+<line x1="292.14" y1="102.00" x2="373.86" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="292.14" y1="222.00" x2="373.86" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="373.86" cy="222.00" r="16" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="373.86" y="226.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">9.73e-3</text>
+<line x1="292.14" y1="102.00" x2="373.86" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="292.14" y1="222.00" x2="373.86" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="455.59" cy="102.00" r="13" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="455.59" y="106.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">2.16e-4</text>
+<line x1="373.86" y1="102.00" x2="455.59" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="373.86" y1="222.00" x2="455.59" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="455.59" cy="222.00" r="16" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="455.59" y="226.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">5.57e-3</text>
+<line x1="373.86" y1="102.00" x2="455.59" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="373.86" y1="222.00" x2="455.59" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="537.31" cy="102.00" r="16" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="537.31" y="106.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">1.77e-3</text>
+<line x1="455.59" y1="102.00" x2="537.31" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="455.59" y1="222.00" x2="537.31" y2="102.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<circle cx="537.31" cy="222.00" r="13" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" opacity="0.9" />
+<text x="537.31" y="226.00" text-anchor="middle" font-size="8.2" font-weight="normal" fill="var(--bg, #ffffff)" opacity="1.0">7.84e-4</text>
+<line x1="455.59" y1="102.00" x2="537.31" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<line x1="455.59" y1="222.00" x2="537.31" y2="222.00" stroke="currentColor" stroke-width="0.9" opacity="0.35" />
+<text x="128.69" y="276.00" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">bin 1</text>
+<text x="128.69" y="296.40" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="0.8">peak</text>
+<text x="210.41" y="276.00" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">bin 2</text>
+<text x="210.41" y="296.40" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="0.8">peak</text>
+<text x="292.14" y="276.00" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">bin 3</text>
+<text x="292.14" y="296.40" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="0.8">none</text>
+<text x="373.86" y="276.00" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">bin 4</text>
+<text x="373.86" y="296.40" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="0.8">peak</text>
+<text x="455.59" y="276.00" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">bin 5</text>
+<text x="455.59" y="296.40" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="0.8">peak</text>
+<text x="537.31" y="276.00" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="1.0">bin 6</text>
+<text x="537.31" y="296.40" text-anchor="middle" font-size="10" font-weight="normal" fill="currentColor" opacity="0.8">none</text>
+<text x="86.00" y="106.00" text-anchor="end" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">quiescent</text>
+<text x="86.00" y="226.00" text-anchor="end" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">enhancer</text>
+<text x="576.00" y="54.00" text-anchor="start" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">forward total</text>
+<text x="576.00" y="70.00" text-anchor="start" font-size="12" font-weight="600" fill="currentColor" opacity="1.0">2.556e-03</text>
+<text x="576.00" y="96.00" text-anchor="start" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">best single path</text>
+<text x="576.00" y="112.00" text-anchor="start" font-size="12" font-weight="600" fill="currentColor" opacity="1.0">1.121e-03</text>
+<text x="576.00" y="134.00" text-anchor="start" font-size="10.5" font-weight="normal" fill="currentColor" opacity="0.85">44% of the total</text>
+</svg>

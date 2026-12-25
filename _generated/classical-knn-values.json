@@ -1,0 +1,639 @@
+{
+  "curse_note": "distances computed between real chr8 windows; only the number of real k-mer features changes",
+  "curse_of_dimensionality": [
+    {
+      "features": 1,
+      "mean_contrast_ratio": 0.962,
+      "mean_farthest": 9.31,
+      "mean_nearest": 4.744
+    },
+    {
+      "features": 2,
+      "mean_contrast_ratio": 2.106,
+      "mean_farthest": 6.714,
+      "mean_nearest": 2.162
+    },
+    {
+      "features": 4,
+      "mean_contrast_ratio": 18.822,
+      "mean_farthest": 43.584,
+      "mean_nearest": 2.199
+    },
+    {
+      "features": 8,
+      "mean_contrast_ratio": 5.266,
+      "mean_farthest": 16.019,
+      "mean_nearest": 2.565
+    },
+    {
+      "features": 16,
+      "mean_contrast_ratio": 13.929,
+      "mean_farthest": 18.46,
+      "mean_nearest": 1.463
+    },
+    {
+      "features": 32,
+      "mean_contrast_ratio": 8.992,
+      "mean_farthest": 19.645,
+      "mean_nearest": 2.816
+    },
+    {
+      "features": 64,
+      "mean_contrast_ratio": 6.472,
+      "mean_farthest": 41.414,
+      "mean_nearest": 5.999
+    },
+    {
+      "features": 136,
+      "mean_contrast_ratio": 2.52,
+      "mean_farthest": 37.716,
+      "mean_nearest": 11.0
+    },
+    {
+      "features": 300,
+      "mean_contrast_ratio": 1.102,
+      "mean_farthest": 38.014,
+      "mean_nearest": 18.325
+    },
+    {
+      "features": 800,
+      "mean_contrast_ratio": 1.008,
+      "mean_farthest": 64.987,
+      "mean_nearest": 32.646
+    },
+    {
+      "features": 2080,
+      "mean_contrast_ratio": 1.379,
+      "mean_farthest": 128.372,
+      "mean_nearest": 54.443
+    }
+  ],
+  "knn_vs_k": [
+    {
+      "accuracy": 0.5503,
+      "auroc": 0.5536,
+      "k": 1
+    },
+    {
+      "accuracy": 0.5469,
+      "auroc": 0.5828,
+      "k": 3
+    },
+    {
+      "accuracy": 0.565,
+      "auroc": 0.6044,
+      "k": 5
+    },
+    {
+      "accuracy": 0.5777,
+      "auroc": 0.617,
+      "k": 11
+    },
+    {
+      "accuracy": 0.579,
+      "auroc": 0.6292,
+      "k": 25
+    },
+    {
+      "accuracy": 0.5629,
+      "auroc": 0.633,
+      "k": 51
+    },
+    {
+      "accuracy": 0.56,
+      "auroc": 0.6376,
+      "k": 101
+    },
+    {
+      "accuracy": 0.5519,
+      "auroc": 0.6437,
+      "k": 201
+    },
+    {
+      "accuracy": 0.5279,
+      "auroc": 0.6558,
+      "k": 401
+    }
+  ],
+  "knn_vs_metric": {
+    "cosine on raw counts": {
+      "auprc": 0.65,
+      "auroc": 0.628
+    },
+    "euclidean on raw counts": {
+      "auprc": 0.644,
+      "auroc": 0.62
+    },
+    "euclidean on standardized counts": {
+      "auprc": 0.651,
+      "auroc": 0.629
+    },
+    "manhattan on standardized counts": {
+      "auprc": 0.656,
+      "auroc": 0.628
+    }
+  },
+  "naive_bayes": {
+    "accuracy": 0.5811,
+    "auprc": 0.642,
+    "auroc": 0.633,
+    "top_log_ratio_kmers": [
+      [
+        "GCGC",
+        0.703
+      ],
+      [
+        "CGCG",
+        0.616
+      ],
+      [
+        "AGCG",
+        0.476
+      ],
+      [
+        "CGAC",
+        0.433
+      ],
+      [
+        "CGCA",
+        0.356
+      ],
+      [
+        "CCGC",
+        0.342
+      ],
+      [
+        "CTAG",
+        0.337
+      ],
+      [
+        "CGCC",
+        0.309
+      ]
+    ]
+  },
+  "pwm_as_naive_bayes": {
+    "aligned_sites": [
+      "TGACGT",
+      "TGACGT",
+      "TGACGA",
+      "TGACGT",
+      "TGCCGT",
+      "AGACGT",
+      "TGACTT",
+      "TGACGT"
+    ],
+    "columns": [
+      {
+        "counts": {
+          "A": 1,
+          "C": 0,
+          "G": 0,
+          "T": 7
+        },
+        "log2_odds": {
+          "A": -0.848,
+          "C": -3.1699,
+          "G": -3.1699,
+          "T": 1.6881
+        },
+        "position": 1,
+        "probs": {
+          "A": 0.1389,
+          "C": 0.0278,
+          "G": 0.0278,
+          "T": 0.8056
+        }
+      },
+      {
+        "counts": {
+          "A": 0,
+          "C": 0,
+          "G": 8,
+          "T": 0
+        },
+        "log2_odds": {
+          "A": -3.1699,
+          "C": -3.1699,
+          "G": 1.8745,
+          "T": -3.1699
+        },
+        "position": 2,
+        "probs": {
+          "A": 0.0278,
+          "C": 0.0278,
+          "G": 0.9167,
+          "T": 0.0278
+        }
+      },
+      {
+        "counts": {
+          "A": 7,
+          "C": 1,
+          "G": 0,
+          "T": 0
+        },
+        "log2_odds": {
+          "A": 1.6881,
+          "C": -0.848,
+          "G": -3.1699,
+          "T": -3.1699
+        },
+        "position": 3,
+        "probs": {
+          "A": 0.8056,
+          "C": 0.1389,
+          "G": 0.0278,
+          "T": 0.0278
+        }
+      },
+      {
+        "counts": {
+          "A": 0,
+          "C": 8,
+          "G": 0,
+          "T": 0
+        },
+        "log2_odds": {
+          "A": -3.1699,
+          "C": 1.8745,
+          "G": -3.1699,
+          "T": -3.1699
+        },
+        "position": 4,
+        "probs": {
+          "A": 0.0278,
+          "C": 0.9167,
+          "G": 0.0278,
+          "T": 0.0278
+        }
+      },
+      {
+        "counts": {
+          "A": 0,
+          "C": 0,
+          "G": 7,
+          "T": 1
+        },
+        "log2_odds": {
+          "A": -3.1699,
+          "C": -3.1699,
+          "G": 1.6881,
+          "T": -0.848
+        },
+        "position": 5,
+        "probs": {
+          "A": 0.0278,
+          "C": 0.0278,
+          "G": 0.8056,
+          "T": 0.1389
+        }
+      },
+      {
+        "counts": {
+          "A": 1,
+          "C": 0,
+          "G": 0,
+          "T": 7
+        },
+        "log2_odds": {
+          "A": -0.848,
+          "C": -3.1699,
+          "G": -3.1699,
+          "T": 1.6881
+        },
+        "position": 6,
+        "probs": {
+          "A": 0.1389,
+          "C": 0.0278,
+          "G": 0.0278,
+          "T": 0.8056
+        }
+      }
+    ],
+    "equivalently": "sum of per-position log-odds = log2 P(seq | bound) - log2 P(seq | background) under positional independence, which is naive Bayes",
+    "per_position_log2_odds": [
+      1.6881,
+      1.8745,
+      1.6881,
+      1.8745,
+      1.6881,
+      1.6881
+    ],
+    "pseudocount": 0.25,
+    "query": "TGACGT",
+    "total_score_bits": 10.5014
+  },
+  "real_data": {
+    "features": 136,
+    "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+    "test_windows": 2368,
+    "train_windows": 2914,
+    "windows": 5282
+  },
+  "teaching_example": {
+    "distances_raw_units": [
+      [
+        "B4",
+        0,
+        0.5314
+      ],
+      [
+        "B6",
+        0,
+        0.5831
+      ],
+      [
+        "A6",
+        1,
+        1.0032
+      ],
+      [
+        "B5",
+        0,
+        2.0004
+      ],
+      [
+        "A4",
+        1,
+        2.0209
+      ],
+      [
+        "B2",
+        0,
+        2.523
+      ],
+      [
+        "A2",
+        1,
+        3.5037
+      ],
+      [
+        "A5",
+        1,
+        4.0
+      ],
+      [
+        "B1",
+        0,
+        4.0084
+      ],
+      [
+        "B3",
+        0,
+        5.0014
+      ],
+      [
+        "A1",
+        1,
+        5.0058
+      ],
+      [
+        "A3",
+        1,
+        6.5008
+      ]
+    ],
+    "distances_rescaled": [
+      [
+        "A6",
+        1,
+        0.1041
+      ],
+      [
+        "B5",
+        0,
+        0.1392
+      ],
+      [
+        "B4",
+        0,
+        0.1831
+      ],
+      [
+        "A5",
+        1,
+        0.2674
+      ],
+      [
+        "A2",
+        1,
+        0.2829
+      ],
+      [
+        "B6",
+        0,
+        0.3018
+      ],
+      [
+        "A4",
+        1,
+        0.3192
+      ],
+      [
+        "B3",
+        0,
+        0.3543
+      ],
+      [
+        "B1",
+        0,
+        0.3724
+      ],
+      [
+        "B2",
+        0,
+        0.3787
+      ],
+      [
+        "A1",
+        1,
+        0.4107
+      ],
+      [
+        "A3",
+        1,
+        0.4447
+      ]
+    ],
+    "note": "the two orderings differ, which is the point: the distance metric is the model",
+    "query": [
+      7.0,
+      0.56
+    ],
+    "votes_raw": [
+      {
+        "k": 1,
+        "neighbors": [
+          "B4"
+        ],
+        "prediction": 0,
+        "votes_bound": 0,
+        "votes_unbound": 1
+      },
+      {
+        "k": 3,
+        "neighbors": [
+          "B4",
+          "B6",
+          "A6"
+        ],
+        "prediction": 0,
+        "votes_bound": 1,
+        "votes_unbound": 2
+      },
+      {
+        "k": 5,
+        "neighbors": [
+          "B4",
+          "B6",
+          "A6",
+          "B5",
+          "A4"
+        ],
+        "prediction": 0,
+        "votes_bound": 2,
+        "votes_unbound": 3
+      },
+      {
+        "k": 7,
+        "neighbors": [
+          "B4",
+          "B6",
+          "A6",
+          "B5",
+          "A4",
+          "B2",
+          "A2"
+        ],
+        "prediction": 0,
+        "votes_bound": 3,
+        "votes_unbound": 4
+      }
+    ],
+    "votes_rescaled": [
+      {
+        "k": 1,
+        "neighbors": [
+          "A6"
+        ],
+        "prediction": 1,
+        "votes_bound": 1,
+        "votes_unbound": 0
+      },
+      {
+        "k": 3,
+        "neighbors": [
+          "A6",
+          "B5",
+          "B4"
+        ],
+        "prediction": 0,
+        "votes_bound": 1,
+        "votes_unbound": 2
+      },
+      {
+        "k": 5,
+        "neighbors": [
+          "A6",
+          "B5",
+          "B4",
+          "A5",
+          "A2"
+        ],
+        "prediction": 1,
+        "votes_bound": 3,
+        "votes_unbound": 2
+      },
+      {
+        "k": 7,
+        "neighbors": [
+          "A6",
+          "B5",
+          "B4",
+          "A5",
+          "A2",
+          "B6",
+          "A4"
+        ],
+        "prediction": 1,
+        "votes_bound": 4,
+        "votes_unbound": 3
+      }
+    ]
+  },
+  "teaching_points": [
+    [
+      "A1",
+      12.0,
+      0.8,
+      1
+    ],
+    [
+      "A2",
+      10.5,
+      0.72,
+      1
+    ],
+    [
+      "A3",
+      13.5,
+      0.66,
+      1
+    ],
+    [
+      "A4",
+      9.0,
+      0.85,
+      1
+    ],
+    [
+      "A5",
+      11.0,
+      0.58,
+      1
+    ],
+    [
+      "A6",
+      8.0,
+      0.64,
+      1
+    ],
+    [
+      "B1",
+      3.0,
+      0.3,
+      0
+    ],
+    [
+      "B2",
+      4.5,
+      0.22,
+      0
+    ],
+    [
+      "B3",
+      2.0,
+      0.44,
+      0
+    ],
+    [
+      "B4",
+      6.5,
+      0.38,
+      0
+    ],
+    [
+      "B5",
+      5.0,
+      0.52,
+      0
+    ],
+    [
+      "B6",
+      7.5,
+      0.26,
+      0
+    ]
+  ]
+}

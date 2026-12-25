@@ -1,0 +1,390 @@
+{
+  "kernel_trick_check": {
+    "explicit_feature_dimension": 2080,
+    "gamma": 0.000481,
+    "gram_entries": 27899524,
+    "gram_matrix_size_for_n_windows": [
+      5282,
+      5282
+    ],
+    "k": 6,
+    "linear_kernel_is_inner_product": true,
+    "linear_kernel_value": 9.0,
+    "note": "the RBF value needs only the squared distance between the two count vectors, which is why the implied feature space is never built",
+    "rbf_kernel_value": 0.763233,
+    "squared_distance": 562.0
+  },
+  "margin_example": {
+    "b": 1.0816,
+    "boundary": "w1*x + w2*y + b = 0, so y = 0.6995 * x + 1.3411",
+    "decision_values": {
+      "N1": -0.9994,
+      "N2": -1.4353,
+      "N3": -1.0003,
+      "P1": 1.4034,
+      "P2": 0.9997,
+      "P3": 2.3219
+    },
+    "margin_width": 2.032,
+    "norm_w": 0.9842,
+    "points": [
+      [
+        "P1",
+        2.0,
+        1.0,
+        1
+      ],
+      [
+        "P2",
+        3.0,
+        2.2,
+        1
+      ],
+      [
+        "P3",
+        4.2,
+        1.4,
+        1
+      ],
+      [
+        "N1",
+        0.6,
+        3.0,
+        -1
+      ],
+      [
+        "N2",
+        1.4,
+        4.1,
+        -1
+      ],
+      [
+        "N3",
+        2.6,
+        4.4,
+        -1
+      ]
+    ],
+    "support_vectors": [
+      "N1",
+      "N3",
+      "P2"
+    ],
+    "w": [
+      0.5641,
+      -0.8065
+    ]
+  },
+  "real_data": {
+    "genome": "hg38 chr8 (UCSC)",
+    "positives": 2641,
+    "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+    "split": "window center below chr8:90,000,000 trains",
+    "test_windows": 2368,
+    "train_windows": 2914,
+    "windows": 5282
+  },
+  "real_kernel_comparison": {
+    "4": {
+      "RBF SVM": {
+        "auprc": 0.747,
+        "auroc": 0.701
+      },
+      "linear SVM (spectrum kernel)": {
+        "auprc": 0.704,
+        "auroc": 0.683
+      },
+      "logistic regression": {
+        "auprc": 0.709,
+        "auroc": 0.685
+      },
+      "n_features": 136,
+      "n_support_vectors": 2024,
+      "support_vector_fraction": 0.695,
+      "top_positive_weights": [
+        [
+          "AAAG",
+          0.783
+        ],
+        [
+          "GCGC",
+          0.662
+        ],
+        [
+          "TGCA",
+          0.568
+        ],
+        [
+          "CTTA",
+          0.52
+        ],
+        [
+          "AGAA",
+          0.492
+        ],
+        [
+          "GCGA",
+          0.486
+        ],
+        [
+          "CTAG",
+          0.433
+        ],
+        [
+          "ACCA",
+          0.425
+        ]
+      ]
+    },
+    "5": {
+      "RBF SVM": {
+        "auprc": 0.765,
+        "auroc": 0.722
+      },
+      "linear SVM (spectrum kernel)": {
+        "auprc": 0.724,
+        "auroc": 0.686
+      },
+      "logistic regression": {
+        "auprc": 0.728,
+        "auroc": 0.688
+      },
+      "n_features": 512,
+      "n_support_vectors": 1699,
+      "support_vector_fraction": 0.583,
+      "top_positive_weights": [
+        [
+          "ACCAC",
+          0.825
+        ],
+        [
+          "CAGGG",
+          0.791
+        ],
+        [
+          "CCTAG",
+          0.717
+        ],
+        [
+          "ACCAG",
+          0.66
+        ],
+        [
+          "AAAAC",
+          0.65
+        ],
+        [
+          "ATGTG",
+          0.623
+        ],
+        [
+          "TGCAA",
+          0.612
+        ],
+        [
+          "CCAAG",
+          0.601
+        ]
+      ]
+    },
+    "6": {
+      "RBF SVM": {
+        "auprc": 0.773,
+        "auroc": 0.738
+      },
+      "linear SVM (spectrum kernel)": {
+        "auprc": 0.692,
+        "auroc": 0.661
+      },
+      "logistic regression": {
+        "auprc": 0.698,
+        "auroc": 0.668
+      },
+      "n_features": 2080,
+      "n_support_vectors": 1286,
+      "support_vector_fraction": 0.441,
+      "top_positive_weights": [
+        [
+          "CACTAG",
+          0.379
+        ],
+        [
+          "CACCAG",
+          0.37
+        ],
+        [
+          "ACTAGG",
+          0.263
+        ],
+        [
+          "CCACCA",
+          0.24
+        ],
+        [
+          "GCCACC",
+          0.234
+        ],
+        [
+          "CACTGG",
+          0.234
+        ],
+        [
+          "GTGTAA",
+          0.23
+        ],
+        [
+          "CCACTA",
+          0.226
+        ]
+      ]
+    }
+  },
+  "spectrum_kernel_example": {
+    "distinct_kmers_per_sequence": {
+      "background 1": 15,
+      "background 2": 17,
+      "peak 1": 19,
+      "peak 2": 21
+    },
+    "feature_space_size": 64,
+    "gram_matrix": [
+      [
+        28,
+        7,
+        16,
+        9
+      ],
+      [
+        7,
+        24,
+        5,
+        9
+      ],
+      [
+        16,
+        5,
+        42,
+        10
+      ],
+      [
+        9,
+        9,
+        10,
+        34
+      ]
+    ],
+    "gram_row_labels": [
+      "peak 1",
+      "peak 2",
+      "background 1",
+      "background 2"
+    ],
+    "k": 3,
+    "length": 24,
+    "nonzero_counts": {
+      "background 1": {
+        "AGA": 1,
+        "ATT": 1,
+        "CAG": 1,
+        "CAT": 1,
+        "CCA": 2,
+        "CCC": 4,
+        "CCT": 2,
+        "CTC": 2,
+        "CTG": 1,
+        "GAC": 1,
+        "GCC": 1,
+        "TCC": 2,
+        "TCT": 1,
+        "TGC": 1,
+        "TTC": 1
+      },
+      "background 2": {
+        "AAG": 1,
+        "ACA": 1,
+        "AGC": 2,
+        "AGG": 1,
+        "CAA": 1,
+        "CAC": 1,
+        "CAG": 3,
+        "CCT": 1,
+        "CTC": 1,
+        "CTT": 1,
+        "GCA": 2,
+        "GCC": 1,
+        "GCT": 1,
+        "GGC": 1,
+        "TCA": 2,
+        "TGC": 1,
+        "TTC": 1
+      },
+      "peak 1": {
+        "ACG": 1,
+        "CAC": 1,
+        "CCC": 1,
+        "CCG": 1,
+        "CCT": 1,
+        "CGC": 2,
+        "CTC": 1,
+        "CTG": 2,
+        "CTT": 1,
+        "GCA": 1,
+        "GCC": 1,
+        "GCT": 1,
+        "GGG": 1,
+        "GTC": 1,
+        "TCC": 1,
+        "TCT": 2,
+        "TGG": 1,
+        "TGT": 1,
+        "TTC": 1
+      },
+      "peak 2": {
+        "AAT": 1,
+        "ACA": 1,
+        "AGC": 1,
+        "ATC": 1,
+        "ATT": 1,
+        "CAG": 1,
+        "CCT": 1,
+        "CGG": 1,
+        "CTG": 1,
+        "CTT": 1,
+        "GAA": 1,
+        "GCT": 1,
+        "GGA": 1,
+        "GGG": 1,
+        "GTA": 1,
+        "TAA": 1,
+        "TAC": 1,
+        "TAT": 1,
+        "TCG": 1,
+        "TGT": 1,
+        "TTA": 2
+      }
+    },
+    "self_similarity_note": "the diagonal is the sum of squared 3-mer counts of each sequence",
+    "sequences": [
+      {
+        "chr8_center": 206948,
+        "label": "peak 1",
+        "sequence": "GCACGCCCTCTTCTGTCCGCTGGG"
+      },
+      {
+        "chr8_center": 228349,
+        "label": "peak 2",
+        "sequence": "CCTGTAATTACAGCTTATCGGGAA"
+      },
+      {
+        "chr8_center": 144048100,
+        "label": "background 1",
+        "sequence": "CCTCTGCCCTCCCCATTCCCAGAC"
+      },
+      {
+        "chr8_center": 23938100,
+        "label": "background 2",
+        "sequence": "TGCCTTCAGCAAGGCTCAGCACAG"
+      }
+    ]
+  }
+}

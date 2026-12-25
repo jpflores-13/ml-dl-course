@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 420" width="100%" role="img" aria-label="Twelve labeled teaching regions in a plane of DNase signal against conservation, with a query point at DNase 7 and conservation 0.56. Dashed rings mark the three and seven nearest neighbors in raw units: the three nearest vote 1 to 2, the seven nearest 3 to 4." font-family="system-ui, sans-serif">
+<title>Twelve labeled teaching regions in a plane of DNase signal against conservation, with a query point at DNase 7 and conservation 0.56. Dashed rings mark the three and seven nearest neighbors in raw units: the three nearest vote 1 to 2, the seven nearest 3 to 4.</title>
+<defs></defs>
+<line x1="62" y1="328.82" x2="600" y2="328.82" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="62" y1="246.47" x2="600" y2="246.47" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="62" y1="164.12" x2="600" y2="164.12" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="62" y1="81.76" x2="600" y2="81.76" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="62" y1="370" x2="600" y2="370" stroke="currentColor" stroke-width="1.2" />
+<line x1="62" y1="20" x2="62" y2="370" stroke="currentColor" stroke-width="1.2" />
+<line x1="62.00" y1="370" x2="62.00" y2="374" stroke="currentColor" stroke-width="1" />
+<text x="62.00" y="387.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0</text>
+<line x1="166.13" y1="370" x2="166.13" y2="374" stroke="currentColor" stroke-width="1" />
+<text x="166.13" y="387.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">3</text>
+<line x1="270.26" y1="370" x2="270.26" y2="374" stroke="currentColor" stroke-width="1" />
+<text x="270.26" y="387.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">6</text>
+<line x1="374.39" y1="370" x2="374.39" y2="374" stroke="currentColor" stroke-width="1" />
+<text x="374.39" y="387.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">9</text>
+<line x1="478.52" y1="370" x2="478.52" y2="374" stroke="currentColor" stroke-width="1" />
+<text x="478.52" y="387.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">12</text>
+<line x1="582.65" y1="370" x2="582.65" y2="374" stroke="currentColor" stroke-width="1" />
+<text x="582.65" y="387.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">15</text>
+<line x1="58" y1="328.82" x2="62" y2="328.82" stroke="currentColor" stroke-width="1" />
+<text x="54.00" y="332.82" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.2</text>
+<line x1="58" y1="246.47" x2="62" y2="246.47" stroke="currentColor" stroke-width="1" />
+<text x="54.00" y="250.47" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.4</text>
+<line x1="58" y1="164.12" x2="62" y2="164.12" stroke="currentColor" stroke-width="1" />
+<text x="54.00" y="168.12" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.6</text>
+<line x1="58" y1="81.76" x2="62" y2="81.76" stroke="currentColor" stroke-width="1" />
+<text x="54.00" y="85.76" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.8</text>
+<text x="331.00" y="412.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">DNase signal (arbitrary units)</text>
+<text x="14" y="195.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 195.00)">conservation</text>
+<ellipse cx="304.97" cy="180.59" rx="34.82" ry="413.08" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.55" />
+<text x="304.97" y="-237.49" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="0.75">k = 3</text>
+<ellipse cx="304.97" cy="180.59" rx="121.61" ry="1442.70" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.55" />
+<text x="304.97" y="-1267.11" text-anchor="middle" font-size="10.5" font-weight="normal" fill="currentColor" opacity="0.75">k = 7</text>
+<circle cx="478.52" cy="81.76" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="478.52" y="72.76" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">A1</text>
+<circle cx="426.45" cy="114.71" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="426.45" y="105.71" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">A2</text>
+<circle cx="530.58" cy="139.41" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="530.58" y="130.41" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">A3</text>
+<circle cx="374.39" cy="61.18" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="374.39" y="52.18" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">A4</text>
+<circle cx="443.81" cy="172.35" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="443.81" y="163.35" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">A5</text>
+<circle cx="339.68" cy="147.65" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="339.68" y="138.65" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">A6</text>
+<rect x="161.68" y="283.20" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="166.13" y="278.65" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">B1</text>
+<rect x="213.74" y="316.14" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="218.19" y="311.59" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">B2</text>
+<rect x="126.97" y="225.55" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="131.42" y="221.00" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">B3</text>
+<rect x="283.16" y="250.26" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="287.61" y="245.71" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">B4</text>
+<rect x="231.10" y="192.61" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="235.55" y="188.06" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">B5</text>
+<rect x="317.87" y="299.67" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="322.32" y="295.12" text-anchor="middle" font-size="9.5" font-weight="normal" fill="currentColor" opacity="0.8">B6</text>
+<path d="M 298.47,174.09 L 311.47,187.09 M 298.47,187.09 L 311.47,174.09" stroke="currentColor" stroke-width="2.4" fill="none" />
+<text x="304.97" y="196.59" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">query</text>
+<circle cx="76.00" cy="34.00" r="4.2" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="87.00" y="38.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">bound</text>
+<rect x="72.26" y="47.26" width="7.48" height="7.48" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="87.00" y="55.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">not bound</text>
+<path d="M 71.80,63.80 L 80.20,72.20 M 71.80,72.20 L 80.20,63.80" stroke="currentColor" stroke-width="1.8" fill="none" />
+<text x="87.00" y="72.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">query region</text>
+</svg>
