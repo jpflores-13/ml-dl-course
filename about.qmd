@@ -98,7 +98,7 @@ A few conventions keep the pages consistent, and a pull request is easier to
 merge if it follows them:
 
 - No number is typed into the prose by hand. A number comes from a script in
-  `_scripts/` and reaches the page through the `{{< val >}}` shortcode, so the
+  `_scripts/` and reaches the page through the `{{{< val >}}}` shortcode, so the
   text and the figure cannot drift apart.
 - No citation is written from memory. Each one is checked against PubMed, and
   details of an architecture come from the paper rather than from a recollection

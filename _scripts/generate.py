@@ -17,10 +17,14 @@ It does three things, in this order:
    change (a SHA-256 of all three, kept in `_generated/manifest.json`).
 
 3. **Collect the numbers** the pages quote. A script that wants a number in
-   the prose writes `_generated/values/<script-stem>.json`; this step merges
-   every such file into `_generated/values.json`, which the `{{< val >}}`
-   shortcode reads. Merging is by top-level key, so two scripts can each own
-   their own group of numbers without colliding.
+   the prose writes them as a JSON object in `_generated/<name>.json` (the
+   same stem as the script, by convention); `_generated/values/<name>.json`
+   works too. This step merges every such file into `_generated/values.json`,
+   which the `{{< val >}}` shortcode reads. Each file becomes one group, named
+   after its stem, so two scripts can both use a key called "teaching" without
+   colliding and a page's path is predictable: `<stem>.<key>.<key>`.
+   Non-finite numbers (NaN, Infinity) are written as null and logged, because
+   one of them anywhere makes the whole file unreadable to the shortcode.
 
 Nothing here can fail a render. Every step catches its own errors, logs them
 with a `[generate]` prefix and carries on; a step that worked before keeps its

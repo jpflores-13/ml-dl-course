@@ -2,8 +2,8 @@
   "tiled_random": {
     "n_train": 40896,
     "n_test": 40896,
-    "auroc": 0.8277610953615273,
-    "auprc": 0.8332713003653777
+    "auroc": 0.8277745413515292,
+    "auprc": 0.8332776005654242
   },
   "peak_grouped": {
     "n_train": 40896,
@@ -14,8 +14,8 @@
   "chrom_holdout": {
     "n_train": 66864,
     "n_test": 14928,
-    "auroc": 0.7958984296470145,
-    "auprc": 0.8057172993930456
+    "auroc": 0.7958985552947826,
+    "auprc": 0.8057174918866578
   },
   "chrom_holdout_pooled_fs": {
     "n_train": 66864,

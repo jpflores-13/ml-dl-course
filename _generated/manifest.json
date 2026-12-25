@@ -1,10 +1,73 @@
 {
+  "fig_classical_clustering": {
+    "script": "_scripts/fig_classical_clustering.py",
+    "returncode": 0,
+    "seconds": 21.3,
+    "files": [
+      "classical-cluster-stability.svg",
+      "classical-clustering-k.svg",
+      "classical-clustering-values.json",
+      "classical-dendrogram.svg",
+      "classical-embeddings-values.json",
+      "classical-kmeans-steps.svg"
+    ],
+    "hash": "55f12c1ee8d9a1528ff854977d595809d3d5084fd9f64bcba3a371f6b20b100d"
+  },
   "fig_classical_common": {
     "script": "_scripts/fig_classical_common.py",
     "returncode": 0,
     "seconds": 0.0,
     "files": [],
-    "hash": "1a5540d25982669854d4e25379847ee62fbd4498253a6a2f5e13c0acc5b8d512"
+    "hash": "90633fd090f8887e1b4e3aeee9870a3d357df6f68604e44d0fad0183e6d104dc"
+  },
+  "fig_classical_eb": {
+    "script": "_scripts/fig_classical_eb.py",
+    "returncode": 0,
+    "seconds": 1.4,
+    "files": [
+      "classical-eb-dispersion.svg",
+      "classical-eb-shrinkage.svg",
+      "classical-eb-values.json"
+    ],
+    "hash": "6e975a520e100e8f504c3b905bc0a0a28b79f2358ab30cd0618ab2572fe7ff84"
+  },
+  "fig_classical_em": {
+    "script": "_scripts/fig_classical_em.py",
+    "returncode": 0,
+    "seconds": 8.0,
+    "files": [
+      "classical-em-fit.svg",
+      "classical-em-steps.svg",
+      "classical-em-values.json"
+    ],
+    "hash": "689e7135eb018847101d1941fcf415dfce3f28e361df2737fa33afe7fdb2962e"
+  },
+  "fig_classical_embeddings": {
+    "returncode": 1,
+    "failed_hash": "1c07641b67fad650a92fd40eb2ef48c0c619b83a4a96aec9946531a9466c7ea2"
+  },
+  "fig_classical_hmm": {
+    "script": "_scripts/fig_classical_hmm.py",
+    "returncode": 0,
+    "seconds": 87.9,
+    "files": [
+      "classical-hmm-emissions.svg",
+      "classical-hmm-trellis.svg",
+      "classical-hmm-values.json"
+    ],
+    "hash": "eef0a6387399b4891991247ce7cfe4073b39783ba7c0ece65557b53e8be2fb0d"
+  },
+  "fig_classical_knn": {
+    "script": "_scripts/fig_classical_knn.py",
+    "returncode": 0,
+    "seconds": 45.1,
+    "files": [
+      "classical-knn-curse.svg",
+      "classical-knn-example.svg",
+      "classical-knn-k.svg",
+      "classical-knn-values.json"
+    ],
+    "hash": "cd917f5ab046ebbce3befd4edfa3b57b85e8f7d4a91d8e6604cd6ec144338c6e"
   },
   "fig_classical_pca": {
     "script": "_scripts/fig_classical_pca.py",
@@ -18,6 +81,28 @@
       "classical-pca-values.json"
     ],
     "hash": "e34387165621cf6ddfed3d179ae9711279685bcbb7fa3aa191bac7796a8f387a"
+  },
+  "fig_classical_seqdata": {
+    "script": "_scripts/fig_classical_seqdata.py",
+    "returncode": 0,
+    "seconds": 0.3,
+    "files": [],
+    "hash": "20356067d4b2baef4457ddceece28b797477c679829014821b184e201bb016c1"
+  },
+  "fig_classical_svm": {
+    "script": "_scripts/fig_classical_svm.py",
+    "returncode": 0,
+    "seconds": 114.6,
+    "files": [
+      "classical-svm-kernel-k.svg",
+      "classical-svm-margin.svg",
+      "classical-svm-values.json"
+    ],
+    "hash": "26b779087444a659257bd4c4fe0f67a9ad0166380ad2261333379d4f0e3345ad"
+  },
+  "fig_classical_trees": {
+    "returncode": 124,
+    "failed_hash": "350764b5aa0337f95d9c0c54f3aa38088a76c9cc07a823070362674219268dbe"
   },
   "fig_deep_attention": {
     "script": "_scripts/fig_deep_attention.py",
@@ -126,6 +211,17 @@
     ],
     "hash": "6e5d060c930415d8832d04e1c426034018dcc9b9ac7bafdc30f7d2dd868a37cb"
   },
+  "fig_foundations_biasvariance": {
+    "script": "_scripts/fig_foundations_biasvariance.py",
+    "returncode": 0,
+    "seconds": 4.6,
+    "files": [
+      "foundations_biasvariance.json",
+      "foundations_bv_curve.svg",
+      "foundations_bv_fits.svg"
+    ],
+    "hash": "faf7663bcaed4575e49c0539ee146e97e8bb7509427ff410a5a8dff83641c4df"
+  },
   "fig_foundations_common": {
     "script": "_scripts/fig_foundations_common.py",
     "returncode": 0,
@@ -202,29 +298,48 @@
     ],
     "hash": "1eaaccd7bbe890858444a40ea748d442c370e55ea0552ee64eaa37cd3f35c0a8"
   },
+  "fig_reading_attribution": {
+    "script": "_scripts/fig_reading_attribution.py",
+    "returncode": 0,
+    "seconds": 3.7,
+    "files": [
+      "reading_attribution.json",
+      "reading_attribution.svg"
+    ],
+    "hash": "420ee0f3a4cc0ce4ac9aa5c124aaec5b36bc6463084407362e54d859c324f3e0"
+  },
   "fig_reading_leakage": {
     "script": "_scripts/fig_reading_leakage.py",
     "returncode": 0,
-    "seconds": 146.4,
+    "seconds": 81.2,
     "files": [
-      "classical-nmf-parts.svg",
-      "classical-pca-rawcounts.svg",
-      "classical-pca-scatter.svg",
-      "classical-pca-scree.svg",
-      "classical-pca-values.json",
-      "deep_seed_spread.svg",
-      "deep_training_curves.json",
-      "deep_training_curves.svg",
-      "foundations_biasvariance.json",
-      "foundations_bv_curve.svg",
-      "foundations_bv_fits.svg",
-      "reading_attribution.json",
-      "reading_attribution.svg",
+      "foundations_logo_ma0139.svg",
+      "foundations_logo_teaching.svg",
+      "foundations_pwm_numbers.json",
+      "foundations_pwm_scan.md",
+      "foundations_pwm_tables.md",
       "reading_leakage.json",
-      "reading_leakage.svg",
+      "reading_leakage.svg"
+    ],
+    "hash": "feaabe79716d553423c99b4cf4bf33bdde14fe82be4126be328b1f25e28f1703"
+  },
+  "fig_reading_negatives": {
+    "script": "_scripts/fig_reading_negatives.py",
+    "returncode": 0,
+    "seconds": 19.7,
+    "files": [
       "reading_negatives.json",
       "reading_negatives.svg"
     ],
-    "hash": "3b31574d4f854ab802a15ab1be16813561f4d3e3533ee4ea83d5390162561cd9"
+    "hash": "53ba2756915fa6464e85f047c2c88bb4b55920b704c9d0c2daec910098ff1fd7"
+  },
+  "fig_reading_prevalence": {
+    "script": "_scripts/fig_reading_prevalence.py",
+    "returncode": 0,
+    "seconds": 0.8,
+    "files": [
+      "reading_prevalence.json"
+    ],
+    "hash": "3685deee781f17ed209c94afae33bd8a9a874958c074fca493e85cc075aa36aa"
   }
 }
