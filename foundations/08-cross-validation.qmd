@@ -1,0 +1,205 @@
+---
+title: "Cross-validation"
+subtitle: "Foundations 8"
+description: Hold-out, k-fold and nested cross-validation, and the three ways a random split leaks in genomics.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Hold-out, k-fold and nested cross-validation, and what each one is for.
+- Why a random split of genomic windows is not a valid split.
+- The three leaks: overlapping windows, paralogs, and the same peak in two folds.
+- Chromosome-held-out and grouped folds, and what they cost you.
+:::
+
+## The point of a split
+
+A model's error on the data it was fitted to is not an estimate of anything. You need error on data the
+model has not seen. Everything on this page is bookkeeping in service of that one requirement, and the
+bookkeeping is where genomics models go wrong.
+
+**Hold-out** is the simplest version. Set aside a fraction of the data, fit on the rest, measure once.
+Cheap, and noisy: with a small hold-out set, your error estimate has a wide interval around it, and if
+you look at that number more than once while developing the model, it stops being held out.
+
+**k-fold** cuts the data into $k$ parts, fits $k$ times, and each time measures on the part that was left
+out. Every example is predicted exactly once, by a model that did not see it. You get $k$ error
+estimates, and the spread across folds tells you how stable the result is. Five or ten folds is the
+usual choice; the spread across folds is worth reporting and usually is not.
+
+**Nested cross-validation** is for when you are also choosing something, such as a penalty strength or a
+learning rate. Choosing a hyperparameter by cross-validated error and then reporting that same
+cross-validated error as the model's performance is a quiet form of training on the test set. Nesting
+fixes it: an inner loop inside each training fold picks the hyperparameter, and the outer fold, which
+the inner loop never saw, measures the result.
+
+<svg viewBox="0 0 720 260" role="img" aria-label="Three splitting schemes drawn as rows of blocks. Hold-out is one row with the last fifth shaded as test. Five-fold cross-validation is five rows, each with a different fifth shaded as test. Nested cross-validation shows one outer row with the last fifth shaded as test, and beneath it three inner rows that subdivide only the training portion." xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .bk { fill: none; stroke: currentColor; stroke-width: 1; }
+    .te { fill: var(--ok-orange, #E69F00); fill-opacity: 0.85; stroke: none; }
+    .va { fill: var(--ok-blue, #0072B2); fill-opacity: 0.7; stroke: none; }
+    .tt { font: 12px sans-serif; fill: currentColor; }
+  </style>
+  <text class="tt" x="0" y="16">hold-out</text>
+  <g><rect class="te" x="344" y="24" width="86" height="18"/>
+     <rect class="bk" x="0" y="24" width="430" height="18"/>
+     <text class="tt" x="440" y="38">one fit, one measurement</text></g>
+  <text class="tt" x="0" y="72">5-fold</text>
+  <g>
+    <rect class="te" x="0" y="80" width="86" height="12"/><rect class="bk" x="0" y="80" width="430" height="12"/>
+    <rect class="te" x="86" y="96" width="86" height="12"/><rect class="bk" x="0" y="96" width="430" height="12"/>
+    <rect class="te" x="172" y="112" width="86" height="12"/><rect class="bk" x="0" y="112" width="430" height="12"/>
+    <rect class="te" x="258" y="128" width="86" height="12"/><rect class="bk" x="0" y="128" width="430" height="12"/>
+    <rect class="te" x="344" y="144" width="86" height="12"/><rect class="bk" x="0" y="144" width="430" height="12"/>
+    <text class="tt" x="440" y="118">five fits, every example predicted once</text>
+  </g>
+  <text class="tt" x="0" y="186">nested</text>
+  <g>
+    <rect class="te" x="344" y="194" width="86" height="14"/><rect class="bk" x="0" y="194" width="430" height="14"/>
+    <rect class="va" x="0" y="214" width="114" height="10"/><rect class="bk" x="0" y="214" width="344" height="10"/>
+    <rect class="va" x="114" y="228" width="115" height="10"/><rect class="bk" x="0" y="228" width="344" height="10"/>
+    <rect class="va" x="229" y="242" width="115" height="10"/><rect class="bk" x="0" y="242" width="344" height="10"/>
+    <text class="tt" x="440" y="206">outer fold: measured once</text>
+    <text class="tt" x="440" y="232">inner folds: choose the hyperparameter</text>
+  </g>
+</svg>
+
+So far this is standard and applies to any field. The rest of the page is the part that is specific to
+genomics, and it is the reason this page gets linked from everywhere else in the guide.
+
+## A random split leaks
+
+Take a million 1 kb windows of the genome, shuffle them, assign 80% to training and 20% to test.
+This is the default in every machine learning tutorial, and in genomics it produces an error estimate
+that is too good, sometimes dramatically so. Three distinct mechanisms, worth keeping separate because
+the fixes differ.
+
+**Neighboring windows share sequence.** If your windows overlap, or tile with a stride smaller than the
+window, then a window in the test set shares most of its bases with a window in the training set. The
+model does not need to generalize. It needs to recognize. Even with non-overlapping windows, adjacent
+regions of a chromosome share repeat content, GC content, replication timing and local chromatin
+state, so a neighbor is a near-duplicate in every feature that matters.
+
+**Paralogs and repeats share sequence.** Gene families, segmental duplications and transposable element
+copies put near-identical sequence in several places in the genome. Split by position and the copies
+land in different folds, which looks like independent data and is not. A model that has memorized an
+Alu consensus will score well on every held-out Alu.
+
+**The same peak can land in both folds.** Peaks from the same experiment, biological replicates of the
+same condition, or the same region called in two cell types are not independent examples. If positives
+are drawn per-replicate or per-cell-type without grouping, the identical genomic region appears in
+training and in test with the same label.
+
+The effect of all three is the same: the test set stops being a sample of new data and becomes a
+slightly perturbed copy of the training data. The reported error answers a question nobody asked. The
+review by Whalen, Schreiber, Noble and Pollard lays out this family of problems, with worked
+illustrations of how data structure inflates performance estimates in genomics
+(Whalen et al. 2022). It is the best single reference for this page's argument, and it is short.
+
+## Chromosome-held-out and grouped folds
+
+Two fixes, in increasing order of strictness.
+
+**Grouped cross-validation.** Define a group for each example such that examples in the same group are
+not independent, then require that a group never spans folds. Groups might be a genomic locus, a gene
+family, an experiment, a donor, or a cell line. The rule is mechanical once the grouping is right, and
+choosing the grouping is the actual scientific work. `GroupKFold` in scikit-learn and the `group`
+argument in most R resampling frameworks implement it.
+
+**Chromosome-held-out.** Hold out entire chromosomes. Train on everything else, test on the held-out
+chromosomes, rotate. This is the convention in sequence modeling, and it handles the first leak
+completely: no test window has a neighbor in training, because the neighbors are on the same
+chromosome. The sequence models in the [atlas](../atlas/index.qmd) are nearly all evaluated this way,
+and when a paper does not say which chromosomes were held out, that silence is informative.
+
+What chromosome holdout does not fix: paralogs on other chromosomes, repeat families, and the same
+region appearing under two labels. For sequence-similarity leaks the remedy is explicit, and expensive:
+cluster the sequences by similarity and keep clusters within folds.
+
+Three practical notes that matter more than the choice between the two.
+
+Hold out the chromosome before you do anything else, including normalization, feature selection and
+hyperparameter choice. Selecting features on all the data and then splitting is leakage, and it is the
+most common version in practice, because the selection step rarely feels like part of the model.
+
+Chromosomes are not interchangeable. chr1 is large and gene-rich; chrY is small, repetitive and absent
+in half your samples. Which chromosome you hold out changes the number, which is why rotating through
+several and reporting the spread beats a single held-out chr8.
+
+Expect the honest number to be lower. A model that scores 0.95 on a random split and 0.80 on a
+chromosome split has not got worse; the 0.95 was never real. If you are reproducing a published result
+and your careful split gives a worse number, consider that the difference may be the split.
+
+::: {.callout-note collapse="true"}
+## The math
+
+$k$-fold cross-validation estimates the expected prediction error by averaging over folds:
+
+$$\widehat{\text{Err}}_{\text{CV}} = \frac{1}{k}\sum_{m=1}^{k} \frac{1}{|F_m|}\sum_{i \in F_m} L\left(y_i, \hat{f}^{-m}(x_i)\right)$$
+
+where $\hat{f}^{-m}$ is the model fitted with fold $m$ removed. The estimate is nearly unbiased for the
+error of a model trained on $n(1-1/k)$ examples, which is slightly less data than your final model will
+see, so cross-validation is mildly pessimistic for small $n$ and large $k$.
+
+That property holds only when the examples are independent. Under dependence the folds share
+information, the errors across folds are correlated, and both the mean and its standard error are
+wrong. The standard error across folds, $\mathrm{SD}/\sqrt{k}$, is not a valid standard error even for
+independent data, because the $k$ training sets overlap; treat the fold spread as a description, not
+an interval.
+:::
+
+```r
+#| eval: false
+library(rsample)
+
+# chromosome-held-out folds: every window from a chromosome stays together
+folds <- windows |> group_vfold_cv(group = chrom, v = 10)
+
+# grouped folds, where the group is a locus rather than a chromosome
+folds <- peaks |> group_vfold_cv(group = locus_id, v = 5)
+```
+
+```python
+#| eval: false
+# the same idea in scikit-learn
+from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
+
+# one fold per held-out chromosome
+cv = LeaveOneGroupOut()
+for train, test in cv.split(X, y, groups=chrom):
+    ...
+```
+
+## A checklist for reading
+
+When a paper reports a held-out number, four questions decide whether to believe it.
+
+What defines an example, and could two examples share sequence? If windows overlap, stop reading the
+number.
+
+What was held out, by name? Chromosomes, loci, donors, cell types, or nothing.
+
+Were hyperparameters chosen inside or outside the split? If outside, the reported error is optimistic
+by an unknown amount.
+
+Is there a spread, across folds or across seeds? One number from one split is an anecdote.
+
+The [leakage page](../reading/01-leakage.qmd) turns this into a longer referee checklist, with
+published examples.
+
+## Reference
+
+Verified against PubMed.
+
+Whalen S, Schreiber J, Noble WS, Pollard KS. **Navigating the pitfalls of applying machine learning in
+genomics.** *Nature Reviews Genetics* 2022;23(3):169-181.
+PMID [34837041](https://pubmed.ncbi.nlm.nih.gov/34837041/).
+DOI [10.1038/s41576-021-00434-9](https://doi.org/10.1038/s41576-021-00434-9).
+
+## Where this shows up
+
+- [Evaluation](09-evaluation.qmd), for what to measure once the split is right.
+- [Leakage](../reading/01-leakage.qmd) and [negative sets](../reading/02-negative-sets.qmd), the reading-critically versions.
+- [DeepSEA](../atlas/deepsea.qmd) and [ChromBPNet](../atlas/chrombpnet.qmd), for how chromosome holdout is reported in practice.
+- [Training a network](../deep/05-training.qmd), where the validation fold also decides when to stop.

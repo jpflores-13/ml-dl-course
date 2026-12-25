@@ -1,0 +1,157 @@
+{
+ "plain_small": [
+  {
+   "layer": "conv 1 (width 8)",
+   "kernel": 8,
+   "stride": 1,
+   "dilation": 1,
+   "jump": 1,
+   "receptive_field": 8
+  },
+  {
+   "layer": "max pool 4",
+   "kernel": 4,
+   "stride": 4,
+   "dilation": 1,
+   "jump": 4,
+   "receptive_field": 11
+  },
+  {
+   "layer": "conv 2 (width 8)",
+   "kernel": 8,
+   "stride": 1,
+   "dilation": 1,
+   "jump": 4,
+   "receptive_field": 39
+  },
+  {
+   "layer": "max pool 4",
+   "kernel": 4,
+   "stride": 4,
+   "dilation": 1,
+   "jump": 16,
+   "receptive_field": 51
+  },
+  {
+   "layer": "conv 3 (width 8)",
+   "kernel": 8,
+   "stride": 1,
+   "dilation": 1,
+   "jump": 16,
+   "receptive_field": 163
+  }
+ ],
+ "kernel": 3,
+ "n_layers": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "plain_rf": [
+  3,
+  5,
+  7,
+  9,
+  11,
+  13,
+  15,
+  17,
+  19,
+  21,
+  23,
+  25
+ ],
+ "dilated_rf": [
+  3,
+  7,
+  15,
+  31,
+  63,
+  127,
+  255,
+  511,
+  1023,
+  2047,
+  4095,
+  8191
+ ],
+ "target_bp": 100000,
+ "layers_needed_plain": 49999,
+ "layers_needed_dilated": 16,
+ "basenji": [
+  {
+   "layer": "dilated conv 1",
+   "kernel": 3,
+   "stride": 1,
+   "dilation": 1,
+   "jump": 1,
+   "receptive_field": 3,
+   "receptive_field_bp": 384
+  },
+  {
+   "layer": "dilated conv 2",
+   "kernel": 3,
+   "stride": 1,
+   "dilation": 2,
+   "jump": 1,
+   "receptive_field": 7,
+   "receptive_field_bp": 896
+  },
+  {
+   "layer": "dilated conv 3",
+   "kernel": 3,
+   "stride": 1,
+   "dilation": 4,
+   "jump": 1,
+   "receptive_field": 15,
+   "receptive_field_bp": 1920
+  },
+  {
+   "layer": "dilated conv 4",
+   "kernel": 3,
+   "stride": 1,
+   "dilation": 8,
+   "jump": 1,
+   "receptive_field": 31,
+   "receptive_field_bp": 3968
+  },
+  {
+   "layer": "dilated conv 5",
+   "kernel": 3,
+   "stride": 1,
+   "dilation": 16,
+   "jump": 1,
+   "receptive_field": 63,
+   "receptive_field_bp": 8064
+  },
+  {
+   "layer": "dilated conv 6",
+   "kernel": 3,
+   "stride": 1,
+   "dilation": 32,
+   "jump": 1,
+   "receptive_field": 127,
+   "receptive_field_bp": 16256
+  },
+  {
+   "layer": "dilated conv 7",
+   "kernel": 3,
+   "stride": 1,
+   "dilation": 64,
+   "jump": 1,
+   "receptive_field": 255,
+   "receptive_field_bp": 32640
+  }
+ ],
+ "bin_bp": 128,
+ "basenji_total_bp": 32640
+}

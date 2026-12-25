@@ -1,0 +1,396 @@
+---
+title: "Akita"
+subtitle: "Atlas: one dimension in, two dimensions out"
+description: "A megabase of sequence in, a contact map out, and the closing argument of this guide: a learned map against a simulated one."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- How a one-dimensional convolutional trunk produces a two-dimensional contact map, step by step.
+- The real numbers: 1 Mb in, 2,048 bp bins, a 448 × 448 map out, five cell types at once.
+- What in-silico mutagenesis on a contact map buys you.
+- The comparison this whole guide has been building to: Akita learns the map, a loop-extrusion simulation computes it, and neither one wins.
+:::
+
+## The question it was built to answer
+
+In interphase, a megabase of the genome folds into a pattern you can see: domains,
+corner peaks, stripes, boundaries. Deplete cohesin or CTCF and the pattern goes away, so
+you know what the machinery is. What you do not know, from that, is how a particular
+piece of sequence produces its particular pattern. Which bases make this boundary a
+boundary. What happens to the map if you move one CTCF site, or flip it, or change a
+base in its flank.
+
+The approaches before Akita could not answer this for one of two reasons. Some took
+epigenomic tracks as input, which means they cannot say anything about a DNA variant,
+because a variant does not come with ChIP-seq. Others predicted a derived feature, a
+loop call or a boundary call, which depends heavily on which caller you used. Akita
+predicts the map itself, from sequence alone, which is what makes single-base
+perturbation a question you can ask.
+
+## Input and output
+
+The shapes are worth stating plainly before the architecture, because they are the thing
+readers most often get wrong.
+
+**In:** $2^{20}$ bp of one-hot sequence, about 1 Mb.
+**Out:** a symmetric 448 × 448 matrix of 2,048 bp bins, about 917 kb of the input after
+cropping, with one such matrix per training dataset. Five datasets were trained jointly
+for the human model, so one forward pass gives five maps. The values are
+$\log(\text{observed}/\text{expected})$ contact frequency, not raw counts.
+
+<figure>
+<svg viewBox="0 0 790 470" role="img" aria-label="A one megabase sequence is reduced by a convolutional trunk to 512 vectors, each representing a 2,048 base-pair bin. The head forms a two-dimensional map by averaging the vectors at bin i and bin j for every pair, appending an encoding of the genomic distance between them. Two-dimensional dilated convolutions, re-symmetrized after each block, then refine the map, which is cropped by 32 bins on each side to a 448 by 448 output with one map per training dataset." xmlns="http://www.w3.org/2000/svg">
+  <title>How Akita turns a 1D sequence into a 2D contact map</title>
+
+  <text x="14" y="22" fill="currentColor" font-size="13" font-weight="600">1. Trunk: sequence to bins</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="14" y="34" width="250" height="30" rx="3"/>
+  </g>
+  <text x="139" y="54" text-anchor="middle" fill="currentColor" font-size="12">2^20 bp one-hot, 1,048,576 × 4</text>
+  <path d="M139 70 v22" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#akarr)"/>
+  <text x="300" y="86" fill="currentColor" font-size="12">conv 96 × (11 bp), then a tower of 96 × (5 bp)</text>
+  <text x="300" y="102" fill="currentColor" font-size="12">with width-2 pooling, then dilated residual convs,</text>
+  <text x="300" y="118" fill="currentColor" font-size="12">then a width-1 bottleneck to 64 channels</text>
+  <g fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="1.5">
+    <rect x="14" y="96" width="250" height="26" rx="3"/>
+  </g>
+  <text x="139" y="113" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">512 bins × 64 channels</text>
+
+  <g stroke="var(--ok-blue, #0072B2)" stroke-width="1.2" fill="none">
+    <rect x="60" y="100" width="12" height="18"/>
+    <rect x="170" y="100" width="12" height="18"/>
+  </g>
+  <text x="66" y="136" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">bin i</text>
+  <text x="176" y="136" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">bin j</text>
+  <text x="139" y="155" text-anchor="middle" fill="currentColor" font-size="12">each bin covers 2,048 bp</text>
+
+  <text x="14" y="190" fill="currentColor" font-size="13" font-weight="600">2. Head: bins to a map</text>
+  <g stroke="var(--ok-blue, #0072B2)" stroke-width="1.2" fill="none" stroke-dasharray="4 3">
+    <path d="M66 140 q0 60 150 60"/>
+    <path d="M176 140 q40 60 40 60"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="230" y="178" width="196" height="46" rx="4"/>
+  </g>
+  <text x="328" y="198" text-anchor="middle" fill="currentColor" font-size="12">cell (i, j) = average of</text>
+  <text x="328" y="215" text-anchor="middle" fill="currentColor" font-size="12">vector i and vector j</text>
+  <path d="M430 201 h30" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#akarr)"/>
+  <g fill="none" stroke="var(--ok-vermillion, #D55E00)" stroke-width="1.5">
+    <rect x="464" y="178" width="180" height="46" rx="4"/>
+  </g>
+  <text x="554" y="198" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">append an encoding of</text>
+  <text x="554" y="215" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">the distance |i − j|</text>
+
+  <text x="14" y="258" fill="currentColor" font-size="13" font-weight="600">3. The map, refined and cropped</text>
+  <g fill="none" stroke="currentColor" stroke-width="1">
+    <rect x="30" y="272" width="150" height="150"/>
+    <path d="M30 272 L180 422"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.45">
+    <path d="M60 272 v150 M90 272 v150 M120 272 v150 M150 272 v150"/>
+    <path d="M30 302 h150 M30 332 h150 M30 362 h150 M30 392 h150"/>
+  </g>
+  <rect x="60" y="302" width="30" height="30" fill="var(--ok-blue, #0072B2)" opacity="0.35"/>
+  <text x="105" y="440" text-anchor="middle" fill="currentColor" font-size="12">512 × 512 bins, upper triangle used</text>
+  <path d="M190 347 h34" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#akarr)"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="228" y="300" width="200" height="94" rx="4"/>
+  </g>
+  <text x="328" y="325" text-anchor="middle" fill="currentColor" font-size="12">2D dilated residual convs,</text>
+  <text x="328" y="343" text-anchor="middle" fill="currentColor" font-size="12">re-symmetrized after each</text>
+  <text x="328" y="361" text-anchor="middle" fill="currentColor" font-size="12">block: (M + Mᵀ) / 2</text>
+  <text x="328" y="381" text-anchor="middle" fill="currentColor" font-size="12">crop 32 bins each side</text>
+  <path d="M432 347 h32" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#akarr)"/>
+  <g fill="none" stroke="var(--ok-green, #009E73)" stroke-width="1.5">
+    <rect x="470" y="294" width="190" height="106" rx="4"/>
+  </g>
+  <text x="565" y="320" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">448 × 448 bins (~917 kb)</text>
+  <text x="565" y="340" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">log(observed / expected)</text>
+  <text x="565" y="360" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">one map per dataset</text>
+  <text x="565" y="382" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">5 datasets, human model</text>
+
+  <defs>
+    <marker id="akarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+</svg>
+<figcaption>The 1D-to-2D step is the middle row. Every pair of sequence bins (i, j) becomes
+one cell of a matrix, and the value put in that cell is the average of the two bins'
+feature vectors, with the genomic distance between them appended. Nothing clever happens
+here; the cleverness is that 2D convolutions can then operate on the result the way they
+would on an image.</figcaption>
+</figure>
+
+## The one architectural idea
+
+Make a matrix out of every pair of positions, then treat it as an image.
+
+The trunk is Basenji's: a first convolution with 96 filters of size 11 × 4 over the
+one-hot sequence, batch normalization, ReLU and width-2 max pooling; then a tower that
+repeats convolution with 96 filters of width 5, batch normalization, ReLU and width-2
+pooling until each of 512 positions represents a 2,048 bp window; then a tower of
+dilated residual convolutions with geometrically increasing dilation, which is how
+information about one element reaches the rest of the megabase; then a width-1
+bottleneck convolution down to 64 channels. If you have read
+[Basenji](basenji.qmd) none of that is new.
+
+The head is the new part, and it is three moves:
+
+1. **Pair up.** For every pair of bins $(i, j)$, average the feature vector at $i$ with
+   the feature vector at $j$. That turns a 512 × 64 array into a 512 × 512 × 64 array.
+   Averaging was a choice: the authors compared it against alternatives including
+   concatenating the two vectors, and averaging generalized slightly better.
+2. **Tell it the distance.** Contact frequency falls off steeply with genomic distance,
+   and how far apart two elements are affects whether they can talk at all, so an
+   encoding of the distance between bins $i$ and $j$ is appended to each cell.
+3. **Convolve in two dimensions.** Several blocks of dilated residual 2D convolutions,
+   borrowing from image processing, with the matrix re-symmetrized after every block by
+   adding it to its own transpose and halving. A final linear transformation with no
+   activation emits one map per dataset.
+
+Only the upper triangle is compared against the target, since the matrix is symmetric by
+construction. The output is cropped by 32 bins on each side, so the predicted map covers
+448 × 448 bins of the 512 the sequence produced: the edges of the window do not have
+enough context on both sides to predict well.
+
+The whole model has 746,149 trainable parameters. That is small. Enformer and Borzoi are
+three orders of magnitude larger. Akita gets away with it because it predicts one local
+thing from one local window.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Let $h \in \mathbb{R}^{512 \times 64}$ be the trunk's output, $h_i$ the 64-dimensional
+vector for bin $i$. The pairwise representation is
+
+$$z_{ij} = \tfrac{1}{2}\left(h_i + h_j\right) \,\Vert\, e(|i-j|)$$
+
+where $\Vert$ is concatenation along the channel axis and $e$ the positional encoding of
+genomic distance. After each 2D convolution block $F$, the symmetrization layer applies
+
+$$M \leftarrow \tfrac{1}{2}\left(F(M) + F(M)^{\mathsf{T}}\right).$$
+
+The loss is mean squared error over the upper triangle of the cropped map, summed over
+the five target datasets.
+
+The targets themselves are processed, not raw. Each map is ICE-normalized genome-wide,
+adaptively coarse-grained, divided by the average contact frequency at the same genomic
+distance, natural-logged, clipped to $(-2, 2)$, linearly interpolated over missing bins,
+and smoothed with a small 2D Gaussian ($\sigma = 1$, width 5). The interpolation step
+mattered: filling low-coverage bins by interpolation rather than with zeros was
+necessary for learning with $\log(\text{obs}/\text{exp})$ targets.
+:::
+
+Training used five of the highest-quality human datasets: HFF and H1-hESC Micro-C from
+Krietenstein and colleagues, GM12878 and IMR90 from Rao and colleagues 2014, and HCT116
+from Rao and colleagues 2017. The genome was split at assembly gaps, large unmappable
+regions and runs of ten or more filtered-out Hi-C bins, cut into 10 Mb virtual contigs,
+and the contigs assigned 80/10/10 to train, validation and test. Sequences of $2^{20}$
+bp were extracted by striding $2^{18}$ bp for training and $2^{19}$ bp for validation
+and test, giving 7,008 training, 419 validation and 413 test sequences. Each training
+pass shifted the sequence by up to ±11 bp and, half the time, reverse-complemented the
+DNA and flipped the map. The authors say directly that augmentation was necessary to
+avoid overfitting, which is what you would expect from 7,008 examples and three quarters
+of a million parameters. Why that is the expectation is
+[Bias and variance](../foundations/07-bias-variance.qmd); why the contig split rather
+than a random split is [Leakage](../reading/01-leakage.qmd).
+
+## Follow it with a small example
+
+Take a strong CTCF motif, one with a JASPAR match at $p < 10^{-6}$, and mutate the
+500 bp around it one base at a time. For each single-base substitution, predict the
+contact map and measure how far it moved from the map predicted for the unmutated
+sequence. You now have a per-base score for how much each nucleotide holds up the local
+folding pattern.
+
+The result has the shape you would hope for and a tail you might not. Disruption was
+largest for bases in and around the core motif, as it should be. It also stayed well
+above background out in the flanks, decaying slowly with distance from the motif. In
+other words, the model is using sequence outside the part a position weight matrix
+covers. Independent support: the magnitude of predicted disruption correlates with
+evolutionary conservation measured by phyloP.
+
+This is the practical argument for a learned model. Saturation mutagenesis of a
+megabase-scale folding phenotype is a forward pass per variant. There is no version of
+that experiment you could run at the bench, and no version of that calculation you could
+run with a polymer simulation at any reasonable cost.
+
+The same machinery extends to things that are not single bases. The paper interprets
+GTEx eQTLs, scores multi-kilobase structural variants, and predicts the effect of an
+inversion of about 622 kb at the Eph4A locus using a mouse-trained model, which moves
+the predicted map in the same direction as the published capture-C data for that
+inversion.
+
+## What it got right
+
+On the held-out test contigs, genome-wide: mean squared error 0.14, Pearson's
+$R$ 0.61, Spearman's $R$ 0.56, on $\log(\text{observed}/\text{expected})$ maps. The
+correlation metrics were chosen to be analogous to the metrics used for comparing Hi-C
+maps to each other, such as HiCRep.
+
+The number that matters more than the correlation is the ceiling. The authors compared
+model-to-data agreement against data-to-data agreement between biological replicates of
+the HFF Micro-C, re-processed for the purpose. Predictions generally show lower error
+and higher correlation than independent biological replicates of the same experiment do
+with each other. So the model has extracted most of the signal the data contain, and the
+remaining error is limited at least partly by sequencing depth rather than by the
+architecture. That is the right way to report a performance number on a noisy assay, and
+it is rarer than it should be.
+
+The learned representations recover the orientation-specific grammar of CTCF sites,
+which is to say a convergent pair of sites and a divergent pair are not interchangeable
+to the model. It learned that from maps and sequence alone, with nothing in the
+architecture telling it that orientation exists.
+
+## What it cannot do
+
+The authors state the main limit themselves, and it is structural rather than
+incidental: predictions are made for roughly 1 Mb windows and are *not influenced by
+anything outside the window*. Compartmentalization, the A/B checkerboard that plays out
+over tens of megabases and between chromosomes, is therefore outside what this model can
+represent at all. [Orca](orca.qmd) is the direct answer to that limitation.
+
+Akita is data-driven, so it must be trained on Hi-C or Micro-C for any cell type you
+want predictions in. There is no sequence-only path to a new cell type. The paper also
+notes that sharpening the cell-type specificity of predictions is future work; with five
+targets sharing one trunk, the model is better at the folding patterns the five cell
+types have in common than at what distinguishes them.
+
+Repetitive and unmappable regions are excluded from training by construction, so the
+model was never asked to predict them and its behavior there is not assessed.
+
+And the limitation that this page exists to discuss: Akita has no mechanism. It can tell
+you that deleting this base changes the predicted map. It cannot tell you that the base
+is a CTCF site, that cohesin stalls there, or that the corner peak appears because two
+convergent sites hold a loop in place long enough to show up in a population average. It
+learned the mapping from sequence to map. It did not learn, and cannot report, the
+process in between.
+
+## Akita and ChromSimPipe: the closing argument
+
+The lab owns the other half of this comparison. ChromSimPipe
+([github.com/jpflores-13/ChromSimPipe](https://github.com/jpflores-13/ChromSimPipe))
+is a Snakemake workflow that runs the Hansen lab's
+[polysim](https://github.com/ahansenlab/polysim_bootcamp) package to simulate a locus
+and produce a contact map. Same output as Akita. Opposite epistemology.
+
+Here is what the simulation does, from its own documentation. Each monomer of the chain
+is 1 kb of chromatin. The polymer is held together by backbone bonds and a bending term,
+pushed apart by a soft excluded-volume repulsion, and kept inside a sphere at a set
+density. Cohesin rings are loop extrusion factors: they load, extrude a loop with two
+legs moving in opposite directions, and unbind, with the number of rings set by a
+separation parameter, each leg stepping with a fixed probability per timestep, and
+unbinding at a fixed rate. Each CTCF site becomes a barrier that stops a leg arriving
+from the correct side, with a stalling probability per encounter; a ring stalled on both
+legs lives several times longer. CTCF orientation comes from the data: the pipeline
+scans ±250 bp around each peak summit with FIMO at $p \le 10^{-4}$ and uses the strand of
+the best motif hit, so a plus-strand site stops leftward-moving legs and a minus-strand
+site stops rightward-moving ones, and a convergent pair holds a loop. The contact map is
+then computed from the simulated conformations.
+
+Every number in that paragraph means something physical. `lifetime` is how long a
+cohesin stays on; `separation` is how many cohesins are on the chromosome;
+`ctcf_capture` is how reliably a CTCF site stops a ring. The pipeline's defaults come
+from the polysim bootcamp values, which trace to live-cell cohesin imaging. Change
+`separation` and you have simulated partial cohesin depletion, with a prediction that is
+a consequence of a stated mechanism rather than a fit.
+
+What each one gives you that the other cannot:
+
+**The learned model.** Any sequence, in seconds. Saturation mutagenesis of a 500 bp
+window is 1,500 forward passes, which is nothing; the same screen as a simulation is
+1,500 separate multi-hour GPU runs, which is not a study anyone will do. Akita also makes
+predictions for sequences no one has measured and no one could assemble a mechanism for,
+including other species' genomes. It needs no hypothesis about why folding happens, which
+is exactly why it can be applied where you have no hypothesis.
+
+**The simulation.** Parameters that mean things, and a result you can be wrong about in
+a way you can name. If the simulated map does not match the measured one, the mechanism
+you encoded is insufficient, and the next experiment is to add a mechanism and see if it
+helps. ChromSimPipe is structured around exactly that move: each entry in its
+`conditions:` list is one hypothesis, and comparing two conditions that differ in a
+single mechanism tells you whether that mechanism is enough to explain a change in the
+Hi-C. Its shipped examples compare a baseline against "do the second condition's CTCF
+sites alone explain the second condition's Hi-C", and against "or do they also stall more
+weakly". A learned model cannot be asked those questions, because it has no parameter
+that corresponds to stalling.
+
+The costs are not comparable either. An Akita prediction is one forward pass of a
+746,149-parameter network, which runs on a CPU if you are patient. ChromSimPipe requests
+one GPU, four CPUs and 60 GB of memory per simulation shard; its shipped three-condition
+configuration for a single locus is eighteen such GPU jobs plus the analysis; trajectories
+run to hundreds of gigabytes per locus, which is why the pipeline deletes them once the
+analysis has read them; and even the cut-down smoke test is one GPU job of an hour or
+two. Per condition that is reasonable. Per variant it is impossible.
+
+One honest caution about comparing the two by their numbers. Akita reports Pearson 0.61
+on held-out 1 Mb test regions against processed $\log(\text{obs}/\text{exp})$ Micro-C.
+ChromSimPipe's documentation reports that on a CTCF-driven control locus
+(chr7:157.18-158.13 Mb) polysim matched the control Hi-C at obs/exp Pearson 0.47 with a
+stratum-adjusted correlation of 0.32. Those two numbers look like they are on the same
+scale and they are not: different loci, different experiments, different normalization,
+one averaged over hundreds of held-out regions and one at a single locus chosen because
+it has a loop. Do not put them in the same sentence as a comparison. The reason to
+mention both is that each is a sanity check against its own data, which is all either
+claims to be.
+
+So there is no winner here, and anyone who tells you otherwise is selling something. The
+two methods answer different questions:
+
+- *Which bases in this sequence hold this pattern up, and what would this variant do?*
+  That is Akita, and a simulation cannot answer it at scale.
+- *Is loop extrusion with these parameters sufficient to produce this pattern, and which
+  mechanism do I have to add?* That is the simulation, and a learned model cannot answer
+  it at all.
+
+A fair description of the pair is that the learned model is the fast screen and the
+simulation is the mechanistic test, and the productive workflow runs in that order. Use
+Akita to find the sequence changes worth caring about. Use the simulation to ask what
+physics would have to be true for those changes to matter. Neither step is the other's
+validation; they are not measuring the same thing.
+
+## Using it today
+
+The trained model and code are published with the Basenji repository, under
+`manuscripts/akita` in
+[github.com/calico/basenji](https://github.com/calico/basenji). The repository exists.
+It is TensorFlow and Keras, and Akita predates Calico's later Baskerville and
+[Borzoi](borzoi.qmd) codebases, so it is the older generation of that lab's tooling and
+is not where active development happens. The full Keras architecture print and the
+parameter JSON are both committed in that directory, which is more reproducibility than
+most papers in this atlas offer.
+
+Inference is cheap. Training is not expensive by current standards either, at 746,149
+parameters, roughly 60 epochs over 7,008 sequences with batches of two; the published
+hyperparameters, found by Bayesian optimization, were a learning rate of 0.0065,
+momentum 0.99575 and gradient-norm clipping at 10.7. Retraining for your own cell type
+requires Hi-C or Micro-C deep enough to support 2,048 bp bins, which is the real barrier,
+not the compute.
+
+If you want scales beyond 1 Mb, use [Orca](orca.qmd) instead; it has a web server for
+one-off variant predictions.
+
+## The paper
+
+Fudenberg G, Kelley DR, Pollard KS. **Predicting 3D genome folding from DNA sequence with
+Akita.** *Nature Methods* 2020;17(11):1111-1117.
+PMID [33046897](https://pubmed.ncbi.nlm.nih.gov/33046897/).
+DOI [10.1038/s41592-020-0958-x](https://doi.org/10.1038/s41592-020-0958-x).
+
+Citation verified against PubMed. Every architecture number, training detail and
+benchmark on this page is from that paper's main text and Online Methods. The
+ChromSimPipe description is from that repository's own README and documentation.
+
+## Where this shows up
+
+- [Basenji](basenji.qmd) is the trunk, and
+  [Dilated convolutions](../deep/06-dilated-convolutions.qmd) is why the trunk can see a
+  megabase.
+- [Orca](orca.qmd) takes the same problem past the 1 Mb ceiling.
+- [Leakage](../reading/01-leakage.qmd) for why the contig split matters more here than
+  almost anywhere else in the atlas.
+- [Evaluation](../foundations/09-evaluation.qmd) for the replicate-ceiling argument, which
+  is the single most transferable idea on this page.

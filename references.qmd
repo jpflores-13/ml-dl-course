@@ -1,0 +1,309 @@
+---
+title: "References"
+subtitle: "Appendix B"
+description: >-
+  Every paper the guide cites, grouped by the part that uses it, each with a
+  PMID and a DOI.
+---
+
+Every entry here was checked against PubMed: title, author list, journal, year,
+PMID and DOI come from the record, not from memory. Architecture details,
+benchmark numbers and training-data descriptions quoted on the pages come from
+the papers themselves.
+
+Papers published at machine learning venues rather than in the biomedical
+literature are not indexed in PubMed and so are not listed here. The pages that
+rely on them cite them in place, with a link to the venue's own record.
+
+## Foundations
+
+Stormo GD. DNA binding sites: representation and discovery. *Bioinformatics*
+2000;16(1):16-23. PMID 10812473.
+[doi:10.1093/bioinformatics/16.1.16](https://doi.org/10.1093/bioinformatics/16.1.16)
+
+Schneider TD, Stephens RM. Sequence logos: a new way to display consensus
+sequences. *Nucleic Acids Research* 1990;18(20):6097-6100. PMID 2172928.
+[doi:10.1093/nar/18.20.6097](https://doi.org/10.1093/nar/18.20.6097)
+
+Wasserman WW, Sandelin A. Applied bioinformatics for the identification of
+regulatory elements. *Nature Reviews Genetics* 2004;5(4):276-287. PMID 15131651.
+[doi:10.1038/nrg1315](https://doi.org/10.1038/nrg1315)
+
+Rauluseviciute I, Riudavets-Puig R, Blanc-Mathieu R, et al. JASPAR 2024: 20th
+anniversary of the open-access database of transcription factor binding
+profiles. *Nucleic Acids Research* 2024;52(D1):D174-D182. PMID 37962376.
+[doi:10.1093/nar/gkad1059](https://doi.org/10.1093/nar/gkad1059)
+
+Bailey TL, Johnson J, Grant CE, Noble WS. The MEME Suite. *Nucleic Acids
+Research* 2015;43(W1):W39-W49. PMID 25953851.
+[doi:10.1093/nar/gkv416](https://doi.org/10.1093/nar/gkv416)
+
+Grant CE, Bailey TL, Noble WS. FIMO: scanning for occurrences of a given motif.
+*Bioinformatics* 2011;27(7):1017-1018. PMID 21330290.
+[doi:10.1093/bioinformatics/btr064](https://doi.org/10.1093/bioinformatics/btr064)
+
+Gupta S, Stamatoyannopoulos JA, Bailey TL, Noble WS. Quantifying similarity
+between motifs. *Genome Biology* 2007;8(2):R24. PMID 17324271.
+[doi:10.1186/gb-2007-8-2-r24](https://doi.org/10.1186/gb-2007-8-2-r24)
+
+McLeay RC, Bailey TL. Motif Enrichment Analysis: a unified framework and an
+evaluation on ChIP data. *BMC Bioinformatics* 2010;11:165. PMID 20356413.
+[doi:10.1186/1471-2105-11-165](https://doi.org/10.1186/1471-2105-11-165)
+
+Heinz S, Benner C, Spann N, et al. Simple combinations of lineage-determining
+transcription factors prime cis-regulatory elements required for macrophage and
+B cell identities. *Molecular Cell* 2010;38(4):576-589. PMID 20513432.
+[doi:10.1016/j.molcel.2010.05.004](https://doi.org/10.1016/j.molcel.2010.05.004)
+*(the paper that introduced HOMER)*
+
+Schep AN, Wu B, Buenrostro JD, Greenleaf WJ. chromVAR: inferring
+transcription-factor-associated accessibility from single-cell epigenomic data.
+*Nature Methods* 2017;14(10):975-978. PMID 28825706.
+[doi:10.1038/nmeth.4401](https://doi.org/10.1038/nmeth.4401)
+
+Tan G, Lenhard B. TFBSTools: an R/bioconductor package for transcription factor
+binding site analysis. *Bioinformatics* 2016;32(10):1555-1556. PMID 26794315.
+[doi:10.1093/bioinformatics/btw024](https://doi.org/10.1093/bioinformatics/btw024)
+
+Love MI, Huber W, Anders S. Moderated estimation of fold change and dispersion
+for RNA-seq data with DESeq2. *Genome Biology* 2014;15(12):550. PMID 25516281.
+[doi:10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8)
+
+Robinson MD, McCarthy DJ, Smyth GK. edgeR: a Bioconductor package for
+differential expression analysis of digital gene expression data.
+*Bioinformatics* 2010;26(1):139-140. PMID 19910308.
+[doi:10.1093/bioinformatics/btp616](https://doi.org/10.1093/bioinformatics/btp616)
+
+Ritchie ME, Phipson B, Wu D, et al. limma powers differential expression
+analyses for RNA-sequencing and microarray studies. *Nucleic Acids Research*
+2015;43(7):e47. PMID 25605792.
+[doi:10.1093/nar/gkv007](https://doi.org/10.1093/nar/gkv007)
+
+Zhu A, Ibrahim JG, Love MI. Heavy-tailed prior distributions for sequence count
+data: removing the noise and preserving large differences. *Bioinformatics*
+2019;35(12):2084-2092. PMID 30395178.
+[doi:10.1093/bioinformatics/bty895](https://doi.org/10.1093/bioinformatics/bty895)
+
+Saito T, Rehmsmeier M. The precision-recall plot is more informative than the
+ROC plot when evaluating binary classifiers on imbalanced datasets. *PLoS ONE*
+2015;10(3):e0118432. PMID 25738806.
+[doi:10.1371/journal.pone.0118432](https://doi.org/10.1371/journal.pone.0118432)
+
+Libbrecht MW, Noble WS. Machine learning applications in genetics and genomics.
+*Nature Reviews Genetics* 2015;16(6):321-332. PMID 25948244.
+[doi:10.1038/nrg3920](https://doi.org/10.1038/nrg3920)
+
+## The classical zoo
+
+Noble WS. What is a support vector machine? *Nature Biotechnology*
+2006;24(12):1565-1567. PMID 17160063.
+[doi:10.1038/nbt1206-1565](https://doi.org/10.1038/nbt1206-1565)
+
+Leslie CS, Eskin E, Cohen A, Weston J, Noble WS. Mismatch string kernels for
+discriminative protein classification. *Bioinformatics* 2004;20(4):467-476.
+PMID 14990442.
+[doi:10.1093/bioinformatics/btg431](https://doi.org/10.1093/bioinformatics/btg431)
+*(string and spectrum kernels: Christina Leslie's line of work, distinct from
+gkm-SVM below)*
+
+Ghandi M, Lee D, Mohammad-Noori M, Beer MA. Enhanced regulatory sequence
+prediction using gapped k-mer features. *PLoS Computational Biology*
+2014;10(7):e1003711. PMID 25033408.
+[doi:10.1371/journal.pcbi.1003711](https://doi.org/10.1371/journal.pcbi.1003711)
+*(gkm-SVM, from Michael Beer's lab)*
+
+Lee D. LS-GKM: a new gkm-SVM for large-scale datasets. *Bioinformatics*
+2016;32(14):2196-2198. PMID 27153584.
+[doi:10.1093/bioinformatics/btw142](https://doi.org/10.1093/bioinformatics/btw142)
+
+Shrikumar A, Prakash E, Kundaje A. GkmExplain: fast and accurate interpretation
+of nonlinear gapped k-mer SVMs. *Bioinformatics* 2019;35(14):i173-i182.
+PMID 31510661.
+[doi:10.1093/bioinformatics/btz322](https://doi.org/10.1093/bioinformatics/btz322)
+
+Alexandrov LB, Nik-Zainal S, Wedge DC, et al. Signatures of mutational processes
+in human cancer. *Nature* 2013;500(7463):415-421. PMID 23945592.
+[doi:10.1038/nature12477](https://doi.org/10.1038/nature12477)
+
+Traag VA, Waltman L, van Eck NJ. From Louvain to Leiden: guaranteeing
+well-connected communities. *Scientific Reports* 2019;9(1):5233. PMID 30914743.
+[doi:10.1038/s41598-019-41695-z](https://doi.org/10.1038/s41598-019-41695-z)
+
+Becht E, McInnes L, Healy J, et al. Dimensionality reduction for visualizing
+single-cell data using UMAP. *Nature Biotechnology* 2018 (published online
+3 December 2018). PMID 30531897.
+[doi:10.1038/nbt.4314](https://doi.org/10.1038/nbt.4314)
+
+Kharchenko PV. The triumphs and limitations of computational methods for
+scRNA-seq. *Nature Methods* 2021;18(7):723-732. PMID 34155396.
+[doi:10.1038/s41592-021-01171-x](https://doi.org/10.1038/s41592-021-01171-x)
+
+Ernst J, Kellis M. ChromHMM: automating chromatin-state discovery and
+characterization. *Nature Methods* 2012;9(3):215-216. PMID 22373907.
+[doi:10.1038/nmeth.1906](https://doi.org/10.1038/nmeth.1906)
+
+Ernst J, Kellis M. Chromatin-state discovery and genome annotation with
+ChromHMM. *Nature Protocols* 2017;12(12):2478-2492. PMID 29120462.
+[doi:10.1038/nprot.2017.124](https://doi.org/10.1038/nprot.2017.124)
+
+## Deep learning
+
+LeCun Y, Bengio Y, Hinton G. Deep learning. *Nature* 2015;521(7553):436-444.
+PMID 26017442.
+[doi:10.1038/nature14539](https://doi.org/10.1038/nature14539)
+
+Angermueller C, Pärnamaa T, Parts L, Stegle O. Deep learning for computational
+biology. *Molecular Systems Biology* 2016;12(7):878. PMID 27474269.
+[doi:10.15252/msb.20156651](https://doi.org/10.15252/msb.20156651)
+
+Eraslan G, Avsec Ž, Gagneur J, Theis FJ. Deep learning: new computational
+modelling techniques for genomics. *Nature Reviews Genetics*
+2019;20(7):389-403. PMID 30971806.
+[doi:10.1038/s41576-019-0122-6](https://doi.org/10.1038/s41576-019-0122-6)
+
+Alipanahi B, Delong A, Weirauch MT, Frey BJ. Predicting the sequence
+specificities of DNA- and RNA-binding proteins by deep learning. *Nature
+Biotechnology* 2015;33(8):831-838. PMID 26213851.
+[doi:10.1038/nbt.3300](https://doi.org/10.1038/nbt.3300)
+*(DeepBind: the first sequence CNN in this lineage)*
+
+## The model atlas
+
+The atlas pages carry these citations in their own eighth section; they are
+collected here in lineage order.
+
+Zhou J, Troyanskaya OG. Predicting effects of noncoding variants with deep
+learning-based sequence model. *Nature Methods* 2015;12(10):931-934.
+PMID 26301843.
+[doi:10.1038/nmeth.3547](https://doi.org/10.1038/nmeth.3547)
+*(DeepSEA)*
+
+Kelley DR, Snoek J, Rinn JL. Basset: learning the regulatory code of the
+accessible genome with deep convolutional neural networks. *Genome Research*
+2016;26(7):990-999. PMID 27197224.
+[doi:10.1101/gr.200535.115](https://doi.org/10.1101/gr.200535.115)
+
+Kelley DR, Reshef YA, Bileschi M, Belanger D, McLean CY, Snoek J. Sequential
+regulatory activity prediction across chromosomes with convolutional neural
+networks. *Genome Research* 2018;28(5):739-750. PMID 29588361.
+[doi:10.1101/gr.227819.117](https://doi.org/10.1101/gr.227819.117)
+*(Basenji)*
+
+Kelley DR. Cross-species regulatory sequence activity prediction. *PLoS
+Computational Biology* 2020;16(7):e1008050. PMID 32687525.
+[doi:10.1371/journal.pcbi.1008050](https://doi.org/10.1371/journal.pcbi.1008050)
+*(Basenji2)*
+
+Avsec Ž, Agarwal V, Visentin D, et al. Effective gene expression prediction from
+sequence by integrating long-range interactions. *Nature Methods*
+2021;18(10):1196-1203. PMID 34608324.
+[doi:10.1038/s41592-021-01252-x](https://doi.org/10.1038/s41592-021-01252-x)
+*(Enformer)*
+
+Avsec Ž, Weilert M, Shrikumar A, et al. Base-resolution models of
+transcription-factor binding reveal soft motif syntax. *Nature Genetics*
+2021;53(3):354-366. PMID 33603233.
+[doi:10.1038/s41588-021-00782-6](https://doi.org/10.1038/s41588-021-00782-6)
+*(BPNet)*
+
+Pampari A, Shcherbina A, Kvon EZ, et al. ChromBPNet: bias factorized,
+base-resolution deep learning models of chromatin accessibility reveal
+cis-regulatory sequence syntax, transcription factor footprints and regulatory
+variants. *bioRxiv* 2025 (preprint). PMID 39829783.
+[doi:10.1101/2024.12.25.630221](https://doi.org/10.1101/2024.12.25.630221)
+
+Fudenberg G, Kelley DR, Pollard KS. Predicting 3D genome folding from DNA
+sequence with Akita. *Nature Methods* 2020;17(11):1111-1117. PMID 33046897.
+[doi:10.1038/s41592-020-0958-x](https://doi.org/10.1038/s41592-020-0958-x)
+
+Zhou J. Sequence-based modeling of three-dimensional genome architecture from
+kilobase to chromosome scale. *Nature Genetics* 2022;54(5):725-734.
+PMID 35551308.
+[doi:10.1038/s41588-022-01065-4](https://doi.org/10.1038/s41588-022-01065-4)
+*(Orca)*
+
+Linder J, Srivastava D, Yuan H, Agarwal V, Kelley DR. Predicting RNA-seq
+coverage from DNA sequence as a unifying model of gene regulation. *Nature
+Genetics* 2025;57(4):949-961. PMID 39779956.
+[doi:10.1038/s41588-024-02053-6](https://doi.org/10.1038/s41588-024-02053-6)
+*(Borzoi)*
+
+Yuan H, Kelley DR. scBasset: sequence-based modeling of single-cell ATAC-seq
+using convolutional neural networks. *Nature Methods* 2022;19(9):1088-1096.
+PMID 35941239.
+[doi:10.1038/s41592-022-01562-8](https://doi.org/10.1038/s41592-022-01562-8)
+
+Lopez R, Regier J, Cole MB, Jordan MI, Yosef N. Deep generative modeling for
+single-cell transcriptomics. *Nature Methods* 2018;15(12):1053-1058.
+PMID 30504886.
+[doi:10.1038/s41592-018-0229-2](https://doi.org/10.1038/s41592-018-0229-2)
+*(scVI)*
+
+Chen KM, Wong AK, Troyanskaya OG, Zhou J. A sequence-based global map of
+regulatory activity for deciphering human genetics. *Nature Genetics*
+2022;54(7):940-949. PMID 35817977.
+[doi:10.1038/s41588-022-01102-2](https://doi.org/10.1038/s41588-022-01102-2)
+*(Sei)*
+
+Dalla-Torre H, Gonzalez L, Mendoza-Revilla J, et al. Nucleotide Transformer:
+building and evaluating robust foundation models for human genomics. *Nature
+Methods* 2025;22(2):287-297. PMID 39609566.
+[doi:10.1038/s41592-024-02523-z](https://doi.org/10.1038/s41592-024-02523-z)
+
+## Reading critically
+
+Whalen S, Schreiber J, Noble WS, Pollard KS. Navigating the pitfalls of applying
+machine learning in genomics. *Nature Reviews Genetics* 2022;23(3):169-181.
+PMID 34837041.
+[doi:10.1038/s41576-021-00434-9](https://doi.org/10.1038/s41576-021-00434-9)
+
+Schreiber J, Singh R, Bilmes J, Noble WS. A pitfall for machine learning methods
+aiming to predict across cell types. *Genome Biology* 2020;21(1):282.
+PMID 33213499.
+[doi:10.1186/s13059-020-02177-y](https://doi.org/10.1186/s13059-020-02177-y)
+
+Karollus A, Mauermeier T, Gagneur J. Current sequence-based models capture gene
+expression determinants in promoters but mostly ignore distal enhancers. *Genome
+Biology* 2023;24(1):56. PMID 36973806.
+[doi:10.1186/s13059-023-02899-9](https://doi.org/10.1186/s13059-023-02899-9)
+
+Sasse A, Ng B, Spiro AE, et al. Benchmarking of deep neural networks for
+predicting personal gene expression from DNA sequence highlights shortcomings.
+*Nature Genetics* 2023;55(12):2060-2064. PMID 38036778.
+[doi:10.1038/s41588-023-01524-6](https://doi.org/10.1038/s41588-023-01524-6)
+
+Novakovsky G, Dexter N, Libbrecht MW, Wasserman WW, Mostafavi S. Obtaining
+genetics insights from deep learning via explainable artificial intelligence.
+*Nature Reviews Genetics* 2023;24(2):125-137. PMID 36192604.
+[doi:10.1038/s41576-022-00532-2](https://doi.org/10.1038/s41576-022-00532-2)
+
+## Chromatin background for the closing comparison
+
+Fudenberg G, Imakaev M, Lu C, Goloborodko A, Abdennur N, Mirny LA. Formation of
+chromosomal domains by loop extrusion. *Cell Reports* 2016;15(9):2038-2049.
+PMID 27210764.
+[doi:10.1016/j.celrep.2016.04.085](https://doi.org/10.1016/j.celrep.2016.04.085)
+
+Hansen AS, Pustova I, Cattoglio C, Tjian R, Darzacq X. CTCF and cohesin regulate
+chromatin loop stability with distinct dynamics. *eLife* 2017;6:e25776.
+PMID 28467304.
+[doi:10.7554/eLife.25776](https://doi.org/10.7554/eLife.25776)
+
+## Data and software used by the figures
+
+These are the sources behind the computed figures and numbers, not papers the
+guide argues from.
+
+- [JASPAR](https://jaspar.elixir.no/) supplies every real matrix in the guide,
+  through its REST API. The CTCF matrix `MA0139.1` is the running example.
+- [ENCODE](https://www.encodeproject.org/) supplies the real peak and signal
+  files. Each page names the accession it used.
+- The R packages the foundations pages show are
+  [Biostrings](https://bioconductor.org/packages/Biostrings),
+  [TFBSTools](https://bioconductor.org/packages/TFBSTools),
+  [motifmatchr](https://bioconductor.org/packages/motifmatchr),
+  [universalmotif](https://bioconductor.org/packages/universalmotif) and
+  [GenomicRanges](https://bioconductor.org/packages/GenomicRanges). The last
+  three have no standalone paper; cite the package and its version.
+- [Snakemake for genomics](https://jpflores-13.github.io/snakemake-course) is
+  the companion course on building the pipelines that produce this data.

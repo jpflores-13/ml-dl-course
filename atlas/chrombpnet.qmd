@@ -1,0 +1,262 @@
+---
+title: "ChromBPNet"
+subtitle: "Atlas: factoring the enzyme out of the model"
+description: Base-resolution chromatin accessibility from sequence, with the cutting enzyme's own sequence preference factored out of the model.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why a base-resolution accessibility model learns Tn5 or DNase-I before it learns biology.
+- How the bias model is built, frozen, and combined with the sequence model.
+- Which part of the signal the enzyme distorts, and which part it leaves alone.
+- What the benchmarks actually compared, and against what.
+:::
+
+## The question it was built to answer
+
+ATAC-seq and DNase-seq are the cheap way to find candidate regulatory elements. A peak
+call tells you a region is open. It does not tell you which bases make it open, which
+factor's footprint sits inside it, or what a single-nucleotide change would do. Those
+questions need a model of the base-resolution cleavage profile, not of the peak.
+
+[BPNet](bpnet.qmd) showed that a base-resolution profile is learnable from sequence for
+a single factor. Scaling that idea to accessibility runs straight into a problem BPNet
+did not have to solve at the same severity. ATAC-seq reads mark where Tn5 inserted;
+DNase-seq reads mark where DNase-I cut. Both enzymes have a sequence preference of
+their own. A network trained to predict where the reads landed will happily learn that
+preference, because it is real and it is predictable from sequence. You then read the
+learned motifs, see something that looks like a footprint, and attribute to a
+transcription factor what belongs to the enzyme in your tube.
+
+ChromBPNet is built so that the part of the model you interpret cannot have learned the
+enzyme.
+
+## Input and output
+
+<figure>
+<svg viewBox="0 0 780 330" role="img" aria-label="A 2,114 base-pair sequence enters two submodels in parallel: a frozen shallow bias model with an 81 base-pair receptive field, and a trainable transcription factor model with a 1,041 base-pair receptive field. Their profile outputs are multiplied position by position and their count outputs are added with a scaling factor, giving a predicted 1,000 base-pair profile and total count. Disconnecting the bias model leaves the bias-corrected prediction." xmlns="http://www.w3.org/2000/svg">
+  <title>ChromBPNet bias-factorized architecture</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="12" y="130" width="104" height="66" rx="4"/>
+    <rect x="186" y="34" width="168" height="78" rx="4" stroke="var(--ok-vermillion, #D55E00)" stroke-dasharray="5 3"/>
+    <rect x="186" y="210" width="168" height="78" rx="4" stroke="var(--ok-blue, #0072B2)"/>
+    <rect x="432" y="120" width="140" height="84" rx="4"/>
+    <rect x="636" y="120" width="128" height="84" rx="4" stroke="var(--ok-green, #009E73)"/>
+  </g>
+  <g fill="currentColor" font-size="13" font-family="inherit">
+    <text x="64" y="157" text-anchor="middle">sequence</text>
+    <text x="64" y="176" text-anchor="middle" font-size="12">2,114 × 4</text>
+    <text x="502" y="146" text-anchor="middle">combine</text>
+    <text x="502" y="166" text-anchor="middle" font-size="12">profiles multiply</text>
+    <text x="502" y="184" text-anchor="middle" font-size="12">counts add</text>
+  </g>
+  <g font-size="13" font-family="inherit">
+    <text x="270" y="58" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">bias model (frozen)</text>
+    <text x="270" y="77" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">shallow BPNet, 81 bp</text>
+    <text x="270" y="95" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">receptive field</text>
+    <text x="270" y="234" text-anchor="middle" fill="var(--ok-blue, #0072B2)">TF model (trained)</text>
+    <text x="270" y="253" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">512 filters per layer,</text>
+    <text x="270" y="271" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">1,041 bp receptive field</text>
+    <text x="700" y="146" text-anchor="middle" fill="var(--ok-green, #009E73)">output</text>
+    <text x="700" y="166" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">1,000 bp profile</text>
+    <text x="700" y="184" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">+ total counts</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.5" fill="none">
+    <path d="M120 155 q40 0 40 -75 h22" marker-end="url(#cbarr)"/>
+    <path d="M120 170 q40 0 40 78 h22" marker-end="url(#cbarr)"/>
+    <path d="M358 73 q40 0 40 75 h28" marker-end="url(#cbarr)"/>
+    <path d="M358 249 q40 0 40 -75 h28" marker-end="url(#cbarr)"/>
+    <path d="M576 162 h52" marker-end="url(#cbarr)"/>
+  </g>
+  <defs>
+    <marker id="cbarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="390" y="318" text-anchor="middle" fill="currentColor" font-size="12">Cut the dashed path and what is left is the bias-corrected prediction.</text>
+</svg>
+<figcaption>2,114 bp of sequence in, a 1,000 bp base-resolution profile plus a total count
+out. Two submodels see the same input. The bias model's weights never change during
+training. Interpretation is run on the trainable half alone.</figcaption>
+</figure>
+
+## The one architectural idea
+
+Train a model of the enzyme first, freeze it, and make the second model learn only what
+the frozen one left over.
+
+The bias model is a BPNet trained on background regions of the very same experiment:
+G/C-content-matched non-peak windows, which are sparse and essentially devoid of
+sequence-specific factor binding. It is deliberately shallow, with a receptive field of
+81 bp in the final architecture, so it has no room to represent anything but local
+enzyme preference. The authors checked this by running the motif-discovery pipeline on
+the bias model itself and tuning a background coverage threshold until the only things
+it learned were Tn5-like or low-complexity patterns, with nothing resembling a known
+factor motif.
+
+Then the accessibility model, which is BPNet with the filters per layer raised from 64
+to 512 and a 1,041 bp receptive field, is trained with the frozen bias model attached.
+The two are combined in the way the two halves of the output call for: the profiles
+multiply position by position, and the counts add, with a scaling factor that accounts
+for the bias model having been fitted on background rather than on peaks. Because the
+bias contribution is fixed, the trainable half can only improve the fit by explaining
+what the enzyme does not. To interpret the model, you disconnect the bias submodel and
+read the residual.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Let $p^{\text{tf}}$ and $p^{\text{bias}}$ be the two submodels' profile distributions
+over the 1,000 output positions, and $n^{\text{tf}}$, $n^{\text{bias}}$ their total
+counts. The combined prediction is
+
+$$p_i^{\text{pred}} = p_i^{\text{tf}} \cdot p_i^{\text{bias}}, \qquad
+n^{\text{pred}} = n^{\text{tf}} + \gamma\, n^{\text{bias}}$$
+
+with
+
+$$\gamma = \exp\!\left(\frac{1}{N}\sum \left[\log(n^{\text{bias}}+1) - \log(n^{\text{obs}}+1)\right]\right)$$
+
+over the $N$ training and validation examples. The loss is BPNet's: a multinomial
+negative log-likelihood on the profile plus $\lambda$ times a mean squared error on
+$\log(1+n)$, with $\lambda$ set to one tenth of the median total count in the
+validation set.
+
+Multiplying the profiles is the right operation because a profile is a probability
+distribution over positions. Multiplying is how you say "the enzyme's preference and
+the regulatory sequence independently modulate the chance a read lands here"; adding
+the counts is how you say "some of the total coverage is the enzyme's doing."
+:::
+
+One smaller correction is worth knowing because it will bite you in your own
+preprocessing. The usual ATAC-seq shift for Tn5's 9 bp adapter spacing is +4 on the
+plus strand and −5 on the minus strand. Building position weight matrices from the
+shifted read starts separately per strand showed the two were offset by 1 bp from each
+other, so the collapsed unstranded motif did not look like Tn5 at all, and a model
+trained on that collapsed profile learned the distorted version. Shifting the minus
+strand by −4 instead lines the two up. For DNase-seq the equivalent choice was 0 on the
+plus strand and +1 on the minus strand.
+
+## Follow it with a small example
+
+The pedagogically important result is a negative one, and it is about which half of the
+signal the enzyme touches.
+
+Train a model on accessibility with no bias correction and interpret it. The
+contribution scores from the counts head give you factor motifs. The contribution
+scores from the profile head give you factor motifs *and* Tn5. Total accessibility in a
+peak turns out not to be affected by enzyme sequence preference; the base-resolution
+positional distribution of reads inside the peak is. So if you only ever look at
+quantitative accessibility you can get away without the correction, and the moment you
+start reading footprints you cannot.
+
+Tn5 distorts profile shape more than DNase-I does. Marginal footprinting makes this
+concrete: take the highest-affinity k-mer from each learned bias motif, drop it into a
+library of random sequences, and average the model's predicted profiles over the
+library. Every bias motif produced its own footprint, and the Tn5 footprints were orders
+of magnitude stronger than the DNase-I ones. The motif-discovery pipeline found no
+DNase-I bias motifs at all in the counts contribution scores, consistent with
+DNase-I's preference affecting shape only.
+
+There is a trap in where you get the bias model from. A bias model trained on naked
+genomic DNA rather than on chromatinized background learned measurably different
+preferences, with stronger A/T content at particular positions even though the regions
+were composition-matched. Using it to correct a GM12878 model left the corrected
+footprints contaminated with a strong G/C signal. A chromatin-background bias model from
+a different cell line (HepG2) did not. So bias models transfer across cell lines but not
+across naked versus chromatinized template, and the authors advise checking the
+correction by interpretation each time rather than assuming it worked.
+
+## What it got right
+
+On K562, with training, tuning and evaluation on non-overlapping chromosome partitions
+in five-fold cross-validation, predicted and measured total counts over held-out peaks
+correlated at Pearson $r = 0.70 \pm 0.02$ for ATAC-seq and $r = 0.71 \pm 0.02$ for
+DNase-seq.
+
+The variant-effect benchmarks are the more interesting numbers because they compare
+against both an older kernel method and a much larger network. On about 500 significant
+DNase-seq QTLs from 70 Yoruban lymphoblastoid lines, against a negative set 50 times
+larger and restricted to variants inside peaks, a composite score from a GM12878
+ChromBPNet reached an average precision of 0.54 from ATAC-seq and 0.43 from DNase-seq.
+A gkm-SVM trained on the same 68M-read DNase-seq data reached 0.19. Published Enformer
+variant scores for GM12878 DNase-seq reached 0.33, which is notable because Enformer
+sees 200 kb of context, is multi-task across human and mouse, and was trained on that
+same DNase-seq dataset.
+
+The gap between the two ChromBPNet numbers turned out to be read depth rather than
+assay. Retraining on subsampled ATAC-seq held average precision above 0.5 down to 100M
+reads, 0.46 at 50M (comparable to the 68M DNase-seq model's 0.43), and then fell off
+faster below that, to 0.29 at 5M reads. Effect sizes correlated with the measured QTL
+effects at $r = 0.76$ (572M ATAC), $r = 0.73$ (50M ATAC and 68M DNase). On a separate
+cohort of African ancestry, predicted effects correlated at $r = 0.68$ with measured
+allelic imbalance at nearly 5,900 heterozygous variants. On the CAGI5 reporter-assay
+benchmark of over 30,000 substitutions and deletions across 20 disease-associated
+elements, ChromBPNet matched Enformer within ±0.05 Pearson at nine loci and exceeded it
+at others.
+
+The comparison with [gkm-SVM](gkmsvm.qmd) and [Enformer](enformer.qmd) is the useful
+frame: a small, local, single-task model, trained properly on one context, can beat a
+large general one at the specific question of what a variant does to accessibility in
+that context.
+
+## What it cannot do
+
+The receptive field is 1,041 bp. A distal enhancer that changes a promoter's
+accessibility is outside the window, and no amount of interpretation will recover it.
+This is the trade the paper makes on purpose, and it is why
+[Enformer](enformer.qmd) and [Borzoi](borzoi.qmd) exist alongside it rather than being
+replaced by it.
+
+A model is one assay in one cellular context. You need reproducible peaks and
+G/C-matched backgrounds for that context, and enough reads: the benchmark above says
+what happens below 50M.
+
+Bias correction is a procedure with a failure mode, not a guarantee. The naked-DNA
+result above is the demonstration. The authors recommend verifying the correction by
+interpreting the bias model and the corrected footprints every time, which means the
+check is itself an attribution analysis with all the caveats in
+[The limits of attribution](../reading/03-attribution-limits.qmd).
+
+Finally, the status of the work: as of this writing the description above is a preprint.
+Treat the numbers as preprint numbers.
+
+## Using it today
+
+[github.com/kundajelab/chrombpnet](https://github.com/kundajelab/chrombpnet) exists and
+is actively maintained, with a step-by-step wiki. It installs from PyPI
+(`pip install chrombpnet`) or from source, and the repository also publishes a Docker
+image for people who would rather not solve the dependency problem themselves.
+
+A GPU is needed for training, and the repository's own Docker invocation asks for 100 GB
+of memory, so this is cluster work rather than laptop work. Non-Python dependencies
+(samtools, bedtools, bedGraphToBigWig, pyBigWig, MEME) come from conda. Pre-trained
+bias models are the piece most people want: because chromatin-background bias models
+transfer across cell lines for the same assay and protocol, you can often start from an
+existing one rather than training your own, with the verification step above.
+
+Interpretation uses the same tooling as BPNet; see
+[DeepLIFT and TF-MoDISco](deeplift-modisco.qmd).
+
+## The paper
+
+Pampari A, Shcherbina A, Kvon EZ, Kosicki M, Nair S, Kundu S, Kathiria AS, Risca VI,
+Kuningas K, Alasoo K, Greenleaf WJ, Pennacchio LA, Kundaje A. **ChromBPNet: bias
+factorized, base-resolution deep learning models of chromatin accessibility reveal
+cis-regulatory sequence syntax, transcription factor footprints and regulatory
+variants.** *bioRxiv*, 8 January 2025.
+PMID [39829783](https://pubmed.ncbi.nlm.nih.gov/39829783/).
+DOI [10.1101/2024.12.25.630221](https://doi.org/10.1101/2024.12.25.630221).
+
+Citation verified against PubMed. This is a preprint; PubMed indexed no journal version
+at the time of writing, so check for one before you cite it.
+
+## Where this shows up
+
+- [BPNet](bpnet.qmd) is the architecture this scales up.
+- [gkm-SVM](gkmsvm.qmd) and [Enformer](enformer.qmd) are the two models it is
+  benchmarked against, from opposite directions.
+- [DeepLIFT and TF-MoDISco](deeplift-modisco.qmd) for reading the corrected model.
+- [The limits of attribution](../reading/03-attribution-limits.qmd), because the bias
+  check is an attribution analysis.

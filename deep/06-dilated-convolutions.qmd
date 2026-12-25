@@ -1,0 +1,242 @@
+---
+title: "Dilated convolutions"
+subtitle: "Deep learning 6"
+description: "Regulatory elements act over tens of kilobases. Ordinary convolutions grow their reach by two bases per layer. Putting gaps in the filter changes that to a doubling."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why stacking ordinary convolutions cannot reach a distal enhancer.
+- What a gap in the filter does, drawn.
+- The receptive field of a dilated stack, computed layer by layer, including the exact arithmetic that gets Basenji to 32 kb.
+- What dilation costs, and what it does not solve.
+:::
+
+## The distance problem
+
+An enhancer can sit 100 kb from the promoter it controls, with other genes in
+between. A CTCF-anchored loop can span a megabase. If a model is supposed to
+predict transcription from sequence, its prediction for a given position has to
+be allowed to depend on sequence that far away. The
+[receptive field](04-cnn.qmd) is the hard limit on that.
+
+Now do the arithmetic for plain convolutions. A layer with kernel size 3 adds
+exactly 2 bases to the receptive field, every layer, forever. Two per layer.
+
+| width-3 layers | receptive field |
+|---|---|
+| 1 | 3 bp |
+| 5 | 11 bp |
+| 10 | 21 bp |
+| 12 | 25 bp |
+
+: Plain stacking (`_scripts/fig_deep_receptive_field.py`) {.striped}
+
+To cover 100 kb this way you would need **49,999** layers. Pooling helps, since
+each pooling step multiplies the jump, which is how the small stack in
+[Deep learning 4](04-cnn.qmd) reached 163 bp with five layers. But pooling throws
+resolution away: by the time you have pooled enough to see 100 kb, your output
+bins are enormous and you can no longer say which base mattered. You want a long
+reach and fine resolution, and pooling trades one for the other.
+
+## A gap in the filter
+
+Dilation keeps the filter the same size and spreads its taps out. A width-3
+filter with dilation 1 reads positions $i-1, i, i+1$. With dilation 2 it reads
+$i-2, i, i+2$. With dilation 4, $i-4, i, i+4$. Three weights either way; the
+span is what changes.
+
+```{=html}
+<svg viewBox="0 0 580 230" role="img" aria-label="Three rows of positions along a sequence. In the first row a width three filter reads three adjacent positions. In the second row the same three weights read every second position. In the third row they read every fourth position, so the same three weights span seventeen positions." style="max-width:580px;width:100%;height:auto;color:inherit">
+  <g font-family="sans-serif" font-size="11" fill="currentColor">
+    <text x="0" y="44">dilation 1</text>
+    <text x="0" y="114">dilation 2</text>
+    <text x="0" y="184">dilation 4</text>
+    <text x="500" y="44">span 3</text>
+    <text x="500" y="114">span 5</text>
+    <text x="500" y="184">span 9</text>
+  </g>
+  <g>
+    <!-- row 1 -->
+    <g fill="currentColor" opacity="0.28">
+      <circle cx="90" cy="40" r="5"/><circle cx="115" cy="40" r="5"/><circle cx="140" cy="40" r="5"/>
+      <circle cx="165" cy="40" r="5"/><circle cx="190" cy="40" r="5"/><circle cx="215" cy="40" r="5"/>
+      <circle cx="240" cy="40" r="5"/><circle cx="265" cy="40" r="5"/><circle cx="290" cy="40" r="5"/>
+      <circle cx="315" cy="40" r="5"/><circle cx="340" cy="40" r="5"/><circle cx="365" cy="40" r="5"/>
+      <circle cx="390" cy="40" r="5"/><circle cx="415" cy="40" r="5"/><circle cx="440" cy="40" r="5"/>
+      <circle cx="465" cy="40" r="5"/><circle cx="490" cy="40" r="5"/>
+    </g>
+    <g fill="var(--ok-vermillion, #D55E00)">
+      <circle cx="265" cy="40" r="6.5"/><circle cx="290" cy="40" r="6.5"/><circle cx="315" cy="40" r="6.5"/>
+    </g>
+    <!-- row 2 -->
+    <g fill="currentColor" opacity="0.28">
+      <circle cx="90" cy="110" r="5"/><circle cx="115" cy="110" r="5"/><circle cx="140" cy="110" r="5"/>
+      <circle cx="165" cy="110" r="5"/><circle cx="190" cy="110" r="5"/><circle cx="215" cy="110" r="5"/>
+      <circle cx="240" cy="110" r="5"/><circle cx="265" cy="110" r="5"/><circle cx="290" cy="110" r="5"/>
+      <circle cx="315" cy="110" r="5"/><circle cx="340" cy="110" r="5"/><circle cx="365" cy="110" r="5"/>
+      <circle cx="390" cy="110" r="5"/><circle cx="415" cy="110" r="5"/><circle cx="440" cy="110" r="5"/>
+      <circle cx="465" cy="110" r="5"/><circle cx="490" cy="110" r="5"/>
+    </g>
+    <g fill="var(--ok-vermillion, #D55E00)">
+      <circle cx="240" cy="110" r="6.5"/><circle cx="290" cy="110" r="6.5"/><circle cx="340" cy="110" r="6.5"/>
+    </g>
+    <!-- row 3 -->
+    <g fill="currentColor" opacity="0.28">
+      <circle cx="90" cy="180" r="5"/><circle cx="115" cy="180" r="5"/><circle cx="140" cy="180" r="5"/>
+      <circle cx="165" cy="180" r="5"/><circle cx="190" cy="180" r="5"/><circle cx="215" cy="180" r="5"/>
+      <circle cx="240" cy="180" r="5"/><circle cx="265" cy="180" r="5"/><circle cx="290" cy="180" r="5"/>
+      <circle cx="315" cy="180" r="5"/><circle cx="340" cy="180" r="5"/><circle cx="365" cy="180" r="5"/>
+      <circle cx="390" cy="180" r="5"/><circle cx="415" cy="180" r="5"/><circle cx="440" cy="180" r="5"/>
+      <circle cx="465" cy="180" r="5"/><circle cx="490" cy="180" r="5"/>
+    </g>
+    <g fill="var(--ok-vermillion, #D55E00)">
+      <circle cx="190" cy="180" r="6.5"/><circle cx="290" cy="180" r="6.5"/><circle cx="390" cy="180" r="6.5"/>
+    </g>
+  </g>
+  <g stroke="var(--ok-vermillion, #D55E00)" stroke-width="1.2" fill="none" opacity="0.8">
+    <path d="M265 54 L 290 66 L 315 54" transform="translate(0,-8)"/>
+    <path d="M240 124 L 290 136 L 340 124" transform="translate(0,-8)"/>
+    <path d="M190 194 L 290 206 L 390 194" transform="translate(0,-8)"/>
+  </g>
+  <g font-family="sans-serif" font-size="10" fill="currentColor" opacity="0.75">
+    <text x="90" y="215">the same three weights, further apart</text>
+  </g>
+</svg>
+```
+
+Stack those and the reach doubles each layer instead of growing by two. The
+receptive field after $n$ width-3 layers with dilations
+$1, 2, 4, \dots, 2^{n-1}$ is $2^{n+1} - 1$.
+
+| width-3 layers | plain | dilation doubling |
+|---|---|---|
+| 1 | 3 bp | 3 bp |
+| 3 | 7 bp | 15 bp |
+| 5 | 11 bp | 63 bp |
+| 7 | 15 bp | 255 bp |
+| 10 | 21 bp | 2,047 bp |
+| 12 | 25 bp | 8,191 bp |
+
+: Plain versus dilated (`_scripts/fig_deep_receptive_field.py`) {.striped}
+
+To cover 100 kb: 49,999 plain layers, or **16** dilated ones.
+
+![Receptive field against number of layers, on a log scale. Plain width-3 layers crawl along the bottom; doubling dilation reaches 100 kb in 16 layers. Computed by `_scripts/fig_deep_receptive_field.py`.](../_generated/deep_receptive_field.svg){#fig-rf}
+
+Nothing is skipped, which is the part that trips people up when they see the
+gaps. A unit in layer 2 with dilation 2 reads three units of layer 1, and each
+of those read three adjacent positions, so between them they covered every
+position in the span. The gaps in one layer are filled by the layer below.
+
+::: {.callout-note collapse="true"}
+## The math
+
+A dilated convolution with dilation $d$:
+
+$$y_i = \sum_{k} F_k \; x_{i + d(k - c)}$$
+
+where $c$ is the center tap. The receptive field recursion from
+[Deep learning 4](04-cnn.qmd) takes the dilation as a factor:
+
+$$r \leftarrow r + (k-1)\, j\, d$$
+
+For $n$ layers of kernel 3, stride 1, dilations $2^0 \dots 2^{n-1}$, the jump
+stays 1 and
+
+$$r = 1 + \sum_{l=0}^{n-1} 2 \cdot 2^{l} = 1 + 2(2^n - 1) = 2^{n+1} - 1$$
+
+Dilated convolutions were introduced for image segmentation by Yu and Koltun,
+arXiv:1511.07122, which is the paper Basenji cites for them. It is a conference
+paper and is not indexed in PubMed.
+:::
+
+## How Basenji reaches its context
+
+Basenji is the model that brought this into genomics. Its architecture, from the
+paper: four standard convolution layers with pooling of 2, 4, 4 and 4 between
+them, for a multiplicative total of **128**, then **seven dilated convolution
+layers**, then a final convolution predicting 4,229 coverage datasets. The input
+is a $2^{17} = $ **131-kb** region and the output is one prediction per
+**128-bp** bin (Kelley et al., *Genome Res* 2018,
+[PMID 29588361](https://pubmed.ncbi.nlm.nih.gov/29588361/)).
+
+So the dilated tower does not operate on bases. It operates on a sequence of
+vectors, each standing for 128 bp. Run the receptive field arithmetic in those
+units, with seven width-3 layers and dilations doubling from 1 to 64
+(`_scripts/fig_deep_receptive_field.py`):
+
+| dilated layer | dilation | receptive field (bins) | in bases |
+|---|---|---|---|
+| 1 | 1 | 3 | 384 bp |
+| 2 | 2 | 7 | 896 bp |
+| 3 | 4 | 15 | 1,920 bp |
+| 4 | 8 | 31 | 3,968 bp |
+| 5 | 16 | 63 | 8,064 bp |
+| 6 | 32 | 127 | 16,256 bp |
+| 7 | 64 | 255 | 32,640 bp |
+
+: Basenji's dilated tower, over 128-bp bins {.striped}
+
+32,640 bp. The paper reports: "We applied seven dilated convolution layers in
+order to reach a receptive field width of ∼32 kb." The arithmetic reproduces the
+published number, which is a good check that the mental model is right. The
+pooling was what bought the 128-fold head start; the dilation was what turned
+seven more layers into a 128-fold expansion on top of it.
+
+The paper also tested whether the reach was doing any work, by training models
+with one through seven dilated layers: "Test accuracy increased with increasing
+receptive field for all data types."
+
+## What it costs and what it does not fix
+
+Dilation is almost free. The filter has the same number of weights whether its
+taps are adjacent or 64 bins apart, so the parameter count does not change and
+the compute grows linearly in the number of layers, not quadratically in the
+distance covered. Compare that with
+[attention](07-attention.qmd), where the cost is quadratic in the number of
+positions.
+
+What you give up is that the pattern of connections is fixed. A dilated stack
+reaches 32 kb in the same way at every locus: the same offsets, the same taps,
+the same weights, whether the 20 kb upstream contains an enhancer or an
+unmappable repeat. Which distal element matters for which promoter varies from
+locus to locus, and a fixed pattern of gaps cannot express that. That is the
+limitation attention was brought in to address, and the Enformer paper measured
+the difference directly by swapping its attention layers for dilated
+convolutions and retuning.
+
+Two practical notes. Padding matters more here: a dilation-64 layer needs 64
+positions of context on each side, so without padding the feature map loses 128
+positions at that layer alone. And a stack of dilated layers is usually built
+with residual connections, where each layer's output is added to its input
+rather than replacing it, so the information from earlier layers survives to the
+end. Basenji describes its dilated layers as densely connected for this reason,
+with each layer modeling "the residual variance not yet captured".
+
+```{python}
+#| eval: false
+#| filename: seven dilated layers, residual, over pooled bins
+import torch.nn as nn
+
+class DilatedBlock(nn.Module):
+    def __init__(self, channels, dilation, width=3):
+        super().__init__()
+        self.conv = nn.Conv1d(channels, channels, width,
+                              dilation=dilation, padding="same")
+        self.norm = nn.BatchNorm1d(channels)
+        self.act = nn.ReLU()
+
+    def forward(self, x):
+        return x + self.norm(self.conv(self.act(x)))   # residual
+
+tower = nn.Sequential(*[DilatedBlock(128, 2 ** i) for i in range(7)])
+```
+
+## Where this shows up
+
+- [Basenji](../atlas/basenji.qmd) is the model this page is about.
+- [Attention](07-attention.qmd) replaces the fixed gaps with a learned, sequence-dependent pattern.
+- [Borzoi](../atlas/borzoi.qmd) and [Akita](../atlas/akita.qmd) build on the same tower for RNA coverage and contact maps.
+- [Convolutional networks](04-cnn.qmd) has the receptive field recursion this page uses.

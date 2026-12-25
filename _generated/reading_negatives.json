@@ -1,0 +1,136 @@
+{
+  "setup": {
+    "peak_file": "ENCFF072BUT (ENCODE HCT116 CTCF conservative IDR thresholded peaks)",
+    "genome": "hg38, UCSC per-chromosome FASTA, soft-masking kept",
+    "train_chrom": "chr1",
+    "test_chrom": "chr8",
+    "window_bp": 200,
+    "k": 6,
+    "n_features": 2080,
+    "n_positives_train": 4371,
+    "n_positives_test": 2488,
+    "model": "L2 logistic regression, lbfgs, scikit-learn defaults",
+    "seed": 23,
+    "imbalance_ratio": 1000
+  },
+  "random_genomic": {
+    "n_negatives_train": 4371,
+    "n_negatives_test": 2488,
+    "gc_mean_positive": 0.45741961414790994,
+    "gc_mean_negative": 0.40148311897106104,
+    "repeat_mean_positive": 0.30774718649517685,
+    "repeat_mean_negative": 0.5158983118971061,
+    "gc_only": {
+      "auroc": 0.6462248697283939
+    },
+    "repeat_only": {
+      "auroc": 0.6309848365401515
+    },
+    "kmer": {
+      "auroc": 0.7676642094271151,
+      "auprc": 0.7728796232643554
+    },
+    "kmer_at_imbalance": {
+      "prevalence": 0.001,
+      "auroc": 0.7676642094271151,
+      "auprc": 0.025784289775498462,
+      "baseline_auprc": 0.001
+    }
+  },
+  "flanking": {
+    "n_negatives_train": 4371,
+    "n_negatives_test": 2488,
+    "gc_mean_positive": 0.45741961414790994,
+    "gc_mean_negative": 0.4212520096463023,
+    "repeat_mean_positive": 0.30774718649517685,
+    "repeat_mean_negative": 0.5118508842443731,
+    "gc_only": {
+      "auroc": 0.5912707361896589
+    },
+    "repeat_only": {
+      "auroc": 0.6317538008808843
+    },
+    "kmer": {
+      "auroc": 0.7477646723565721,
+      "auprc": 0.756179578499589
+    },
+    "kmer_at_imbalance": {
+      "prevalence": 0.001,
+      "auroc": 0.7477646723565721,
+      "auprc": 0.010980372428040518,
+      "baseline_auprc": 0.001
+    }
+  },
+  "mono_shuffle": {
+    "n_negatives_train": 4371,
+    "n_negatives_test": 2488,
+    "gc_mean_positive": 0.45741961414790994,
+    "gc_mean_negative": 0.45741961414790994,
+    "repeat_mean_positive": 0.30774718649517685,
+    "repeat_mean_negative": 0.0,
+    "gc_only": {
+      "auroc": 0.5
+    },
+    "repeat_only": {
+      "auroc": 0.2578376205787781
+    },
+    "kmer": {
+      "auroc": 0.9864180865582448,
+      "auprc": 0.9870205209519547
+    },
+    "kmer_at_imbalance": {
+      "prevalence": 0.001,
+      "auroc": 0.9864180865582448,
+      "auprc": 0.619460662750261,
+      "baseline_auprc": 0.001
+    }
+  },
+  "dinuc_shuffle": {
+    "n_negatives_train": 4371,
+    "n_negatives_test": 2488,
+    "gc_mean_positive": 0.45741961414790994,
+    "gc_mean_negative": 0.45741961414790994,
+    "repeat_mean_positive": 0.30774718649517685,
+    "repeat_mean_negative": 0.0,
+    "gc_only": {
+      "auroc": 0.5
+    },
+    "repeat_only": {
+      "auroc": 0.2578376205787781
+    },
+    "kmer": {
+      "auroc": 0.8373320556032299,
+      "auprc": 0.8410673694469789
+    },
+    "kmer_at_imbalance": {
+      "prevalence": 0.001,
+      "auroc": 0.8373320556032299,
+      "auprc": 0.03373425516091442,
+      "baseline_auprc": 0.001
+    }
+  },
+  "gc_matched": {
+    "n_negatives_train": 4371,
+    "n_negatives_test": 2488,
+    "gc_mean_positive": 0.45741961414790994,
+    "gc_mean_negative": 0.45720257234726686,
+    "repeat_mean_positive": 0.30774718649517685,
+    "repeat_mean_negative": 0.493934887459807,
+    "gc_only": {
+      "auroc": 0.5003548382719368
+    },
+    "repeat_only": {
+      "auroc": 0.614863402208414
+    },
+    "kmer": {
+      "auroc": 0.7461014638754769,
+      "auprc": 0.7438923743726524
+    },
+    "kmer_at_imbalance": {
+      "prevalence": 0.001,
+      "auroc": 0.7461014638754769,
+      "auprc": 0.0075674334107409345,
+      "baseline_auprc": 0.001
+    }
+  }
+}

@@ -1,0 +1,214 @@
+---
+title: "Generalized linear models"
+subtitle: "Foundations 6"
+description: Why counts break least squares, what a link function does, and what DESeq2 and edgeR are actually fitting.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Three specific ways a straight line fails on count data.
+- What a link function is, in one sentence and one picture.
+- Poisson, overdispersion, and why RNA-seq needs the negative binomial.
+- The model DESeq2 and edgeR fit, written out, so you can see you have been using a GLM for years.
+:::
+
+## Counts are not measurements
+
+Ten windows at increasing distance from a transcription start site, with the reads that fell in each
+one. A teaching example, with ten invented windows:
+
+| distance (kb) | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| reads | 182 | 96 | 61 | 34 | 19 | 11 | 6 | 4 | 2 | 1 |
+
+Fit a straight line by least squares and you get an intercept of 114.25 reads and a slope of -16.15
+reads per kilobase. Three things are wrong with it.
+
+**It predicts impossible values.** The fitted line crosses zero at 7.09 kb. At 12 kb it predicts -79.5
+reads. You cannot observe a negative count, and a model that does is telling you its shape is wrong.
+
+**The spread is not constant.** Least squares assumes the scatter around the line is the same
+everywhere. Counts do not work that way: a window averaging 180 reads varies by tens, a window
+averaging 2 reads varies by ones. The residuals here run from +67.7 at the first window to +32.1 at the
+last, with a systematic arc in between, which is the signature of fitting a line to something
+multiplicative.
+
+**The effect is multiplicative, not additive.** Signal decays by a roughly constant *fraction* per
+kilobase, not by a constant number of reads. A model that subtracts 16 reads per kilobase has to be
+wrong at one end or the other.
+
+![Two panels. On the left, the ten windows with a straight-line fit that runs below zero past seven kilobases and a Poisson fit with a log link that stays positive and follows the points. On the right, residuals against fitted value: the least squares residuals form a clear arc, the Poisson residuals sit near zero.](../_generated/foundations_glm_links.svg){fig-alt="Left panel: read counts against distance, with a straight-line fit crossing zero and a log-link Poisson fit tracking the data. Right panel: residuals against fitted values for both fits."}
+
+## The fix: model a transformed mean
+
+A generalized linear model keeps the linear part and changes two things around it.
+
+First, the **link function**: the linear predictor no longer equals the mean, it equals some function of
+the mean. For counts the function is the log, so
+
+$$\log(\text{mean count}) = \beta_0 + \beta_1 x$$
+
+which rearranges to mean count $= e^{\beta_0} \cdot e^{\beta_1 x}$. The mean is now a positive number
+multiplied by a factor per unit of $x$, which matches how coverage actually behaves. Negative
+predictions become impossible by construction, not by clipping.
+
+Second, the **distribution**: instead of assuming constant-variance normal scatter, you name a
+distribution whose variance depends on the mean, and fit by maximum likelihood.
+
+Fit the same ten windows as a Poisson GLM with a log link and the coefficients come out as an
+intercept of 5.186 and a slope of -0.559 per kilobase. Exponentiate the slope: $e^{-0.559} = 0.572$, so
+each kilobase multiplies the expected count by 0.572, and the signal halves every 1.24 kb. The fitted
+values track the data, and the prediction at 12 kb is 0.22 reads rather than -79.5.
+
+Reading coefficients changes with the link. On the log link, a coefficient is a log fold change. It is
+the same move as [logistic regression](03-logistic-regression.qmd), where the link is the logit and a
+coefficient is a log odds ratio. Logistic regression is a GLM; so is Poisson regression; so is ordinary
+least squares, with the identity link and a normal distribution. One framework, three familiar models.
+
+::: {.callout-note collapse="true"}
+## The math
+
+A GLM has three parts: a distribution for the response from the exponential family, a linear predictor
+$\eta_i = x_i^\top\beta$, and a link $g$ with $g(\mu_i) = \eta_i$.
+
+Poisson with a log link:
+
+$$Y_i \sim \text{Poisson}(\mu_i), \qquad \log \mu_i = x_i^\top \beta, \qquad \operatorname{Var}(Y_i)=\mu_i$$
+
+Negative binomial with a log link, written the way genomics packages write it:
+
+$$Y_i \sim \text{NB}(\mu_i, \alpha), \qquad \operatorname{Var}(Y_i) = \mu_i + \alpha\mu_i^2$$
+
+The parameter $\alpha$ is the dispersion. At $\alpha = 0$ the negative binomial becomes the Poisson.
+Both are fitted by iteratively reweighted least squares, which is Newton's method on the
+log-likelihood, and which reduces to a single least-squares solve when the link is the identity.
+:::
+
+## One Poisson is not enough
+
+The Poisson has a property that is useful and then fatal: its variance equals its mean. One number
+controls both. That is right for pure counting noise, where the only randomness is which molecules
+happened to be sequenced.
+
+Real RNA-seq has more variation than that. Two biological replicates of the same condition differ for
+reasons that have nothing to do with sequencing depth: the cells were not identical, the library prep
+was not identical, the animal was not identical. Count the same gene in two replicates and the spread
+is wider than the Poisson allows. That excess is **overdispersion**, and ignoring it is the single
+most consequential modeling error in differential expression: a Poisson fit treats biological
+variation as if it were counting noise, so its standard errors are too small, and it calls far too
+many genes significant.
+
+The negative binomial fixes this with one extra parameter. It arrived in this field as the answer to
+exactly this problem: Anders and Huber proposed a negative binomial model for sequence count data, with
+variance and mean linked by local regression, in the paper that became DESeq (Anders & Huber 2010).
+
+Its variance is the mean plus a dispersion term that grows with the square of the mean:
+
+$$\operatorname{Var}(Y) = \mu + \alpha \mu^2$$
+
+At low counts the first term dominates and the distribution looks Poisson. At high counts the second
+term takes over, which is why highly expressed genes are not measured proportionally more precisely
+just because they have more reads.
+
+Put numbers on it. At a mean of 1000 counts:
+
+| dispersion | 0 (Poisson) | 0.05 | 0.2 | 0.5 |
+|---|---|---|---|---|
+| variance at mean 1000 | 1,000 | 51,000 | 201,000 | 501,000 |
+| standard deviation, relative to Poisson | 1.0 | 7.14 | 14.18 | 22.38 |
+
+A dispersion of 0.2, which is unremarkable for a tissue experiment, makes the standard deviation
+fourteen times what a Poisson model expects. A test built on the Poisson assumption at that gene is
+not slightly wrong.
+
+![Variance against mean on log axes. The Poisson line rises with slope one. Three negative binomial curves for dispersions 0.05, 0.2 and 0.5 follow the Poisson line at low means and bend upward to a slope of two at high means.](../_generated/foundations_glm_meanvar.svg){fig-alt="Log-log plot of variance against mean. Poisson variance equals the mean as a straight line of slope one; negative binomial curves depart upward at high means."}
+
+## What DESeq2 and edgeR actually fit
+
+Both packages fit a negative binomial GLM with a log link, per gene. Written out, for gene $i$ and
+sample $j$:
+
+$$K_{ij} \sim \text{NB}(\mu_{ij}, \alpha_i), \qquad \log \mu_{ij} = \log s_j + x_j^\top \beta_i$$
+
+Reading the pieces, because every one of them is a decision you have already made without thinking
+about it:
+
+$K_{ij}$ is the raw count. Not a TPM, not an FPKM, not a log. The model wants integers, because the
+distribution is a count distribution; normalizing before fitting would destroy the mean-variance
+relationship the model relies on.
+
+$\log s_j$ is the size factor for sample $j$, entered as an **offset**: a term in the linear predictor
+with its coefficient fixed at 1. This is how library size enters. It is not a covariate to be fitted
+and it is not a division of the counts, and that is the technical reason you pass counts rather than
+normalized values.
+
+$x_j$ is the design: the columns of your design formula, which is where condition, batch and any
+paired structure live.
+
+$\beta_i$ are the log fold changes for gene $i$, which is what you report.
+
+$\alpha_i$ is the dispersion for gene $i$, and it is the hard part. With three replicates per group you
+have almost no information about a per-gene variance, so a per-gene estimate is wildly unstable. Both
+packages solve this the same way: estimate a trend of dispersion against mean expression across all
+genes, then pull each gene's own estimate toward that trend. edgeR's framework for this, including the
+genewise dispersions and the GLM fitting, is set out by McCarthy, Chen and Smyth (McCarthy et al. 2012);
+DESeq2's shrinkage of both dispersions and fold changes is described by Love, Huber and Anders
+(Love et al. 2014). The machinery that makes this work is empirical Bayes, and it has
+[its own page](../classical/09-empirical-bayes.qmd).
+
+Two honest notes about that shrinkage. It is the reason these tools work at n = 3, and it is also an
+assumption: that genes with similar expression have similar variability. A gene whose true dispersion
+is far off the trend gets pulled toward a value that is wrong for it, so look at the dispersion plot
+your package draws rather than trusting the trend unseen. And a dispersion estimated from three samples, shrunk toward a trend fitted
+across twenty thousand genes, is still an estimate; treat a borderline adjusted p-value as borderline.
+
+```r
+#| eval: false
+library(DESeq2)
+
+dds <- DESeqDataSetFromMatrix(
+  countData = counts,            # integers, never TPM
+  colData   = samples,
+  design    = ~ batch + condition
+)
+
+dds <- DESeq(dds)                # size factors, dispersions, then the NB GLM per gene
+
+# the pieces of the model, pulled back out
+sizeFactors(dds) |> head()       # the log s_j offsets
+dispersions(dds) |> head()       # the shrunken alpha_i
+results(dds, contrast = c("condition", "treated", "control")) |> head()
+```
+
+If you have run that block, you have fitted twenty thousand generalized linear models. The GLM is not
+a new thing to learn. It is the thing you have been running.
+
+## References
+
+Every citation on this page was verified against PubMed.
+
+Anders S, Huber W. **Differential expression analysis for sequence count data.** *Genome Biology*
+2010;11(10):R106. PMID [20979621](https://pubmed.ncbi.nlm.nih.gov/20979621/).
+DOI [10.1186/gb-2010-11-10-r106](https://doi.org/10.1186/gb-2010-11-10-r106).
+
+Robinson MD, McCarthy DJ, Smyth GK. **edgeR: a Bioconductor package for differential expression
+analysis of digital gene expression data.** *Bioinformatics* 2010;26(1):139-140.
+PMID [19910308](https://pubmed.ncbi.nlm.nih.gov/19910308/).
+DOI [10.1093/bioinformatics/btp616](https://doi.org/10.1093/bioinformatics/btp616).
+
+McCarthy DJ, Chen Y, Smyth GK. **Differential expression analysis of multifactor RNA-Seq experiments
+with respect to biological variation.** *Nucleic Acids Research* 2012;40(10):4288-4297.
+PMID [22287627](https://pubmed.ncbi.nlm.nih.gov/22287627/).
+DOI [10.1093/nar/gks042](https://doi.org/10.1093/nar/gks042).
+
+Love MI, Huber W, Anders S. **Moderated estimation of fold change and dispersion for RNA-seq data with
+DESeq2.** *Genome Biology* 2014;15(12):550. PMID [25516281](https://pubmed.ncbi.nlm.nih.gov/25516281/).
+DOI [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8).
+
+## Where this shows up
+
+- [Logistic regression](03-logistic-regression.qmd), the same framework with a different link.
+- [Empirical Bayes](../classical/09-empirical-bayes.qmd), for the dispersion shrinkage this page left as a promise.
+- [Evaluation](09-evaluation.qmd), for what an adjusted p-value from twenty thousand tests means.
+- [BPNet](../atlas/bpnet.qmd), whose counts head is a count model on the same kind of data, fitted by a network.

@@ -1,0 +1,225 @@
+---
+title: "Training a model"
+subtitle: "Deep learning 5"
+description: "The loop, the curve that tells you to stop, the knobs that delay overfitting, and the two things that make a genomics result either reproducible or worthless."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The training loop in plain terms: epoch, batch, validation.
+- Overfitting as a shape, computed on a small example you can rerun.
+- Early stopping, dropout, batch normalization and initialization, in the order they matter.
+- Why a result you cannot reproduce is not a result, and why your validation set must be whole chromosomes.
+:::
+
+## The loop
+
+```
+for each epoch:
+    shuffle the training sequences
+    for each mini-batch:
+        forward pass    -> predictions
+        loss            -> one number
+        backward pass   -> gradient for every parameter
+        optimizer step  -> parameters move a little
+    forward pass over the validation set, no gradient, no update
+    record training loss and validation loss
+```
+
+An **epoch** is one pass through the training set. A **batch** is the group of
+examples whose gradients get averaged into one step. The **validation set** is
+sequences the optimizer never touches, used only to decide when to stop and
+which architecture to keep. The **test set** is touched once, at the end, after
+every decision has been made. If you look at the test set and then change
+anything, it has become a validation set and you no longer have a test set.
+
+## Overfitting has a shape
+
+The two curves are what you look at. Training loss falls as long as you keep
+training. Validation loss falls, reaches a minimum, and then rises. The minimum
+is the moment the model stops learning the signal and starts memorizing the
+training set.
+
+Here it is, computed. Teaching example, fixed seed: 24-bp background sequences,
+half carrying a `GATA` core planted at one of three positions, 80 sequences for
+training and 400 held out. The model is one hidden layer of 32 ReLU units on the
+flattened one-hot sequence, which is 3,137 parameters for 80 training sequences.
+
+![Left: with 80 training sequences the training loss goes to 0.0009 while the validation loss bottoms out at epoch 26 and then rises by 68 percent. Right: the same run with dropout 0.5 reaches a slightly lower best validation loss, 40 epochs later, and then overfits anyway. Computed by `_scripts/fig_deep_training.py`.](../_generated/deep_training_curves.svg){#fig-curves}
+
+The numbers (`_scripts/fig_deep_training.py`):
+
+| | epoch 26 (best validation loss) | epoch 599 |
+|---|---|---|
+| training loss | 0.1134 | 0.0009 |
+| validation loss | 0.4670 | 0.7825 |
+| training accuracy | | 1.000 |
+| validation accuracy | 0.772 | 0.767 |
+
+: Before and after the model memorizes the training set {.striped}
+
+By the end it classifies all 80 training sequences correctly, with a loss of
+0.0009, and it has learned nothing new about the other 400. A model with 3,137
+parameters can store 80 labels. That is all it did.
+
+Notice also that the validation *accuracy* barely moved while the validation
+*loss* got half again as bad. Accuracy only cares which side of 0.5 a prediction
+falls on; loss cares how confident it was. Late in training the model becomes
+badly calibrated before it becomes wrong, which is one more reason to watch the
+loss and to read [Foundations 9](../foundations/09-evaluation.qmd) on
+calibration.
+
+## Early stopping
+
+The fix follows from the shape: keep the weights from the epoch with the lowest
+validation loss, not the last epoch. In practice you give it a patience, so you
+stop after some number of epochs with no improvement rather than at the first
+uptick. Basset stopped "after 12 epochs of unimproved validation loss"
+(Kelley, Snoek and Rinn, *Genome Res* 2016,
+[PMID 27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/)).
+
+Early stopping is a form of regularization, and it is the cheapest one: it costs
+nothing but a held-out set and the discipline to keep a checkpoint.
+
+## Dropout
+
+Dropout sets a random fraction of a layer's units to zero on each training
+batch, and scales the rest up to compensate. At evaluation time nothing is
+dropped. The unit a network might have relied on could vanish at any step, so no
+single unit can be load-bearing, and the network spreads the work out.
+
+On the example above, dropout at 0.5 moved the best validation loss from 0.4670
+to 0.4625 and moved the epoch it happened at from 26 to 40. That is a real but
+small improvement, and the model still overfits afterward. Dropout buys time; it
+does not fix a training set that is too small for the model. Reporting it as
+though it did is a common failure in genomics methods papers.
+
+Dropout comes from Srivastava, Hinton, Krizhevsky, Sutskever and Salakhutdinov,
+*Journal of Machine Learning Research* 2014. It is not indexed in PubMed and the
+citation here is not verified against the record. Its use in genomics models is:
+Basenji's hyperparameter search tuned dropout rates along with everything else
+(Kelley et al., *Genome Res* 2018,
+[PMID 29588361](https://pubmed.ncbi.nlm.nih.gov/29588361/)).
+
+## Batch normalization
+
+Batch normalization standardizes each channel's activations within the batch,
+subtracting the batch mean and dividing by the batch standard deviation, then
+applying a learned scale and shift. The practical effect is that activations stop
+drifting into the flat regions of the nonlinearity as training proceeds, so the
+gradients stay a usable size and you can use a larger learning rate.
+
+Basset applies it after every layer, which the authors say "substantially
+stabilized training optimization"
+([PMID 27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/)). It is in nearly
+every genomics sequence model since. The original paper is Ioffe and Szegedy,
+arXiv:1502.03167, which is not indexed in PubMed.
+
+One trap: because the statistics come from the batch, batch normalization makes
+each example's prediction depend slightly on the other examples in its batch
+during training. With a batch size of 2 that dependence is large and training
+becomes erratic.
+
+## Initialization
+
+Start every weight at zero and every unit in a layer computes the same thing and
+receives the same gradient forever. Start them too large and the activations
+saturate or explode. The standard answer scales the initial spread by the number
+of incoming connections, so the variance of a unit's output matches the variance
+of its input. Basenji used Glorot initialization
+([PMID 29588361](https://pubmed.ncbi.nlm.nih.gov/29588361/)); the ReLU-adjusted
+variant is He initialization, from He, Zhang, Ren and Sun, arXiv:1502.01852,
+not indexed in PubMed. Every framework does something reasonable by default, and
+this is one of the few knobs you can leave alone.
+
+## Seeds, determinism, and what counts as a result
+
+Run the training above with ten different random seeds and change nothing else.
+Validation accuracy after 200 epochs comes out as:
+
+```
+0.740  0.763  0.755  0.765  0.780  0.740  0.770  0.790  0.833  0.763
+```
+
+Mean 0.770, standard deviation 0.027, spread 9.3 percentage points between the
+worst and the best seed (`_scripts/fig_deep_training.py`).
+
+![Validation accuracy for the same code and the same data under ten seeds, spanning 0.740 to 0.833. Computed by `_scripts/fig_deep_training.py`.](../_generated/deep_seed_spread.svg){#fig-seeds}
+
+Now consider what a single run buys you. If your new method scores 0.80 and the
+baseline scores 0.77, and the seed-to-seed spread is 9 points, you have measured
+nothing. The comparison needs several seeds for each model and a report of the
+spread, not the best run.
+
+The seed controls weight initialization, batch shuffling, dropout masks, and any
+sampling of negative examples. Fix it, record it, and record the library
+versions, because the same seed in a different version of a framework produces
+different numbers. Running the script twice with the same seed gives bitwise
+identical results here; that is the baseline you should be able to claim.
+
+A few things in GPU training are nondeterministic even with a seed fixed,
+because some operations accumulate in a nondeterministic order. PyTorch can be
+asked to refuse those operations rather than silently use them. Work in a
+container or a pinned environment, exactly as the
+[Snakemake course](https://jpflores-13.github.io/snakemake-course) argues for
+every other analysis in the lab. A deep learning model is a pipeline step, and
+it has no special exemption from reproducibility.
+
+```{python}
+#| eval: false
+#| filename: the four lines that make a run repeatable
+import torch, numpy as np, random
+
+SEED = 20250101
+random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+torch.use_deterministic_algorithms(True)   # raises if an op has no deterministic version
+```
+
+## The split that actually matters
+
+Everything above assumed the validation set tells you something about
+generalization. In genomics that assumption fails in a specific, predictable
+way.
+
+Pick 10% of your peaks at random for validation and some of them will sit within
+a few kilobases of a training peak, inside the same CTCF-bounded domain, sharing
+the same repeat family, or in a segmental duplication of one. The model can
+score well on them by recognizing the neighborhood rather than the regulatory
+code. [Foundations 8](../foundations/08-cross-validation.qmd) works through why
+this is leakage and not bad luck.
+
+The rule for sequence models: **hold out whole chromosomes**. Whatever your unit
+of prediction, the split has to be made on a block large enough that no held-out
+example shares local context with a training example.
+
+The published models are worth reading carefully on this point, because they do
+not all do the same thing. Basenji extracted non-overlapping 131-kb sequences
+across the genome and "randomly separated 5% for a validation set, 5% for a test
+set, and the remaining 90% for training"
+([PMID 29588361](https://pubmed.ncbi.nlm.nih.gov/29588361/)). That is a random
+split, but of 131-kb blocks rather than of peaks, so a held-out region and a
+training region are at least never neighbors. Enformer went further: it built a
+graph of homologous sequences between human and mouse and partitioned connected
+components of that graph into training, validation and test, so that homologs
+cannot straddle the split, ending up with 34,021 training, 2,213 validation and
+1,937 test sequences for human (Avsec et al., *Nat Methods* 2021,
+[PMID 34608324](https://pubmed.ncbi.nlm.nih.gov/34608324/)).
+
+Two notes on doing it yourself. First, chromosomes differ: chromosome 19 is gene
+dense and chromosome 18 is not, so which chromosomes you hold out changes the
+number you report, and a single held-out chromosome is a sample of size one.
+Second, paralogs and large duplications cross chromosome boundaries, which is
+the gap Enformer's homology-aware split was built to close, so a chromosome
+split reduces leakage without eliminating it.
+
+If you take one habit from this page, take this one: before you believe any
+reported accuracy, including your own, find out how the validation set was
+chosen.
+
+## Where this shows up
+
+- [Leakage](../reading/01-leakage.qmd) and [failure modes](../reading/04-failure-modes.qmd) are this section at full length.
+- [Cross-validation](../foundations/08-cross-validation.qmd) builds the chromosome-grouped folds.
+- [Transfer learning](09-transfer-learning.qmd) is what to do when the training set really is small.
+- [The referee checklist](../reading/05-referee-checklist.qmd) turns these into questions you can ask a paper.

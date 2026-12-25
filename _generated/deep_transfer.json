@@ -1,0 +1,31 @@
+{
+ "n_source": 2000,
+ "n_target": 20,
+ "n_val": 400,
+ "source_core": "GATA",
+ "target_core": "GATAA",
+ "hidden": 32,
+ "epochs": 400,
+ "lr": 0.5,
+ "finetune_lr": 0.1,
+ "source_accuracy": 0.997,
+ "source_loss": 0.02306557984456481,
+ "results": {
+  "from scratch": {
+   "accuracy": 0.7025,
+   "loss": 0.8577887351386349
+  },
+  "frozen features": {
+   "accuracy": 0.925,
+   "loss": 0.18965920178627094
+  },
+  "fine-tuned": {
+   "accuracy": 0.8275,
+   "loss": 0.38467771174049126
+  },
+  "source model as is": {
+   "accuracy": 0.9625,
+   "loss": 0.11335339193697241
+  }
+ }
+}

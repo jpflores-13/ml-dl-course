@@ -1,0 +1,183 @@
+---
+title: "A referee's checklist"
+subtitle: "Reading critically 5"
+description: One page of questions to ask the authors of a genomics machine learning paper, grouped by what they are checking.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Forty-odd questions, grouped, that cover most of what goes wrong in a genomics ML manuscript.
+- Each one phrased the way you would write it to an author, not the way you would write it in a methods course.
+- A short note on which three questions to ask when you only have time for three.
+:::
+
+This is the working version of the four pages before it. It is meant to be printed
+and kept next to the manuscript. Not every question applies to every paper; the
+point is that skipping one should be a decision rather than an oversight.
+
+Two things to hold onto while using it. Most of these mistakes are made by careful
+people, because most of them were standard practice until recently and several are
+still the default in widely used tooling. And a question is not an accusation: the
+useful review comment is "please report X," not "the authors have failed to."
+
+## The task and the labels
+
+What exactly is one example? A base, a window, a peak, a gene, a cell, an
+individual? The answer decides everything downstream and is often not stated.
+
+Where did the labels come from — which assay, which pipeline, which peak caller,
+which threshold? Would the labels change if a different caller had been used?
+
+Are the labels a measurement or a derived call? A model trained on IDR peaks is
+being graded on a thresholding decision, not on binding.
+
+If the labels are continuous, were they transformed, and is the transform applied
+before or after the split?
+
+Is the task the one the abstract describes? A model that classifies peaks against
+background is not a model of binding affinity, and a model of CAGE signal is not a
+model of expression.
+
+## The splits
+
+Which chromosomes were held out, and were the validation chromosomes held out too,
+or was validation drawn at random from the training chromosomes?
+
+Could one locus contribute examples to both sides? Tiled windows, replicate peaks,
+pooled calls and merged tracks all do this by default.
+
+Was anything checked for near-duplicate sequence between train and test —
+alignment, *k*-mer similarity, repeat family — and what was found?
+
+Where in the pipeline does the split happen, relative to normalization, feature
+selection, peak calling and filtering?
+
+If the claim is about new cell types or new individuals, were those held out, or
+only new positions?
+
+Is the reported number from a single split, or averaged over folds with a spread?
+
+## The negative set
+
+How were the negatives drawn? Name the method, not "background."
+
+Are the negatives matched on GC fraction, repeat fraction and length? If not, what
+is the performance of a classifier using only those three numbers?
+
+If the negatives are shuffles, are they dinucleotide-preserving, and is the result
+also shown against real genomic negatives?
+
+What is the class ratio in the test set, and what is it in the application the paper
+proposes? If they differ, what are the metrics at the real ratio?
+
+For an accessibility or binding task, are there negatives drawn from open chromatin
+in the same cell type — the hard ones?
+
+## The baselines
+
+Is there a position weight matrix baseline? For a single-factor binding task there
+should be, and it should be the best available matrix, scanned properly.
+
+Is there a *k*-mer or gkm-SVM baseline? These are strong, fast, and the honest
+comparison for sequence classification.
+
+Is there a baseline that uses no sequence at all — locus average, GC fraction,
+mappability, distance to TSS? A surprising number of results do not beat one.
+
+Does the deep model actually beat the baselines, by how much, and with what
+uncertainty?
+
+Were the baselines tuned with the same effort as the proposed model, and trained on
+the same data and the same split?
+
+## The metrics
+
+On an imbalanced problem, is auPRC reported alongside auROC, and is the no-skill
+baseline for auPRC stated?
+
+Is there any measure of uncertainty — confidence intervals, bootstrap, variance
+across folds?
+
+Is variance across random seeds reported? Several seeds, same data, same
+architecture, is the cheapest stability check there is and it is usually absent.
+
+If the model outputs a probability that is interpreted as one, is it calibrated, and
+is a calibration curve shown?
+
+For regression, is the correlation computed across what the claim is about? A high
+correlation across genes says nothing about accuracy across individuals or across
+conditions.
+
+Is the metric computed on the same data the figure shows, and does the number in the
+abstract match the number in the table?
+
+## The interpretation claims
+
+Which attribution method, and with what reference or baseline? If the answer is "the
+default," ask what the default is.
+
+Do the attribution results hold across methods, across random seeds, and across
+folds?
+
+Does any attribution-derived motif match a known motif, with a statistic rather than
+by eye?
+
+Is there any evidence outside the model — a perturbation, a reporter assay, an
+orthogonal dataset — for the mechanism the paper proposes?
+
+Does the language of the interpretation section match the evidence? "The model's
+predictions depend on these bases" against "these bases drive binding" is the whole
+distinction.
+
+## Reproducibility
+
+Is there code, and does it include the data-splitting and preprocessing, not only
+the model?
+
+Are trained weights available, and under what license?
+
+Are the exact input files identified by accession and version — genome build,
+annotation release, ENCODE file IDs — rather than by description?
+
+Are software versions and random seeds recorded?
+
+Could someone reproduce the main figure from what is provided, and has anyone tried?
+
+## The claim against the demonstration
+
+Write the paper's central biological claim in one sentence, then write what the
+experiments and evaluations actually establish in one sentence. Where the two
+sentences differ is the review.
+
+Which of the four axes was tested: new positions, new individuals, new cell types,
+new perturbations? Which one is the abstract about?
+
+Is the model's accuracy being used to support a mechanistic conclusion? Accuracy
+supports prediction claims. Only an intervention supports a causal one.
+
+If every result in the paper came out of a leak, a composition confound or a
+baseline-free comparison, would the paper look any different? If not, those three
+things are the review.
+
+## If you only have time for three
+
+Ask where the split happens in the pipeline, how the negatives were drawn, and
+whether the deep model beats a PWM or gkm-SVM baseline on the same split. Those
+three cover more published problems than the rest of the list combined, and all
+three are answerable from the methods section in about ten minutes.
+
+## Where this came from
+
+- [Leakage](01-leakage.qmd) for the split questions, with the leak measured.
+- [Negative sets](02-negative-sets.qmd) for the negatives and the class ratio.
+- [Attribution limits](03-attribution-limits.qmd) for the interpretation questions.
+- [Failure modes](04-failure-modes.qmd) for the four axes.
+- [Evaluation](../foundations/09-evaluation.qmd) and
+  [cross-validation](../foundations/08-cross-validation.qmd) for the underlying statistics.
+
+Whalen, Schreiber, Noble and Pollard's review is the published version of most of
+this list and is worth reading start to finish: *Nature Reviews Genetics*
+2022;23(3):169-181, PMID
+[34837041](https://pubmed.ncbi.nlm.nih.gov/34837041/), DOI
+[10.1038/s41576-021-00434-9](https://doi.org/10.1038/s41576-021-00434-9).

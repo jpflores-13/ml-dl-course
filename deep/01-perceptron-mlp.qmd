@@ -1,0 +1,194 @@
+---
+title: "From one neuron to a network"
+subtitle: "Deep learning 1"
+description: "An artificial neuron is a weighted sum followed by a bend, and you already fit one in Foundations 3. Stacking them buys a boundary a single layer cannot draw."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why logistic regression is already a one-neuron network.
+- A labeling problem that no single layer can solve, and the two-unit network that solves it.
+- What ReLU does and why it replaced the sigmoid in hidden layers.
+- What "hidden layer", "width" and "depth" mean, in that order.
+:::
+
+## You have already fit one
+
+In [Foundations 3](../foundations/03-logistic-regression.qmd) you fit a logistic
+regression: take a few features, multiply each by a weight, add them up, add an
+intercept, and push the total through a sigmoid to get a probability.
+
+An artificial neuron is that, exactly. Weighted sum, then a function applied to
+the sum.
+
+```{=html}
+<svg viewBox="0 0 520 190" role="img" aria-label="Three inputs labeled PWM score, GC fraction and conservation each multiply by a weight, the three products and an intercept are summed in a circle, and the sum passes through a function to give an output." style="max-width:520px;width:100%;height:auto;color:inherit">
+  <g fill="none" stroke="currentColor" stroke-width="1.4">
+    <line x1="150" y1="40" x2="245" y2="88"/>
+    <line x1="150" y1="95" x2="245" y2="95"/>
+    <line x1="150" y1="150" x2="245" y2="102"/>
+    <line x1="295" y1="95" x2="345" y2="95"/>
+    <line x1="395" y1="95" x2="455" y2="95"/>
+    <circle cx="270" cy="95" r="25"/>
+    <rect x="345" y="70" width="50" height="50" rx="6"/>
+  </g>
+  <g fill="currentColor" font-size="13" font-family="sans-serif">
+    <text x="0" y="45">PWM score</text>
+    <text x="0" y="100">GC fraction</text>
+    <text x="0" y="155">conservation</text>
+    <text x="263" y="101" font-size="16">&#931;</text>
+    <text x="356" y="101">f( )</text>
+    <text x="460" y="100">output</text>
+  </g>
+  <g fill="var(--ok-blue, #0072B2)" font-size="12" font-family="sans-serif">
+    <text x="178" y="56">w&#8321;</text>
+    <text x="190" y="88">w&#8322;</text>
+    <text x="178" y="139">w&#8323;</text>
+  </g>
+</svg>
+```
+
+The weighted sum is the part you know. The function `f` is new, and it is the
+whole reason a network can do anything a regression cannot.
+
+::: {.callout-note collapse="true"}
+## The math
+
+For inputs $x_1 \dots x_p$, weights $w_1 \dots w_p$ and bias $b$:
+
+$$z = \sum_{j=1}^{p} w_j x_j + b, \qquad a = f(z)$$
+
+With $f$ the logistic function $\sigma(z) = 1/(1+e^{-z})$, this is logistic
+regression. The "bias" is what statisticians call the intercept. In matrix form
+for a whole layer of $h$ units, $\mathbf{a} = f(\mathbf{W}\mathbf{x} +
+\mathbf{b})$ where $\mathbf{W}$ is $h \times p$.
+:::
+
+## A problem one layer cannot do
+
+Here is a labeling problem, as a teaching example. Two factors, A and B,
+compete for overlapping sites in an element. When either motif is present on
+its own, the element is active. When both are present, neither factor binds
+stably and the element is silent. Two features, each 0 or 1, four cases.
+
+| motif A | motif B | element |
+|---|---|---|
+| absent | absent | silent |
+| present | absent | active |
+| absent | present | active |
+| present | present | silent |
+
+: The four cases {.striped}
+
+Fit a logistic regression to those four rows. After 20,000 gradient steps the
+weights are exactly `[0, 0]` and the intercept is exactly `0`: the model
+predicts 0.5 for every case, a cross-entropy loss of 0.6931, and accuracy 0.5.
+It is not stuck in a bad spot. No straight line puts the two active cases on one
+side and the two silent cases on the other, so the best a single layer can do
+here is shrug.
+
+Now give the model two hidden units with a bend in them. These weights are
+written out by hand, not fitted, so you can check every number:
+
+$$h_1 = \max(0,\; x_A + x_B), \qquad h_2 = \max(0,\; x_A + x_B - 1), \qquad
+y = h_1 - 2 h_2$$
+
+| case | $x_A, x_B$ | $h_1$ | $h_2$ | output | target |
+|---|---|---|---|---|---|
+| neither motif | 0, 0 | 0 | 0 | 0 | 0 |
+| motif A only | 1, 0 | 1 | 0 | 1 | 1 |
+| motif B only | 0, 1 | 1 | 0 | 1 | 1 |
+| both motifs | 1, 1 | 2 | 1 | 0 | 0 |
+
+: Four cases through two hidden units {.striped}
+
+All four correct. The second unit only switches on when both motifs are
+present, and it subtracts twice as hard as the first unit adds, which is how
+"both" ends up back at zero.
+
+![One layer cannot separate the active cases from the silent ones; two hidden ReLU units carve the square into three strips and get all four cases right. Computed by `_scripts/fig_deep_perceptron.py`.](../_generated/deep_xor_boundary.svg){#fig-xor}
+
+That is the whole argument for stacking. A single layer draws one straight
+boundary in feature space. A hidden layer draws several, and the next layer
+combines them, so the final boundary can bend, close, or come in pieces.
+
+## The bend itself
+
+Without `f`, stacking is pointless: a linear function of a linear function is
+still linear, and a hundred layers collapse to one matrix. The nonlinearity is
+what makes depth mean something.
+
+```{=html}
+<svg viewBox="0 0 560 170" role="img" aria-label="Three activation functions drawn side by side: a sigmoid that saturates at zero and one, a hyperbolic tangent that saturates at minus one and one, and a rectified linear unit that is flat at zero for negative inputs and a straight line of slope one for positive inputs." style="max-width:560px;width:100%;height:auto;color:inherit">
+  <g stroke="currentColor" stroke-width="1" fill="none" opacity="0.5">
+    <line x1="20" y1="120" x2="160" y2="120"/><line x1="90" y1="20" x2="90" y2="140"/>
+    <line x1="210" y1="120" x2="350" y2="120"/><line x1="280" y1="20" x2="280" y2="140"/>
+    <line x1="400" y1="120" x2="540" y2="120"/><line x1="470" y1="20" x2="470" y2="140"/>
+  </g>
+  <path d="M20 118 C 60 118, 72 110, 90 80 C 108 50, 120 42, 160 42" fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="2.2"/>
+  <path d="M210 140 C 250 140, 262 125, 280 80 C 298 35, 310 20, 350 20" fill="none" stroke="var(--ok-orange, #E69F00)" stroke-width="2.2"/>
+  <path d="M400 120 L 470 120 L 540 30" fill="none" stroke="var(--ok-vermillion, #D55E00)" stroke-width="2.2"/>
+  <g fill="currentColor" font-size="12" font-family="sans-serif" text-anchor="middle">
+    <text x="90" y="160">sigmoid</text>
+    <text x="280" y="160">tanh</text>
+    <text x="470" y="160">ReLU</text>
+  </g>
+</svg>
+```
+
+The rectified linear unit, ReLU, is `max(0, z)`. Negative input gives zero,
+positive input passes through unchanged. It won for a plain reason. The sigmoid
+flattens out at both ends, and a flat function has a near-zero derivative, so
+the learning signal shrinks every time it passes back through a sigmoid layer.
+The Basset paper says exactly this: ReLU "has been found helpful in avoiding
+the vanishing gradient problem that plagued early deep learning research"
+(Kelley, Snoek and Rinn, *Genome Res* 2016,
+[PMID 27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/)).
+[Deep learning 3](03-backprop.qmd) puts numbers on how fast that shrinking
+happens.
+
+ReLU has its own failure: a unit whose input is negative for every example in
+the training set outputs zero forever and its weights never move. Variants
+(leaky ReLU, ELU, GELU, and in genomics models often a plain ReLU anyway) differ
+in how they handle the negative side. The choice matters far less than people
+expect.
+
+## Hidden layers, width and depth
+
+A layer whose output you never look at directly is a hidden layer. "Width" is
+how many units a layer has; "depth" is how many layers there are. The network
+above has width 2 and depth 1.
+
+Width adds boundaries at the same level of abstraction. Depth composes them:
+layer two sees the outputs of layer one, so it can respond to combinations.
+For sequence models this distinction becomes concrete and biological, and it is
+the reason [Deep learning 4](04-cnn.qmd) is the center of this part. A first
+layer that scans for motifs is width. A second layer that responds to two
+motifs 40 bp apart is depth.
+
+A network of fully connected layers on genomic features is called a multilayer
+perceptron, or MLP. It is a reasonable model when your input is a fixed, short
+list of numbers per region: motif scores, GC content, conservation, distance to
+the nearest TSS. It is the wrong model when your input is the sequence itself,
+and the next three pages explain why.
+
+```{python}
+#| eval: false
+#| filename: a two-layer MLP on a handful of features
+import torch.nn as nn
+
+model = nn.Sequential(
+    nn.Linear(n_features, 32),   # hidden layer, width 32
+    nn.ReLU(),
+    nn.Linear(32, 1),            # one output
+)
+# no sigmoid here: BCEWithLogitsLoss applies it, more stably
+```
+
+## Where this shows up
+
+- [Loss and gradient descent](02-loss-and-gradient-descent.qmd) fits these weights instead of setting them by hand.
+- [Convolutional networks](04-cnn.qmd) replace the fully connected first layer with a motif scanner.
+- [Logistic regression](../foundations/03-logistic-regression.qmd) is the one-neuron case.
+- [DeepSEA](../atlas/deepsea.qmd) puts fully connected layers on top of convolutional ones.

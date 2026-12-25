@@ -1,0 +1,259 @@
+---
+title: "scBasset"
+subtitle: "Atlas: cells as the output dimension"
+description: Single-cell ATAC modeled from the sequence under each peak, with cells as the output dimension and the cell embedding hidden in the last layer's weights.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why making cells the output tasks turns sequence modeling into dimensionality reduction.
+- Where the cell embedding actually lives in the trained model, which is not where you would guess.
+- What you get for free once a model predicts accessibility per cell: denoising, integration, factor activity.
+- What the sparsity of scATAC does and does not stop you doing.
+:::
+
+## The question it was built to answer
+
+Single-cell ATAC gives you a matrix of peaks by cells that is enormous, almost entirely
+zero, and binary in practice. The standard analysis treats it as a count matrix: reduce
+the dimensions, cluster, call cell types, then go looking for motifs in the peaks that
+distinguish the clusters. Every step of that throws away the thing you have in hand,
+which is the DNA sequence under every peak. Two peaks that behave identically across
+cells are treated as two unrelated features even when they contain the same motif.
+
+[Basset](basset.qmd) showed that bulk accessibility across cell types is predictable from
+the sequence under a peak. scBasset asks the single-cell version: can you predict, from
+the sequence under a peak, which *cells* that peak is open in. If you can, you have both
+a regulatory model and a representation of the cells, from one fit.
+
+## Input and output
+
+<figure>
+<svg viewBox="0 0 770 360" role="img" aria-label="A 1,344 base-pair sequence from under one ATAC peak enters a convolutional block, a six-block convolution tower, a one-by-one convolution and a dense bottleneck layer of 32 dimensions. A final dense layer with one sigmoid output per cell predicts whether that peak is accessible in each cell. The final layer's weight matrix, one 32-dimensional row per cell, is the cell embedding." xmlns="http://www.w3.org/2000/svg">
+  <title>scBasset input, output, and where the cell embedding lives</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="14" y="120" width="112" height="58" rx="4"/>
+    <rect x="160" y="120" width="128" height="58" rx="4"/>
+    <rect x="322" y="120" width="122" height="58" rx="4" stroke="var(--ok-blue, #0072B2)"/>
+    <rect x="478" y="120" width="130" height="58" rx="4" stroke="var(--ok-green, #009E73)"/>
+  </g>
+  <g fill="currentColor" font-size="12" font-family="inherit">
+    <text x="70" y="144" text-anchor="middle">sequence under</text>
+    <text x="70" y="161" text-anchor="middle">one peak</text>
+    <text x="70" y="196" text-anchor="middle" font-size="11">1,344 × 4</text>
+    <text x="224" y="140" text-anchor="middle">conv block (288</text>
+    <text x="224" y="157" text-anchor="middle">filters, 17 bp) +</text>
+    <text x="224" y="174" text-anchor="middle">6-block tower</text>
+  </g>
+  <g font-size="12" font-family="inherit">
+    <text x="383" y="144" text-anchor="middle" fill="var(--ok-blue, #0072B2)">dense bottleneck</text>
+    <text x="383" y="163" text-anchor="middle" fill="var(--ok-blue, #0072B2)">32 dimensions</text>
+    <text x="543" y="140" text-anchor="middle" fill="var(--ok-green, #009E73)">one sigmoid</text>
+    <text x="543" y="157" text-anchor="middle" fill="var(--ok-green, #009E73)">output per cell:</text>
+    <text x="543" y="174" text-anchor="middle" fill="var(--ok-green, #009E73)">open or not</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.5" fill="none">
+    <path d="M130 149 h24" marker-end="url(#sbarr)"/>
+    <path d="M292 149 h24" marker-end="url(#sbarr)"/>
+    <path d="M448 149 h24" marker-end="url(#sbarr)"/>
+  </g>
+  <g fill="none" stroke="var(--ok-vermillion, #D55E00)" stroke-width="1.4">
+    <rect x="430" y="232" width="250" height="78" rx="4"/>
+    <path d="M460 182 q0 50 -5 50" stroke-dasharray="4 3"/>
+  </g>
+  <text x="555" y="256" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">the weights of that last layer</text>
+  <text x="555" y="275" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">are an n_cells × 32 matrix:</text>
+  <text x="555" y="294" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">one embedding vector per cell</text>
+  <g fill="currentColor" font-size="12" font-family="inherit">
+    <text x="14" y="252">Training example:</text>
+    <text x="14" y="272">one peak, with its</text>
+    <text x="14" y="292">observed on/off</text>
+    <text x="14" y="312">vector across all cells.</text>
+  </g>
+  <defs>
+    <marker id="sbarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="385" y="40" text-anchor="middle" fill="currentColor" font-size="12">Peaks are the examples. Cells are the tasks. The number of outputs grows with the dataset.</text>
+</svg>
+<figcaption>One peak's sequence goes in; a prediction for every cell comes out. The
+bottleneck is 32-dimensional by default, so the final layer holds one 32-dimensional
+weight vector per cell, and that matrix is read out as the cell embedding.</figcaption>
+</figure>
+
+Shapes here are from the released implementation, which defaults to 1,344 bp of sequence
+per peak and a bottleneck of 32. The paper is the source for what the model does; the
+architecture constants are what the published code builds.
+
+## The one architectural idea
+
+Put the cells in the output layer and read the embedding out of its weights.
+
+A multi-task sequence model in the [Basset](basset.qmd) line has one output per cell type
+and tens or hundreds of them. scBasset keeps the same shape and sets the number of
+outputs to the number of cells, which is tens of thousands. That alone would just be a
+very wide Basset. The design decision that makes it work is the narrow dense layer
+immediately before the output: the sequence trunk must compress each peak into 32
+numbers, and every cell's prediction is a logistic function of those same 32 numbers.
+
+Two things follow, and they are the whole model.
+
+First, the bottleneck forces the trunk to learn regulatory grammar rather than memorizing
+peaks. There is not enough room in 32 dimensions to store a peak's identity, so what gets
+stored is what is shared: the motif content that determines which kinds of cells a peak is
+open in.
+
+Second, the final layer's weight matrix has one row per cell and one column per bottleneck
+dimension, which is exactly a cell embedding. It is not a byproduct you have to go looking
+for; in the released code, getting the cell embedding is reading the weights off the
+layer before the output, and the per-cell bias term from the same layer behaves as that
+cell's sequencing-depth intercept. So the model is simultaneously a sequence-to-
+accessibility predictor and a matrix factorization of the peak-by-cell matrix, with one
+factor learned from sequence and the other learned per cell.
+
+Compare this with [scVI](scvi.qmd), which learns a cell embedding too, with an encoder
+that reads a cell's expression vector. scBasset's cell embedding has never seen a cell's
+profile directly; it only ever saw whether the model's sequence-derived prediction needed
+to be higher or lower in that cell. Same output, different route.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Let $z(s) \in \mathbb{R}^{32}$ be the bottleneck representation of the sequence $s$ under
+a peak, $w_c \in \mathbb{R}^{32}$ the final layer's weight row for cell $c$, and $b_c$
+its bias. The predicted probability that the peak is accessible in that cell is
+
+$$\hat{y}_{s,c} = \sigma\!\left(w_c^{\mathsf{T}} z(s) + b_c\right),$$
+
+trained against the binarized observation with a binary cross-entropy loss.
+
+Written that way the structure is clear: for each cell, this is a logistic regression on
+the 32 features the network extracted from the sequence, with the features shared across
+all cells and learned jointly with the per-cell coefficients. The inner product
+$w_c^{\mathsf{T}} z(s)$ is a low-rank factorization of the logit matrix. Two cells with
+similar $w_c$ have similar accessibility preferences, which is why the weight matrix
+works as an embedding.
+
+If that looks familiar, it is [Logistic regression](../foundations/03-logistic-regression.qmd)
+with learned features, which is the same observation the
+[PWM](../foundations/04-pwm.qmd) page makes about log-odds scores.
+:::
+
+Training uses the standard augmentations from this model family, as the released code
+shows: stochastic reverse-complementation and small random shifts of the input sequence.
+
+## Follow it with a small example
+
+Suppose you have a 10x multiome run on PBMCs. You filter to peaks accessible in at least
+5% of cells, which the repository recommends for performance and which also controls how
+sparse your training labels are. You extract the sequence under each peak, one-hot encode
+it, and train.
+
+What you can then do, without training anything else:
+
+- **Cluster the cells** using the final layer's weight matrix as the representation, the
+  way you would use PCA scores or an scVI latent space. Dimensionality reduction and the
+  ways to misread a two-dimensional projection of it are in
+  [Embeddings](../classical/06-embeddings.qmd).
+- **Denoise the accessibility matrix.** Predict every peak in every cell. The prediction
+  is a smooth function of sequence and of the cell's embedding, so it fills in the zeros
+  that are dropout rather than closed chromatin. The released code offers this with and
+  without correcting for sequencing depth, which is the per-cell intercept doing its job.
+- **Score a motif's activity per cell.** Because the model maps sequence to per-cell
+  accessibility, you can feed it sequences you constructed: insert a motif into
+  background sequence, predict across all cells, and compare against the background
+  prediction. The per-cell difference is that motif's activity in that cell. This is the
+  same logic as [chromVAR](../foundations/04-pwm.qmd), with a learned function in place
+  of a motif count.
+- **Integrate across assays.** A multiome dataset gives you RNA and ATAC in the same
+  cells; a sequence-based ATAC embedding can be compared against or combined with an
+  expression-based one.
+
+The repository ships notebooks for each of these, including in-silico mutagenesis, which
+is the honest way to ask what the trunk learned.
+
+## What it got right
+
+The paper reports state-of-the-art performance across cell clustering, scATAC profile
+denoising, integration across assays and transcription factor activity inference, on
+scATAC and single-cell multiome datasets. Per-task benchmark figures are in the paper,
+which is not open access; this page does not restate numbers it could not read in the
+source, and you should check them there before quoting any.
+
+What is verifiable and worth saying anyway is the structural claim, because it does not
+depend on the margins: a single fit produces both the cell representation and a sequence
+model, and the cell representation is competitive with methods built only to produce cell
+representations. Getting the regulatory model for free, rather than as a separate motif
+enrichment run afterwards, is the argument.
+
+Note that the paper carries a published author correction. Read both.
+
+## What it cannot do
+
+The output layer scales with the number of cells. Doubling your cells doubles the
+parameters in that layer, so the memory cost of the model grows with the dataset in a way
+that peak-based methods do not. More importantly, a model is tied to the cells it was
+trained on: adding cells means retraining, or mapping new cells onto the existing
+embedding by some separate procedure, where [scVI](scvi.qmd)'s encoder gives you a
+function you can apply to a new cell directly.
+
+The labels are binarized accessibility per peak per cell, which is appropriate given how
+sparse scATAC is, but it means quantitative accessibility is not modeled. If you want
+base-resolution profiles and footprints you want [ChromBPNet](chrombpnet.qmd), not this;
+if you want the probabilistic treatment of scATAC counts in the scvi-tools family, that
+is PeakVI, mentioned on the [scVI](scvi.qmd) page.
+
+The model only ever sees sequence inside peaks. Peak calling happens first, and
+everything the peak caller missed is invisible. The 5% accessibility filter is a second
+such choice. Both are decisions made before the model, and both constrain what it can
+learn; see [Negative sets](../reading/02-negative-sets.qmd) for why the regions you leave
+out determine what a sequence model appears to know.
+
+And as with every model in this atlas, a motif activity score is a statement about the
+model, not a measurement of factor binding.
+[The limits of attribution](../reading/03-attribution-limits.qmd) applies in full.
+
+## Using it today
+
+[github.com/calico/scBasset](https://github.com/calico/scBasset) exists, with tutorial
+notebooks that run end to end from a 10x multiome output: download, build the AnnData,
+preprocess to one-hot HDF5, train, extract embeddings, score motifs, run in-silico
+mutagenesis. It is a `pip install -e` from the cloned repository, TensorFlow-based, with
+the conda environment pinned to an older Python in the instructions.
+
+Preprocessing needs an AnnData with cells as observations, peaks as variables, `chr`,
+`start` and `end` columns in `var`, and a genome FASTA matching the build. One warning
+from the repository that will cost you a day if you miss it: if you build the peak atlas
+and count matrix from a tool such as ArchR, make sure the peak order in the atlas matches
+the order in the count matrix, because they are not necessarily the same object.
+
+Training needs a GPU. The default is 1,000 epochs with a batch size of 128, so this is
+a run you leave going rather than something interactive. A batch-correcting variant of
+the model is included for datasets with batch structure.
+
+## The paper
+
+Yuan H, Kelley DR. **scBasset: sequence-based modeling of single-cell ATAC-seq using
+convolutional neural networks.** *Nature Methods* 2022;19(9):1088-1096.
+PMID [35941239](https://pubmed.ncbi.nlm.nih.gov/35941239/).
+DOI [10.1038/s41592-022-01562-8](https://doi.org/10.1038/s41592-022-01562-8).
+
+Author correction: *Nature Methods* 2023;20(1):162.
+PMID [36564580](https://pubmed.ncbi.nlm.nih.gov/36564580/).
+DOI [10.1038/s41592-022-01754-2](https://doi.org/10.1038/s41592-022-01754-2).
+
+Both citations verified against PubMed. The paper has no PubMed Central record, so the
+architecture constants on this page were read from the released implementation rather
+than from the paper's methods, and are labeled as such above.
+
+## Where this shows up
+
+- [Basset](basset.qmd) is the bulk-accessibility model this is the single-cell version of.
+- [Logistic regression](../foundations/03-logistic-regression.qmd) is what the final layer
+  is, once per cell.
+- [scVI](scvi.qmd) reaches a cell embedding from the opposite direction, and is where
+  PeakVI lives.
+- [Embeddings](../classical/06-embeddings.qmd) for what to do, and not do, with the cell
+  representation this gives you.

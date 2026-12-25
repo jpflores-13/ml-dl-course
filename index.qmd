@@ -1,0 +1,106 @@
+---
+title: "An illustrated guide to machine learning and deep learning in genomics"
+subtitle: "One idea per page, in genomics terms"
+description: >-
+  What the guide is, who it is for, the two arguments that hold it together,
+  and how to read it.
+toc: false
+---
+
+::: {.lead-in}
+You know chromatin. You can write R, some Python, enough bash to run a
+pipeline. Nobody ever sat you down and taught you what a model is, what a loss
+function does, or why the auROC in a paper does not mean what it appears to
+mean. This guide does that, from nothing, with the biology you already have as
+the starting point.
+:::
+
+## What this is
+
+A guide you read. Not a workshop, not a tutorial you run on your laptop. There
+is no environment to install, no dataset to download, no capstone. Each page
+takes one idea, builds it from the ground up, works a small example you could
+check with a pencil, and draws it once. Code appears where five lines say more
+than a paragraph: R for everything classical, Python and PyTorch for the deep
+models, because that is where the field writes.
+
+Every number on these pages was computed, not remembered. Every citation was
+checked against the published record. Where a toy example is invented to make
+a point, the page says so.
+
+## Who it is for
+
+Someone in a genomics lab who can read a short function and knows what a BAM
+file is, and who wants to understand the models in the papers they review
+rather than only the names. No calculus is assumed. No linear algebra is
+assumed. The math is on the page, but it sits in a collapsed aside titled *The
+math*, after the picture and the worked number, and the main text reads without
+it.
+
+## The two arguments
+
+Two claims run through every page. If you take nothing else away, take these.
+
+::: {.spine-cards}
+::: {}
+[One]{.spine-number}
+**A position weight matrix is already a convolutional filter.** You can scan a
+PWM along a sequence; you have done it with FIMO. Logistic regression is the
+same log-odds sum with the weights fitted instead of counted. A convolutional
+network is a PWM scanner that learns its own matrices and stacks them. Dilated
+convolutions and attention are about reaching further along the sequence. You
+already know layer one.
+:::
+
+::: {}
+[Two]{.spine-number}
+**The model is easy; the evaluation is hard.** Chromosome-split leakage,
+negative-set choice, auPRC instead of auROC when the classes are 1 to 100. A
+large share of published genomics machine learning looks good for one of those
+reasons rather than for a biological one. The skepticism is taught alongside the
+method, not bolted on at the end.
+:::
+:::
+
+The guide closes on a comparison the lab has a stake in. Akita learns the
+contact map from sequence. [ChromSimPipe](https://github.com/jpflores-13/ChromSimPipe),
+which runs the Hansen lab's polysim, simulates the physics that produces the
+contact map. Same output, opposite epistemology. Which one you reach for is a
+question about what you want to know, and the last part of the guide is about
+asking it well.
+
+## How to read it
+
+Front to back, the first time. The parts build: the classical zoo assumes the
+foundations, the deep part arrives at the convolution from the PWM page, and the
+atlas assumes both. After that, treat it as a reference. Every page ends with
+*Where this shows up*, a short list of the pages that use the idea, and every
+atlas page links back to the concepts it needs.
+
+Two habits make it go faster. Open the collapsed *The math* asides only when the
+picture left you wanting the equation. And when a page gives a number, check it
+against the figure beside it: they come from the same computation, so if they
+ever disagree the guide has a bug and the issue tracker wants to hear about it.
+
+## The five parts
+
+| Part | What it covers |
+|:--|:--|
+| [Foundations](foundations/01-what-is-a-model.qmd) | What a model is, least squares by hand, log-odds, the PWM page the rest of the guide hangs on, regularization, GLMs, bias and variance, cross-validation, evaluation |
+| [The classical zoo](classical/01-knn-naive-bayes.qmd) | Nearest neighbors, trees and boosting, kernels and gkm-SVM, PCA and NMF, clustering, embeddings and how to misread them, mixtures, HMMs and ChromHMM, empirical Bayes |
+| [Deep learning](deep/01-perceptron-mlp.qmd) | The perceptron, loss and gradient descent worked by hand, backpropagation, the CNN arriving from the PWM, training, dilation, attention, autoencoders, transfer learning |
+| [The model atlas](atlas/index.qmd) | One page per model in an identical format: what it was built to answer, the one new architectural idea, what it got right, what it cannot do, and whether you can use it today |
+| [Reading critically](reading/01-leakage.qmd) | Leakage, negative sets, the limits of attribution, the failure modes worth knowing by name, and a checklist for refereeing |
+
+Start with [what a model is](foundations/01-what-is-a-model.qmd). The
+[glossary](glossary.qmd) defines every term in genomics language and links to
+the page that teaches it, so you can also enter from the middle.
+
+## A companion, not a prerequisite
+
+This guide is the sibling of
+[Snakemake for genomics](https://jpflores-13.github.io/snakemake-course), the
+lab's course on building pipelines. That one is hands-on and you run it; this
+one you read. Neither needs the other. Together they cover the two halves of
+computational work in the lab: making the data, and deciding what the data
+support.

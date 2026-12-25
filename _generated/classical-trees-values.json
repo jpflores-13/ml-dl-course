@@ -1,0 +1,761 @@
+{
+  "all_gini_splits": [
+    {
+      "feature": "conservation",
+      "gain": 0.3333,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 4,
+      "n_right": 6,
+      "right": 0.2778,
+      "right_positive": 5,
+      "threshold": 0.495,
+      "weighted_child": 0.1667
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.3333,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 4,
+      "n_right": 6,
+      "right": 0.2778,
+      "right_positive": 5,
+      "threshold": 5.05,
+      "weighted_child": 0.1667
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.3333,
+      "left": 0.2778,
+      "left_positive": 1,
+      "n_left": 6,
+      "n_right": 4,
+      "right": 0.0,
+      "right_positive": 4,
+      "threshold": 9.15,
+      "weighted_child": 0.1667
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.2143,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 3,
+      "n_right": 7,
+      "right": 0.4082,
+      "right_positive": 5,
+      "threshold": 0.395,
+      "weighted_child": 0.2857
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.2143,
+      "left": 0.4082,
+      "left_positive": 2,
+      "n_left": 7,
+      "n_right": 3,
+      "right": 0.0,
+      "right_positive": 3,
+      "threshold": 0.685,
+      "weighted_child": 0.2857
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.2143,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 3,
+      "n_right": 7,
+      "right": 0.4082,
+      "right_positive": 5,
+      "threshold": 2.65,
+      "weighted_child": 0.2857
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.2143,
+      "left": 0.4082,
+      "left_positive": 2,
+      "n_left": 7,
+      "n_right": 3,
+      "right": 0.0,
+      "right_positive": 3,
+      "threshold": 10.35,
+      "weighted_child": 0.2857
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.18,
+      "left": 0.32,
+      "left_positive": 1,
+      "n_left": 5,
+      "n_right": 5,
+      "right": 0.32,
+      "right_positive": 4,
+      "threshold": 0.58,
+      "weighted_child": 0.32
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.18,
+      "left": 0.32,
+      "left_positive": 1,
+      "n_left": 5,
+      "n_right": 5,
+      "right": 0.32,
+      "right_positive": 4,
+      "threshold": 7.85,
+      "weighted_child": 0.32
+    },
+    {
+      "feature": "motif",
+      "gain": 0.18,
+      "left": 0.32,
+      "left_positive": 1,
+      "n_left": 5,
+      "n_right": 5,
+      "right": 0.32,
+      "right_positive": 4,
+      "threshold": 0.5,
+      "weighted_child": 0.32
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.125,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 2,
+      "n_right": 8,
+      "right": 0.4688,
+      "right_positive": 5,
+      "threshold": 0.285,
+      "weighted_child": 0.375
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.125,
+      "left": 0.4688,
+      "left_positive": 3,
+      "n_left": 8,
+      "n_right": 2,
+      "right": 0.0,
+      "right_positive": 2,
+      "threshold": 0.745,
+      "weighted_child": 0.375
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.125,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 2,
+      "n_right": 8,
+      "right": 0.4688,
+      "right_positive": 5,
+      "threshold": 1.75,
+      "weighted_child": 0.375
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.125,
+      "left": 0.4688,
+      "left_positive": 3,
+      "n_left": 8,
+      "n_right": 2,
+      "right": 0.0,
+      "right_positive": 2,
+      "threshold": 11.8,
+      "weighted_child": 0.375
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.0833,
+      "left": 0.4444,
+      "left_positive": 2,
+      "n_left": 6,
+      "n_right": 4,
+      "right": 0.375,
+      "right_positive": 3,
+      "threshold": 0.635,
+      "weighted_child": 0.4167
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.0556,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 1,
+      "n_right": 9,
+      "right": 0.4938,
+      "right_positive": 5,
+      "threshold": 0.2,
+      "weighted_child": 0.4444
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.0556,
+      "left": 0.4938,
+      "left_positive": 4,
+      "n_left": 9,
+      "n_right": 1,
+      "right": 0.0,
+      "right_positive": 1,
+      "threshold": 0.8,
+      "weighted_child": 0.4444
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.0556,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 1,
+      "n_right": 9,
+      "right": 0.4938,
+      "right_positive": 5,
+      "threshold": 1.15,
+      "weighted_child": 0.4444
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.0556,
+      "left": 0.4938,
+      "left_positive": 4,
+      "n_left": 9,
+      "n_right": 1,
+      "right": 0.0,
+      "right_positive": 1,
+      "threshold": 13.2,
+      "weighted_child": 0.4444
+    }
+  ],
+  "best_split": {
+    "feature": "conservation",
+    "gain": 0.3333,
+    "left": 0.0,
+    "left_positive": 0,
+    "n_left": 4,
+    "n_right": 6,
+    "right": 0.2778,
+    "right_positive": 5,
+    "threshold": 0.495,
+    "weighted_child": 0.1667
+  },
+  "correlated_feature_dilution": {
+    "auroc_after": 0.754,
+    "auroc_before": 0.766,
+    "combined_importance_after": 0.0362,
+    "correlated_features_added": [
+      "ACACTAG",
+      "CCACTAG",
+      "CTAGTGC",
+      "CTAGTGA",
+      "CACTAGA",
+      "CACTAGC",
+      "CACTAGG",
+      "ACTAGTG"
+    ],
+    "correlation_with_winner": [
+      0.397,
+      0.783,
+      0.365,
+      0.396,
+      0.537,
+      0.361,
+      0.625,
+      0.453
+    ],
+    "drop_pct": 10.9,
+    "importance_after_adding_correlated": 0.01207,
+    "importance_alone": 0.01355,
+    "rank_after": 1,
+    "winning_kmer": "CACTAG"
+  },
+  "depth_sweep": [
+    {
+      "depth": 1,
+      "leaves": 2,
+      "test": 0.5609,
+      "train": 0.5842
+    },
+    {
+      "depth": 3,
+      "leaves": 8,
+      "test": 0.6596,
+      "train": 0.6906
+    },
+    {
+      "depth": 5,
+      "leaves": 27,
+      "test": 0.6743,
+      "train": 0.7536
+    },
+    {
+      "depth": 7,
+      "leaves": 63,
+      "test": 0.6608,
+      "train": 0.819
+    },
+    {
+      "depth": 9,
+      "leaves": 118,
+      "test": 0.6289,
+      "train": 0.8853
+    },
+    {
+      "depth": 11,
+      "leaves": 172,
+      "test": 0.6019,
+      "train": 0.9306
+    },
+    {
+      "depth": 13,
+      "leaves": 219,
+      "test": 0.5906,
+      "train": 0.959
+    },
+    {
+      "depth": 15,
+      "leaves": 264,
+      "test": 0.5773,
+      "train": 0.9787
+    },
+    {
+      "depth": 17,
+      "leaves": 291,
+      "test": 0.5926,
+      "train": 0.9885
+    },
+    {
+      "depth": 19,
+      "leaves": 318,
+      "test": 0.5696,
+      "train": 0.9937
+    },
+    {
+      "depth": 21,
+      "leaves": 330,
+      "test": 0.5741,
+      "train": 0.9961
+    },
+    {
+      "depth": 23,
+      "leaves": 337,
+      "test": 0.5853,
+      "train": 0.9972
+    },
+    {
+      "depth": 30,
+      "leaves": 357,
+      "test": 0.5759,
+      "train": 0.999
+    },
+    {
+      "depth": 40,
+      "leaves": 363,
+      "test": 0.5787,
+      "train": 0.9998
+    }
+  ],
+  "impurity_importance_top": [
+    {
+      "importance": 0.01355,
+      "in_ctcf_consensus": false,
+      "kmer": "CACTAG",
+      "revcomp": "CTAGTG"
+    },
+    {
+      "importance": 0.00784,
+      "in_ctcf_consensus": true,
+      "kmer": "CACCAG",
+      "revcomp": "CTGGTG"
+    },
+    {
+      "importance": 0.00626,
+      "in_ctcf_consensus": false,
+      "kmer": "CCACTA",
+      "revcomp": "TAGTGG"
+    },
+    {
+      "importance": 0.00495,
+      "in_ctcf_consensus": true,
+      "kmer": "AGGGGG",
+      "revcomp": "CCCCCT"
+    },
+    {
+      "importance": 0.0047,
+      "in_ctcf_consensus": false,
+      "kmer": "AGAGGG",
+      "revcomp": "CCCTCT"
+    },
+    {
+      "importance": 0.00466,
+      "in_ctcf_consensus": false,
+      "kmer": "ACTAGG",
+      "revcomp": "CCTAGT"
+    },
+    {
+      "importance": 0.00328,
+      "in_ctcf_consensus": true,
+      "kmer": "GCCACC",
+      "revcomp": "GGTGGC"
+    },
+    {
+      "importance": 0.00291,
+      "in_ctcf_consensus": true,
+      "kmer": "AGCGCC",
+      "revcomp": "GGCGCT"
+    },
+    {
+      "importance": 0.00286,
+      "in_ctcf_consensus": true,
+      "kmer": "CCACCA",
+      "revcomp": "TGGTGG"
+    },
+    {
+      "importance": 0.00273,
+      "in_ctcf_consensus": false,
+      "kmer": "GATGGC",
+      "revcomp": "GCCATC"
+    },
+    {
+      "importance": 0.00257,
+      "in_ctcf_consensus": false,
+      "kmer": "ACCTAG",
+      "revcomp": "CTAGGT"
+    },
+    {
+      "importance": 0.00254,
+      "in_ctcf_consensus": false,
+      "kmer": "AGGCTG",
+      "revcomp": "CAGCCT"
+    }
+  ],
+  "kmer_sweep": {
+    "4": {
+      "gradient boosting (300)": {
+        "auprc": 0.718,
+        "auroc": 0.68,
+        "auroc_train": 0.937
+      },
+      "logistic regression": {
+        "auprc": 0.709,
+        "auroc": 0.685,
+        "auroc_train": 0.773
+      },
+      "n_features": 136,
+      "random forest (300)": {
+        "auprc": 0.72,
+        "auroc": 0.688,
+        "auroc_train": 1.0
+      }
+    },
+    "5": {
+      "gradient boosting (300)": {
+        "auprc": 0.756,
+        "auroc": 0.715,
+        "auroc_train": 0.96
+      },
+      "logistic regression": {
+        "auprc": 0.728,
+        "auroc": 0.688,
+        "auroc_train": 0.864
+      },
+      "n_features": 512,
+      "random forest (300)": {
+        "auprc": 0.746,
+        "auroc": 0.714,
+        "auroc_train": 1.0
+      }
+    },
+    "6": {
+      "gradient boosting (300)": {
+        "auprc": 0.798,
+        "auroc": 0.764,
+        "auroc_train": 0.973
+      },
+      "logistic regression": {
+        "auprc": 0.696,
+        "auroc": 0.668,
+        "auroc_train": 1.0
+      },
+      "n_features": 2080,
+      "random forest (300)": {
+        "auprc": 0.788,
+        "auroc": 0.761,
+        "auroc_train": 1.0
+      }
+    }
+  },
+  "model_scores": {
+    "gradient boosting (500)": {
+      "auprc": 0.797,
+      "auroc": 0.765,
+      "auroc_train": 0.992
+    },
+    "logistic regression": {
+      "auprc": 0.696,
+      "auroc": 0.668,
+      "auroc_train": 1.0
+    },
+    "one stump (depth 1)": {
+      "auprc": 0.6,
+      "auroc": 0.561,
+      "auroc_train": 0.584
+    },
+    "one tree (depth 6)": {
+      "auprc": 0.691,
+      "auroc": 0.661,
+      "auroc_train": 0.784
+    },
+    "one tree (unpruned)": {
+      "auprc": 0.603,
+      "auroc": 0.583,
+      "auroc_train": 1.0
+    },
+    "random forest (500)": {
+      "auprc": 0.796,
+      "auroc": 0.766,
+      "auroc_train": 1.0
+    }
+  },
+  "n_candidate_splits": 19,
+  "parent_entropy": 1.0,
+  "parent_gini": 0.5,
+  "permutation_importance_top": [
+    {
+      "importance": 0.01198,
+      "kmer": "CACCAG"
+    },
+    {
+      "importance": 0.01167,
+      "kmer": "CACTAG"
+    },
+    {
+      "importance": 0.00917,
+      "kmer": "AGGGGG"
+    },
+    {
+      "importance": 0.00567,
+      "kmer": "AGAGGG"
+    },
+    {
+      "importance": 0.00436,
+      "kmer": "CCACTA"
+    },
+    {
+      "importance": 0.00338,
+      "kmer": "CCACCA"
+    },
+    {
+      "importance": 0.00307,
+      "kmer": "CCCTAG"
+    },
+    {
+      "importance": 0.00301,
+      "kmer": "GCCACC"
+    },
+    {
+      "importance": 0.00234,
+      "kmer": "ACCAGG"
+    },
+    {
+      "importance": 0.00226,
+      "kmer": "CCCCTA"
+    },
+    {
+      "importance": 0.00213,
+      "kmer": "GATGGC"
+    },
+    {
+      "importance": 0.00199,
+      "kmer": "AGCGCC"
+    }
+  ],
+  "real_data": {
+    "features_main": 2080,
+    "genome": "hg38 chr8 (UCSC)",
+    "k_main": 6,
+    "median_gc_negative": 0.445,
+    "median_gc_positive": 0.445,
+    "positives": 2641,
+    "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
+    "split": "window center below chr8:90,000,000 trains",
+    "test_windows": 2368,
+    "train_windows": 2914,
+    "windows": 5282
+  },
+  "second_level": {
+    "left": {
+      "label": 0,
+      "pure": true,
+      "rows": [
+        "R3",
+        "R5",
+        "R7",
+        "R10"
+      ]
+    },
+    "right": {
+      "feature": "dnase",
+      "gain": 0.2778,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 1,
+      "n_right": 5,
+      "right": 0.0,
+      "right_positive": 5,
+      "rows": [
+        "R1",
+        "R2",
+        "R4",
+        "R6",
+        "R8",
+        "R9"
+      ],
+      "threshold": 5.05,
+      "weighted_child": 0.0
+    }
+  },
+  "teaching_table": [
+    [
+      "R1",
+      1,
+      0.82,
+      14.0,
+      1
+    ],
+    [
+      "R2",
+      1,
+      0.61,
+      9.5,
+      1
+    ],
+    [
+      "R3",
+      1,
+      0.44,
+      2.1,
+      0
+    ],
+    [
+      "R4",
+      1,
+      0.71,
+      11.2,
+      1
+    ],
+    [
+      "R5",
+      0,
+      0.35,
+      8.8,
+      0
+    ],
+    [
+      "R6",
+      0,
+      0.78,
+      12.4,
+      1
+    ],
+    [
+      "R7",
+      0,
+      0.22,
+      1.4,
+      0
+    ],
+    [
+      "R8",
+      1,
+      0.55,
+      6.9,
+      1
+    ],
+    [
+      "R9",
+      0,
+      0.66,
+      3.2,
+      0
+    ],
+    [
+      "R10",
+      0,
+      0.18,
+      0.9,
+      0
+    ]
+  ],
+  "teaching_table_columns": [
+    "region",
+    "motif",
+    "conservation",
+    "dnase",
+    "bound"
+  ],
+  "top_entropy_splits": [
+    {
+      "feature": "conservation",
+      "gain": 0.61,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 4,
+      "n_right": 6,
+      "right": 0.65,
+      "right_positive": 5,
+      "threshold": 0.495,
+      "weighted_child": 0.39
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.61,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 4,
+      "n_right": 6,
+      "right": 0.65,
+      "right_positive": 5,
+      "threshold": 5.05,
+      "weighted_child": 0.39
+    },
+    {
+      "feature": "dnase",
+      "gain": 0.61,
+      "left": 0.65,
+      "left_positive": 1,
+      "n_left": 6,
+      "n_right": 4,
+      "right": 0.0,
+      "right_positive": 4,
+      "threshold": 9.15,
+      "weighted_child": 0.39
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.3958,
+      "left": 0.0,
+      "left_positive": 0,
+      "n_left": 3,
+      "n_right": 7,
+      "right": 0.8631,
+      "right_positive": 5,
+      "threshold": 0.395,
+      "weighted_child": 0.6042
+    },
+    {
+      "feature": "conservation",
+      "gain": 0.3958,
+      "left": 0.8631,
+      "left_positive": 2,
+      "n_left": 7,
+      "n_right": 3,
+      "right": 0.0,
+      "right_positive": 3,
+      "threshold": 0.685,
+      "weighted_child": 0.6042
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+---
+title: "Bias and variance"
+subtitle: "Foundations 7"
+description: Underfitting and overfitting as two ends of one dial, with the held-out error curve computed and drawn.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Capacity as a dial, and what sits at each end of it.
+- The two kinds of error, separated: being wrong on average, and being unstable.
+- The error curve, computed on a worked example, including where it blows up.
+- Why more capacity is not automatically worse, and what decides.
+:::
+
+## One dial
+
+A model's **capacity** is how many different functions it can express. A straight line has low
+capacity: whatever the data, the answer is a line. A degree-12 polynomial has high capacity, since it
+can bend eleven times. A network with ten million weights has a great deal of capacity.
+
+Turn the dial up and the model can follow more of the structure in the data. It can also follow
+structure that is not there. Those two sentences describe the same property, which is why this is one
+dial and not two knobs.
+
+The failures at each end have names.
+
+**Underfitting**, or high bias: the model is too stiff to represent the pattern. It is wrong in the same
+direction for whole regions of the input, and more data does not help, because the shape is the
+problem.
+
+**Overfitting**, or high variance: the model is flexible enough to fit the pattern and the noise. It is
+nearly perfect on the data it trained on and worse on anything else, and refitting on a different
+sample of the same data gives a visibly different model.
+
+Variance in this sense means variance *across datasets*, not variance in the data. The question it
+answers is: if I had drawn a different set of training examples from the same source, how different
+would my model be?
+
+## Watching it happen
+
+Forty points on a smooth curve, with a fixed offset added to each so the points scatter around it.
+A teaching example: the curve and the offsets are both generated from arithmetic, so the true shape is
+known. Twenty points are used for fitting, the other twenty held out. Polynomials of increasing degree
+are fitted to the training points and scored on the held-out points.
+
+![Three panels on the same forty points. Degree 1 is a straight line that misses the curve's shape everywhere. Degree 5 follows the curve closely. Degree 12 passes near the training points and swings wildly away from the curve between them, especially at the right-hand edge.](../_generated/foundations_bv_fits.svg){fig-alt="Three polynomial fits to the same data: degree 1 too stiff, degree 5 following the underlying curve, degree 12 oscillating between the training points."}
+
+The numbers behind those pictures:
+
+| degree | parameters | training error | held-out error |
+|---|---|---|---|
+| 1 | 2 | 0.2308 | 0.2319 |
+| 3 | 4 | 0.0363 | 0.0433 |
+| 5 | 6 | 0.0224 | 0.0251 |
+| 9 | 10 | 0.0210 | 0.0224 |
+| 11 | 12 | 0.0152 | 0.4380 |
+| 12 | 13 | 0.0120 | 2.3706 |
+
+Read the two columns against each other, which is the only way these numbers mean anything.
+
+At degree 1 the two errors are nearly identical, 0.2308 and 0.2319. The model is equally bad on data it
+has seen and data it has not. That is the signature of underfitting: no gap, both numbers high.
+
+From degree 3 to degree 9 both errors fall and stay close. The extra capacity is buying real structure.
+
+At degree 11 the training error keeps falling, to 0.0152, while the held-out error jumps to 0.4380.
+At degree 12 the training error is 0.0120 and the held-out error is 2.3706, more than a hundred times
+the best value. The model is now fitting the particular offsets of the twenty training points, which
+the held-out points do not share.
+
+![Training error and held-out error against polynomial degree, on a log scale. Training error falls monotonically. Held-out error falls, flattens between degrees 5 and 10, then rises steeply at degrees 11 and 12.](../_generated/foundations_bv_curve.svg){fig-alt="Error against model capacity. Training error decreases throughout; held-out error forms a broad minimum and then rises sharply."}
+
+Note what the training error never does: it never rises. It cannot, because a higher-degree polynomial
+can always reproduce a lower-degree one. A training error that keeps improving tells you nothing about
+whether the model is getting better. This is why the held-out column is not optional, and why
+[the next page](08-cross-validation.qmd) is about making sure the held-out column is honest.
+
+::: {.callout-note collapse="true"}
+## The math
+
+For squared error, the expected error at a point $x$, averaged over training sets, splits into three
+terms:
+
+$$\mathbb{E}\left[(y - \hat{f}(x))^2\right] = \underbrace{\left(\mathbb{E}[\hat{f}(x)] - f(x)\right)^2}_{\text{bias}^2} + \underbrace{\operatorname{Var}\left(\hat{f}(x)\right)}_{\text{variance}} + \underbrace{\sigma^2}_{\text{irreducible}}$$
+
+Bias is how far the average fit is from the truth. Variance is how much the fit moves when the training
+set changes. The third term is the noise in the labels, and no model removes it: if your assay has a
+reproducibility ceiling, that ceiling is in this term, and a model that beats it is predicting the
+noise.
+
+The decomposition is exact for squared error and does not carry over cleanly to classification
+accuracy or to cross-entropy, which is one reason the tradeoff is taught with regression curves.
+:::
+
+## More capacity is not automatically worse
+
+The classical picture says the held-out error is U-shaped: too little capacity is bad, too much is bad,
+and the job is to find the bottom. That picture is right for polynomials and for the models in
+[Part 2](../classical/02-trees-forests-boosting.qmd) of this guide.
+
+Large networks complicate it, and it is worth saying so rather than pretending the dial is simple. A
+network with far more parameters than training examples can fit the training set exactly and still
+generalize. Belkin and colleagues gave this a name and a shape: a double-descent curve, in which
+held-out error follows the textbook U, rises at the point where the model starts to interpolate the
+training data, and then falls again as capacity grows further (Belkin et al. 2019). Why it happens is
+not settled. What is not in doubt is the practical consequence for reading a
+genomics paper: parameter count alone does not tell you a model is overfitting. The held-out
+measurement does, provided the held-out set is genuinely held out.
+
+That proviso is doing most of the work in this field. A sequence model with a hundred million
+parameters, evaluated on randomly chosen windows, can report excellent held-out error while having
+memorized its training set, because neighboring windows overlap. The capacity is not the problem; the
+split is.
+
+## What to do about it
+
+Four tools, in the order you should reach for them.
+
+**Measure, with an honest split.** Chromosome-held-out or grouped folds, as on
+[page 8](08-cross-validation.qmd). Everything else is guessing.
+
+**Reduce capacity.** Fewer features, a smaller model, a shallower tree. Blunt, and sometimes right.
+
+**Penalize capacity instead of removing it.** Ridge, lasso, elastic net on
+[page 5](05-regularization.qmd); weight decay and dropout in
+[Part 3](../deep/05-training.qmd). These let the model keep its parameters and make it pay for using
+them.
+
+**Get more data, if the failure is variance.** More examples shrink the variance term and leave bias
+alone. If the two error columns are close and both high, more data will not help and the model's shape
+needs to change.
+
+Diagnosing which failure you have takes one glance at the two columns. A large gap between training and
+held-out error is variance. Two similar and unsatisfying numbers are bias. The common mistake is
+reaching for regularization when the model is underfitting, which makes a stiff model stiffer.
+
+## Reference
+
+Verified against PubMed.
+
+Belkin M, Hsu D, Ma S, Mandal S. **Reconciling modern machine-learning practice and the classical
+bias-variance trade-off.** *Proceedings of the National Academy of Sciences* 2019;116(32):15849-15854.
+PMID [31341078](https://pubmed.ncbi.nlm.nih.gov/31341078/).
+DOI [10.1073/pnas.1903070116](https://doi.org/10.1073/pnas.1903070116).
+
+## Where this shows up
+
+- [Cross-validation](08-cross-validation.qmd), for getting the held-out column right in genomics.
+- [Regularization](05-regularization.qmd), the dial with a budget attached.
+- [Training a network](../deep/05-training.qmd), where early stopping is this page's curve, watched live.
+- [Failure modes](../reading/04-failure-modes.qmd), for what the two columns look like in published work.

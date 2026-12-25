@@ -1,0 +1,250 @@
+---
+title: "BPNet"
+subtitle: "Atlas: predicting the shape, not the peak"
+description: Predicting the shape of a transcription factor binding profile base by base, which is what made motif syntax readable.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why predicting a profile's *shape* is a different problem from predicting a peak call.
+- What the counts head and the profile head each do, and why they are separated.
+- How a base-resolution model let the authors read spacing, orientation and cooperativity between motifs.
+- Where the model stops: a 1 kb window, one cell type, one assay.
+:::
+
+## The question it was built to answer
+
+Transcription factors do not bind in isolation. Two motifs sitting 15 bp apart can
+behave differently from the same two motifs 60 bp apart, and a factor can show up over
+a motif it does not touch, because a neighbor brought it there. This arrangement is the
+part of the cis-regulatory code that motif databases say nothing about. A position
+weight matrix scores one site at a time and has no way to express "this site works
+because of that other site."
+
+The obstacle was the label. Earlier sequence models predicted whether a region is a
+peak, or the average signal across a 100-200 bp window. Both throw away the thing that
+tells you which motif instance is actually bound: the footprint. ChIP-exo methods such
+as ChIP-nexus put a sharp, base-resolution footprint directly over the bound motif, and
+those footprints differ between a motif the factor touches and a motif it only sits
+near. BPNet was built to predict those footprints from sequence, so that a trained
+network would have to learn the arrangement rules in order to get the shape right.
+
+The work used four pluripotency factors in mouse embryonic stem cells: Oct4, Sox2,
+Nanog and Klf4. ChIP-nexus was performed for all four, and 147,974 genomic regions of
+1 kb showed reproducible, statistically significant enrichment for at least one of them.
+
+## Input and output
+
+<figure>
+<svg viewBox="0 0 760 300" role="img" aria-label="A 1 kilobase one-hot encoded DNA sequence enters a convolutional layer with 25 base-pair filters, passes through nine dilated convolutional layers with residual connections, and splits into two outputs: a profile head giving a per-base probability distribution over the kilobase for each transcription factor and strand, and a counts head giving one total-count number per transcription factor." xmlns="http://www.w3.org/2000/svg">
+  <title>BPNet input and output shapes</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="12" y="110" width="96" height="70" rx="4"/>
+    <rect x="156" y="110" width="86" height="70" rx="4"/>
+    <rect x="290" y="110" width="110" height="70" rx="4"/>
+    <rect x="470" y="40" width="150" height="70" rx="4" stroke="var(--ok-blue, #0072B2)"/>
+    <rect x="470" y="180" width="150" height="70" rx="4" stroke="var(--ok-vermillion, #D55E00)"/>
+  </g>
+  <g fill="currentColor" font-size="13" font-family="inherit">
+    <text x="60" y="140" text-anchor="middle">sequence</text>
+    <text x="60" y="158" text-anchor="middle" font-size="12">1,000 × 4</text>
+    <text x="199" y="134" text-anchor="middle">conv</text>
+    <text x="199" y="152" text-anchor="middle" font-size="12">25 bp</text>
+    <text x="199" y="168" text-anchor="middle" font-size="12">filters</text>
+    <text x="345" y="134" text-anchor="middle">9 dilated</text>
+    <text x="345" y="152" text-anchor="middle">layers, no</text>
+    <text x="345" y="170" text-anchor="middle">pooling</text>
+    <text x="345" y="200" text-anchor="middle" font-size="12">receptive field 1 kb</text>
+  </g>
+  <g font-size="13" font-family="inherit">
+    <text x="545" y="64" text-anchor="middle" fill="var(--ok-blue, #0072B2)">profile head</text>
+    <text x="545" y="83" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">1,000 positions × 2 strands</text>
+    <text x="545" y="100" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">per factor, sums to 1</text>
+    <text x="545" y="206" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">counts head</text>
+    <text x="545" y="225" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">one number</text>
+    <text x="545" y="242" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">per factor</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.5" fill="currentColor">
+    <path d="M112 145 h38" marker-end="url(#bparr)"/>
+    <path d="M246 145 h38" marker-end="url(#bparr)"/>
+    <path d="M404 140 q40 0 40 -45 h22" fill="none" marker-end="url(#bparr)"/>
+    <path d="M404 150 q40 0 40 65 h22" fill="none" marker-end="url(#bparr)"/>
+  </g>
+  <defs>
+    <marker id="bparr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="380" y="285" text-anchor="middle" fill="currentColor" font-size="12">Four factors are predicted jointly: Oct4, Sox2, Nanog, Klf4.</text>
+</svg>
+<figcaption>A kilobase of one-hot sequence goes in. Two things come out for each factor: a
+probability distribution over the 1,000 positions on each strand, and one total-count
+number. Nothing is pooled, so the output keeps base resolution.</figcaption>
+</figure>
+
+A control experiment is supplied as an extra input track and regressed out during
+training, so the model does not learn the control's artifacts as if they were biology.
+For ChIP-nexus the control was PAtCh-CAP.
+
+## The one architectural idea
+
+Split the prediction in two and let the loss treat the halves differently.
+
+A binding profile is a vector of read counts along the kilobase. Any such vector
+factors into two pieces: how much signal there is in total, and how that signal is
+distributed. BPNet predicts those separately. The profile head emits a probability
+distribution over positions and is scored with a multinomial negative log-likelihood.
+The counts head emits one number and is scored with mean squared error on the log
+scale. The two losses are combined with a weight.
+
+The split matters because the two halves are learnable to different degrees from local
+sequence. The authors reasoned that profile *shape* should be predictable from 1 kb,
+since minimal enhancer activity is usually reproduced outside its genomic context from
+under 500 bases, while total signal can be set by things the model never sees, such as
+chromatin state and higher-order organization. Separating them means the shape loss is
+not swamped by a quantity the sequence cannot explain. Their own hyperparameter scan
+bears this out: the best results came from putting *more* weight on the profile term
+than on the counts term, and doing so improved both.
+
+The rest of the architecture exists to keep base resolution while still seeing a
+kilobase. A first convolution with 25 bp wide filters scans for motifs. Nine dilated
+convolutional layers with residual skip connections and exponentially growing dilation
+follow, reaching a 1 kb receptive field. There is no pooling anywhere, because pooling
+is exactly what destroys the footprint.
+
+::: {.callout-note collapse="true"}
+## The math
+
+With observed counts $k_1,\dots,k_L$ at the $L$ positions of a region and
+$n^{\text{obs}} = \sum_i k_i$, the profile head's predicted distribution
+$p_1,\dots,p_L$ (with $\sum_i p_i = 1$) is scored by the multinomial negative
+log-likelihood
+
+$$\mathcal{L}_{\text{profile}} = -\log\!\left(\frac{n^{\text{obs}}!}{k_1!\cdots k_L!}\, p_1^{k_1}\cdots p_L^{k_L}\right)$$
+
+and the counts head by
+
+$$\mathcal{L}_{\text{counts}} = \left(\log(1+n^{\text{obs}}) - \log(1+n^{\text{pred}})\right)^2 .$$
+
+The training objective is $\mathcal{L}_{\text{profile}} + \lambda\,\mathcal{L}_{\text{counts}}$.
+The multinomial term is the natural likelihood for "where did the reads land, given how
+many there were", which is precisely the shape question.
+:::
+
+Dilated convolutions and receptive fields are covered in
+[Dilated convolutions](../deep/06-dilated-convolutions.qmd); the convolution itself
+arrives from the PWM in [Convolutional networks](../deep/04-cnn.qmd).
+
+## Follow it with a small example
+
+Take the distal Oct4 enhancer. The model predicts a footprint for all four factors
+there. Run attribution over the predicted profile and you get a contribution score for
+every base. One stretch of high-scoring bases matches the composite Oct4-Sox2 motif,
+at the position where that motif had already been mapped in this enhancer. The
+contribution is high for Oct4 and Sox2, which are directly bound, and somewhat lower
+for Nanog and Klf4, which are not.
+
+Now the part a PWM scan would not have given you. Another high-scoring stretch inside
+the Nanog footprint is just `TGAT`, and at the time the Nanog consensus was contested
+across several papers. Clustering high-attribution stretches genome-wide with
+TF-MoDISco turned that into three Nanog motif variants, all with their main footprint
+at a `TCA`. Two of them contain a sequence matching the `AATGGGC` that Nanog contacts
+in a crystal structure.
+
+The clustering also showed what attribution adds over counting. TF-MoDISco returned 51
+motifs. Eighteen of them had unusually long position frequency matrices, over 40 bp
+with 30 to 100 bits of information content, and more than 80% of their instances
+overlap annotated repeat elements, mostly long terminal repeats of endogenous
+retroviruses. Their frequency-matrix form is just "this repeat". Their
+contribution-weighted form picks out the few short subsequences inside the repeat that
+the model actually uses. The remaining 33 were interpretable factor motifs, from which
+11 representatives were carried forward.
+
+The interpretation machinery itself is on its own page:
+[DeepLIFT and TF-MoDISco](deeplift-modisco.qmd). Information content and the
+frequency-matrix representation are built up in
+[Position weight matrices](../foundations/04-pwm.qmd).
+
+## What it got right
+
+Profile shape prediction on held-out chromosomes was on par with the concordance
+between replicate experiments, which is the ceiling you can ask for from data this
+sparse. Training, tuning and evaluation used disjoint chromosomes: tuning on
+chromosomes 2, 3 and 4, testing on 1, 8 and 9.
+
+Two findings came out of interrogating the trained model rather than the data. First,
+Nanog binding carries a periodic pattern. Flanking A/T bases appear periodically in the
+contribution-weighted motif but not in the frequency matrix, meaning they are not
+over-represented, yet when present they matter to the prediction. A Fourier analysis of
+contribution scores around the Nanog motif gave a periodicity averaging about 10.5 bp,
+within the 10-11 bp periodicity of the DNA helix. The pattern was reproduced by five
+models trained on different subsets of the peaks, and the pairwise distances between
+mapped Nanog motif instances in the genome show the same preference for multiples of
+about 10.5 bp, independent of orientation. Second, cooperative interactions between
+motif pairs are distance-dependent but not strictly spaced, which is where the paper's
+phrase "soft syntax" comes from. Strict spacings in the genome turned out to be mostly
+retrotransposons.
+
+Two-base substitutions made with CRISPR in a region containing both a Nanog and a Sox2
+motif changed the measured ChIP-nexus profiles in the direction the model predicted.
+
+## What it cannot do
+
+The receptive field is 1 kb, so nothing outside the kilobase can inform a prediction.
+The authors are explicit that the model is designed to capture interactions up to 1 kb
+apart, and no motif pairs were significantly over-represented beyond 150 bp anyway, so
+in practice the useful range is shorter still.
+
+Total counts are the weaker half. The paper says plainly that longer sequences or other
+measurements such as local chromatin state may be needed to predict total occupancy
+well, and that 1 kb of local sequence is enough only for the shape.
+
+The models here are one cell type, four factors, one assay. Nothing about a BPNet
+trained on mouse ESC ChIP-nexus transfers to another context without retraining. The
+assay requirement is the real cost of entry: the resolution of the labels is what makes
+the syntax learnable, and ChIP-nexus is harder to produce than ChIP-seq. The paper does
+show a BPNet trained on ChIP-seq profiles working, so the architecture is not limited
+to exonuclease data, but the motif instances it recovers are less precise.
+
+Everything in the interpretation section is a statement about the model, not a proof
+about the cell. Read [The limits of attribution](../reading/03-attribution-limits.qmd)
+before you present a contribution-weighted motif as a mechanism.
+
+## Using it today
+
+The software is at [github.com/kundajelab/bpnet](https://github.com/kundajelab/bpnet)
+and the code reproducing the paper at
+[github.com/kundajelab/bpnet-manuscript](https://github.com/kundajelab/bpnet-manuscript).
+Both exist. The original is TensorFlow 1.x era and the lab's later base-resolution work
+moved to a refactored implementation, so check which one the current TF-MoDISco
+documentation points at before you build on either.
+
+Training needs a GPU. It does not need a large one: this is a small model by the
+standards of anything else in this atlas, and it trains on peak regions rather than the
+whole genome, which the paper notes is faster than training the corresponding binary
+classifier genome-wide. The data requirement is the binding profiles themselves, at
+base resolution, with a matched control experiment.
+
+If what you want is chromatin accessibility rather than a specific factor, go to
+[ChromBPNet](chrombpnet.qmd) instead; it is the same architecture scaled up, with the
+enzyme-bias problem handled explicitly.
+
+## The paper
+
+Avsec Ž, Weilert M, Shrikumar A, Krueger S, Alexandari A, Dalal K, Fropf R, McAnany C,
+Gagneur J, Kundaje A, Zeitlinger J. **Base-resolution models of transcription-factor
+binding reveal soft motif syntax.** *Nature Genetics* 2021;53(3):354-366.
+PMID [33603233](https://pubmed.ncbi.nlm.nih.gov/33603233/).
+DOI [10.1038/s41588-021-00782-6](https://doi.org/10.1038/s41588-021-00782-6).
+
+Citation verified against PubMed.
+
+## Where this shows up
+
+- [Convolutional networks](../deep/04-cnn.qmd) and
+  [Dilated convolutions](../deep/06-dilated-convolutions.qmd) are the architecture.
+- [DeepLIFT and TF-MoDISco](deeplift-modisco.qmd) is how the motifs come back out.
+- [ChromBPNet](chrombpnet.qmd) applies the same two-head design to accessibility.
+- [Position weight matrices](../foundations/04-pwm.qmd) for the representation a
+  contribution-weighted matrix is being compared against.

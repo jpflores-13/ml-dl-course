@@ -1,0 +1,92 @@
+{
+  "tiled_random": {
+    "n_train": 40896,
+    "n_test": 40896,
+    "auroc": 0.8277610953615273,
+    "auprc": 0.8332713003653777
+  },
+  "peak_grouped": {
+    "n_train": 40896,
+    "n_test": 40896,
+    "auroc": 0.7992770444106017,
+    "auprc": 0.8016496202973974
+  },
+  "chrom_holdout": {
+    "n_train": 66864,
+    "n_test": 14928,
+    "auroc": 0.7958984296470145,
+    "auprc": 0.8057172993930456
+  },
+  "chrom_holdout_pooled_fs": {
+    "n_train": 66864,
+    "n_test": 14928,
+    "auroc": 0.796663077089429,
+    "auprc": 0.8024192408945608
+  },
+  "chrom_holdout_train_fs": {
+    "n_train": 66864,
+    "n_test": 14928,
+    "auroc": 0.7954850664396679,
+    "auprc": 0.8015155767757207
+  },
+  "feature_overlap": 287,
+  "nn_tiled_random": {
+    "n_test": 6000,
+    "auroc": 0.9792124429892073,
+    "auprc": 0.9804295256170614
+  },
+  "nn_peak_grouped": {
+    "n_test": 6000,
+    "auroc": 0.6883645753141162,
+    "auprc": 0.680529405918176
+  },
+  "nn_chrom_holdout": {
+    "n_test": 6000,
+    "auroc": 0.6400310045684627,
+    "auprc": 0.6204035843041313
+  },
+  "similarity": {
+    "tiled_random": 0.6758053533981038,
+    "peak_grouped": 0.3507336018423379,
+    "chrom_holdout": 0.34283191310032196
+  },
+  "gc": {
+    "positive_mean": 0.48847283352895154,
+    "negative_mean": 0.446613972026604,
+    "auroc_gc_only": 0.6025906223720507
+  },
+  "setup": {
+    "peak_file": "ENCFF072BUT (ENCODE HCT116 CTCF conservative IDR thresholded peaks)",
+    "genome": "hg38, UCSC per-chromosome FASTA",
+    "train_chroms": [
+      "chr1",
+      "chr2",
+      "chr19",
+      "chr21",
+      "chr22"
+    ],
+    "test_chrom": "chr8",
+    "window_bp": 200,
+    "tile_offsets": [
+      -40,
+      0,
+      40
+    ],
+    "negative_shift_bp": 10000,
+    "k": 6,
+    "n_features": 2080,
+    "n_windows": 81792,
+    "n_peaks_used": 13632,
+    "peaks_per_chrom": {
+      "chr1": 4371,
+      "chr2": 3559,
+      "chr19": 1812,
+      "chr21": 421,
+      "chr22": 981,
+      "chr8": 2488
+    },
+    "model": "L2 logistic regression, C=1.0, lbfgs",
+    "seed": 11,
+    "n_features_selected": 300
+  }
+}

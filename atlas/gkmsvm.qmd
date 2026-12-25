@@ -1,0 +1,385 @@
+---
+title: "gkm-SVM"
+subtitle: "Atlas: the strongest pre-CNN baseline"
+description: A support vector machine over gapped k-mer features that predicts regulatory sequence, and the deltaSVM score built on top of it for variant effects.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What a gapped k-mer is, and why it fixed the sparsity problem that capped plain k-mer models.
+- Why it beat the single best position weight matrix on real ChIP-seq data.
+- How deltaSVM turns a trained classifier into a variant effect score.
+- Who wrote what: gapped k-mers are Beer's lab, string kernels are Leslie's.
+:::
+
+Every deep learning paper in this atlas benchmarks against gkm-SVM, usually
+beats it, and then moves on. That undersells it. On a few thousand peaks from
+one experiment, which is what most labs actually have, a gapped k-mer SVM is
+still a serious model, and it trains on a laptop.
+
+::: {.callout-important}
+## Who did what
+
+This is the attribution people get wrong, so it is worth being explicit before
+anything else.
+
+**Gapped k-mers and gkm-SVM are Michael Beer's lab at Johns Hopkins.** The
+method paper is Ghandi, Lee, Mohammad-Noori and Beer (2014). Its predecessor,
+kmer-SVM, is Fletez-Brant, Lee, McCallion and Beer (2013). The variant score,
+deltaSVM, is Lee, Gorkin, Baker, Strober, Asoni, McCallion and Beer (2015). The
+scaled-up implementation, LS-GKM, is Dongwon Lee (2016).
+
+**Spectrum and mismatch string kernels are Christina Leslie's line**, from her
+time at Columbia with Eleazar Eskin and William Stafford Noble. The spectrum
+kernel is Leslie, Eskin and Noble (2002); the mismatch kernel is Leslie, Eskin,
+Cohen, Weston and Noble (2004). Both were built for protein classification and
+remote homology detection, not regulatory DNA.
+
+The two lines meet because the gkm-kernel is a relative of the wildcard kernel
+from the Leslie line, and the Ghandi paper benchmarks directly against mismatch,
+wildcard and di-mismatch kernels. They are relatives, not the same work, and the
+labs are different.
+:::
+
+## The question it was built to answer
+
+A regulatory element is typically 500 to 2,000 bp and contains several binding
+sites for several factors. Which factors, and in which combinations, is what
+determines when and where the element fires. The kmer-SVM approach asked
+whether you could predict an element's activity from the short words it
+contains, with no motif database and no scoring threshold to pick.
+
+It worked, but it was stuck at short k. A transcription factor site can run from
+6 to 20 bp; CTCF's is 19. Tile a long site with overlapping 6-mers and you lose
+the spacing inside it. Raise k to cover the whole site and the feature vectors
+go sparse: most k-mers never appear in a training sequence, the rest appear
+once, and the model overfits. In practice kmer-SVM degraded at $k = 9$ or $10$.
+Gapped k-mers were the way out.
+
+## Input and output
+
+```{=html}
+<svg viewBox="0 0 700 300" role="img" aria-labelledby="gkm-io-title gkm-io-desc" style="width:100%;height:auto">
+  <title id="gkm-io-title">gkm-SVM maps a few thousand peak sequences to one score per sequence through a gapped k-mer kernel</title>
+  <desc id="gkm-io-desc">A few thousand peak sequences of roughly 300 to 1000 base pairs, paired with a length, GC and repeat matched negative set, are converted into gapped k-mer feature vectors with l total positions and k informative positions. A support vector machine trained on the kernel returns one real-valued score per sequence, and the difference between reference and alternate allele scores is the deltaSVM score for a variant.</desc>
+  <style>
+    .gl { fill: currentColor; font-size: 11px; font-family: inherit; }
+    .gl-sm { fill: currentColor; font-size: 9.5px; font-family: inherit; opacity: 0.75; }
+    .gl-b { fill: currentColor; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .gbox { fill: none; stroke: currentColor; stroke-width: 1; }
+    .gmono { fill: currentColor; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; }
+  </style>
+  <defs>
+    <marker id="gkmArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- input -->
+  <text class="gl-b" x="0" y="14">In</text>
+  <rect class="gbox" x="0" y="24" width="168" height="46" rx="4"/>
+  <text class="gl" x="9" y="42">~2,500 peak sequences</text>
+  <text class="gl" x="9" y="60">300-1,000 bp each</text>
+  <rect class="gbox" x="0" y="80" width="168" height="46" rx="4" stroke-dasharray="4 3"/>
+  <text class="gl" x="9" y="98">equal number of negatives,</text>
+  <text class="gl" x="9" y="116">length, GC, repeat matched</text>
+
+  <path d="M172 75 L206 75" stroke="currentColor" stroke-width="1" marker-end="url(#gkmArrow)"/>
+
+  <!-- feature construction -->
+  <text class="gl-b" x="210" y="14">Gapped k-mer features</text>
+  <text class="gmono" x="212" y="44">A C G T G A</text>
+  <text class="gl-sm" x="212" y="58">one l = 6 window</text>
+
+  <!-- three feature masks under the window -->
+  <g transform="translate(212,70)">
+    <!-- mask 1: gaps at 5,6 -->
+    <g>
+      <rect x="0"  y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="19" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="38" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="57" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="76" y="0" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+      <rect x="95" y="0" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+      <text class="gl-sm" x="120" y="11">ACGT - -</text>
+    </g>
+    <g transform="translate(0,22)">
+      <rect x="0"  y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="19" y="0" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+      <rect x="38" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="57" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="76" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="95" y="0" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+      <text class="gl-sm" x="120" y="11">A - GTG -</text>
+    </g>
+    <g transform="translate(0,44)">
+      <rect x="0"  y="0" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+      <rect x="19" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="38" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="57" y="0" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+      <rect x="76" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <rect x="95" y="0" width="13" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <text class="gl-sm" x="120" y="11">- CG - GA</text>
+    </g>
+  </g>
+  <text class="gl-sm" x="212" y="152">15 position sets for l = 6, k = 4</text>
+  <text class="gl-sm" x="212" y="166">3,840 distinct features in all</text>
+
+  <path d="M400 95 L436 95" stroke="currentColor" stroke-width="1" marker-end="url(#gkmArrow)"/>
+
+  <!-- SVM -->
+  <text class="gl-b" x="440" y="14">Out</text>
+  <rect class="gbox" x="440" y="60" width="230" height="70" rx="4"/>
+  <text class="gl" x="450" y="80">SVM on the gkm-kernel</text>
+  <text class="gl-sm" x="450" y="97">kernel = normalized inner product</text>
+  <text class="gl-sm" x="450" y="111">of gapped k-mer count vectors</text>
+  <text class="gl-sm" x="450" y="125">one real score per sequence</text>
+
+  <!-- deltaSVM -->
+  <path d="M555 134 L555 170" stroke="currentColor" stroke-width="1" marker-end="url(#gkmArrow)"/>
+  <rect class="gbox" x="440" y="176" width="230" height="78" rx="4"/>
+  <text class="gl-b" x="450" y="194">deltaSVM</text>
+  <text class="gl-sm" x="450" y="212">score the reference 19-mer window</text>
+  <text class="gl-sm" x="450" y="226">score the alternate window</text>
+  <text class="gl" x="450" y="245">delta = alt score - ref score</text>
+
+  <!-- legend -->
+  <g transform="translate(0,268)">
+    <rect x="0" y="-9" width="13" height="11" rx="2" fill="var(--ok-blue, #0072B2)"/>
+    <text class="gl-sm" x="19" y="0">informative position: letter must match</text>
+    <rect x="276" y="-9" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.45"/>
+    <text class="gl-sm" x="295" y="0">gap position: letter ignored</text>
+  </g>
+</svg>
+```
+
+## The one architectural idea
+
+A gapped k-mer is an $l$-mer in which only $k$ positions carry a letter and the
+other $l - k$ are gaps. The feature is the pair (which positions are
+informative, what letters sit there). Two sequences share that feature if they
+agree on the informative positions, whatever they have in the gaps.
+
+That buys you the thing short k-mers could not do and long k-mers could not
+estimate. You get to span a 14 bp window while only committing to 6 letters, so
+you keep the spacing information and the counts stay dense enough to estimate.
+The paper's own framing is that $k$ had always been a tradeoff between
+resolving longer features and estimating their frequencies reliably; gapped
+k-mers let you set the two separately.
+
+The computational trick is that you never enumerate the gapped k-mers. The
+kernel between two sequences is a double sum over the $l$-mers actually present
+in each, weighted by how many gapped k-mers two $l$-mers at a given mismatch
+distance have in common. A tree structure over the training $l$-mers makes that
+tractable genome-wide.
+
+[Support vector machines and kernels](../classical/03-svm-kernels.qmd) covers
+what a kernel is doing and why you never need the feature vectors themselves.
+[Position weight matrices](../foundations/04-pwm.qmd) is the model this one was
+built to beat.
+
+::: {.callout-note collapse="true"}
+## The math
+
+For sequences $S_1, S_2$ with gapped k-mer count vectors
+$\mathbf{f}(S_1), \mathbf{f}(S_2)$, the gkm-kernel is the normalized inner
+product
+
+$$
+K(S_1, S_2) \;=\; \frac{\langle \mathbf{f}(S_1), \mathbf{f}(S_2)\rangle}{\sqrt{\langle \mathbf{f}(S_1), \mathbf{f}(S_1)\rangle \,\langle \mathbf{f}(S_2), \mathbf{f}(S_2)\rangle}},
+$$
+
+so $K \in [0,1]$ and $K(S,S) = 1$. The number of possible features is
+$\binom{l}{k} 4^{k}$, which is why direct computation is hopeless and the
+mismatch-profile formulation is used instead: two $l$-mers at mismatch distance
+$m$ contribute a fixed number of shared gapped k-mers, and the kernel is a sum
+over $l$-mer pairs weighted by that number.
+
+For a variant, deltaSVM sums the SVM weights of every $k$-mer that the
+substitution creates or destroys:
+
+$$
+\Delta \;=\; \sum_{u \,\in\, \text{alt}} w_u \;-\; \sum_{u \,\in\, \text{ref}} w_u .
+$$
+
+Because the SVM is linear in the feature space, this is exactly the change in
+the model's score.
+:::
+
+## Follow it with a small example
+
+Take $l = 6$, $k = 4$, and two windows that differ at one position:
+`ACGTGA` and `ACGTCA`.
+
+There are $\binom{6}{4} = 15$ ways to choose the informative positions, so each
+window generates 15 features. The two windows share a feature whenever the
+chosen positions avoid the one mismatch, which happens
+$\binom{5}{4} = 5$ times.
+
+So these two windows share **5 of 15** gapped k-mer features. As exact 6-mers
+they share nothing at all: one mismatch and the feature is gone. That is the
+whole idea in one number. The full feature space here is
+$\binom{6}{4} \cdot 4^4 = 3{,}840$ features, against $4^6 = 4{,}096$ exact
+6-mers, so you have not blown up the dimension either.
+
+Scale that to the real parameters. At $l = 14$, $k = 6$ you are spanning a
+window wide enough for CTCF's 19 bp site in two or three overlapping copies,
+while still only ever committing to six letters at a time.
+
+The numbers above come from
+[`_scripts/fig_atlas_a_gkm_example.py`](_scripts/fig_atlas_a_gkm_example.py).
+
+## What it got right
+
+On CTCF, trained on the top 2,500 ChIP-seq signal-enriched regions in GM12878
+against an equal number of random genomic sequences matched for length, GC and
+repeat fraction, gkm-SVM reached AUC **0.967** at $l = 14$, $k = 6$. kmer-SVM on
+the same data reached **0.912** at its best $k$ of 10. On a set of 1,693 400 bp
+EP300 sites, gkm-SVM reached **0.947** at $l = 9$, $k = 6$ against kmer-SVM's
+**0.932**. Across all 467 ENCODE ChIP-seq datasets gkm-SVM either significantly
+outperformed or matched kmer-SVM in every case, and the abstract's headline
+claim is precision improved by up to a factor of two.
+
+Against the kernels it is related to, on the mouse forebrain EP300 set, the
+gkm-kernel's best AUC of 0.947 compares with 0.937 for the wildcard kernel,
+0.935 for the mismatch kernel and 0.944 for the di-mismatch kernel. The authors
+are careful here: the gap is mostly from including reverse complements, and when
+they added reverse complements to the earlier methods those reached comparable
+AUCs. What gkm-SVM won on was being less sensitive to parameter choice and far
+faster, roughly two orders of magnitude faster than di-mismatch at the
+accuracy-maximizing settings.
+
+The result that mattered biologically is that gkm-SVM beat the single best
+known PWM on the ENCODE sets, and it did so by picking up co-factor sites the
+single motif does not contain. That is a direct demonstration of the PWM
+assumption breaking: the element's activity depends on which other sites are
+present, and one matrix cannot represent that.
+
+deltaSVM then showed the trained classifier carries usable information about
+single variants. It predicted the effect of SNPs on DNase I sensitivity in
+their native genomic context, predicted the results of dense mutagenesis of
+several enhancers in reporter assays, and assigned large scores to previously
+validated GWAS SNPs.
+
+When DeepSEA benchmarked against it on 690 transcription factor profiles,
+gkm-SVM reached a median AUC of **0.896** against DeepSEA's **0.958**. When
+Basset benchmarked against it on 164 DNase datasets, gkm-SVM reached mean AUC
+**0.780** and mean auPRC **0.322**, against Basset's **0.895** and **0.561**.
+Read those as the honest gap, with the caveat below.
+
+## What it cannot do
+
+Scale, mostly. The original implementation computes the full Gram matrix, so
+training cost grows with the square of the number of sequences. DeepSEA's
+authors had to subsample to 5,000 positives and 5,000 negatives per factor to
+run it at all. Basset's authors could only train on 100,000 of two million
+sites, and reported that with default options gkm-SVM took 16 days to train and
+test on 50 cell types. LS-GKM exists precisely to remove that ceiling.
+
+Both of those comparisons also had to down-sample the negatives to balance the
+classes, and Basset's authors noted that the natural imbalance of the DHS data
+significantly decreased gkm-SVM accuracy while their network handled it. Some of
+the reported gap is model capacity and some of it is that the baseline was run
+outside the regime it was tuned for. Be careful quoting the margin as if it were
+purely architectural.
+
+Two structural limits remain whatever the implementation. The feature set is
+position-agnostic within a sequence: once you have the gapped k-mer counts, you
+no longer know where in the 600 bp a site sat, or how far two sites were from
+each other. Basset's discussion makes exactly this point, that kernel approaches
+throw position away while a convolutional stack keeps it. And a gkm-SVM is one
+model for one task. There is no multi-task version that shares a learned
+representation across 919 chromatin features, which is the thing that made the
+next generation work.
+
+## Using it today
+
+Use **LS-GKM**, not the original gkm-SVM. It is C/C++, at
+[github.com/Dongwon-Lee/lsgkm](https://github.com/Dongwon-Lee/lsgkm), supported
+on Linux and macOS, and it removed the dataset-size limits of the earlier
+releases while adding further gapped k-mer kernel variants. There is also a copy
+at [github.com/kundajelab/lsgkm](https://github.com/kundajelab/lsgkm).
+
+For reading a trained model rather than just scoring with it, use **GkmExplain**
+(Shrikumar, Prakash and Kundaje, 2019), a feature attribution method for
+gkm-SVMs with theoretical connections to Integrated Gradients. Its authors note
+that deltaSVM, in silico mutagenesis and SHAP either do not scale or make
+assumptions that mislead when the gapped k-mer kernel is combined with
+nonlinear kernels, and report that GkmExplain mutation impact scores
+consistently beat deltaSVM and in silico mutagenesis at identifying regulatory
+variants from gkm-SVM models of accessibility in lymphoblastoid lines. Code is
+at [github.com/kundajelab/gkmexplain](https://github.com/kundajelab/gkmexplain).
+
+No GPU. A few thousand positives and a matched negative set train in minutes to
+hours on a normal machine, which is the real argument for reaching for this
+first. Pick your negatives carefully: the published results match the negative
+set to the positives on length, GC content and repeat fraction, and if you skip
+that you will measure GC content and call it a regulatory code. See
+[negative sets](../reading/02-negative-sets.qmd).
+
+This is the model to try when you have one assay in one cell type and a few
+thousand peaks. It is also the baseline to demand when you referee a paper whose
+network was trained on data of that size.
+
+## The paper
+
+Ghandi M, Lee D, Mohammad-Noori M, Beer MA. **Enhanced regulatory sequence
+prediction using gapped k-mer features.** *PLoS Computational Biology*
+2014;10(7):e1003711. PMID
+[25033408](https://pubmed.ncbi.nlm.nih.gov/25033408/), doi
+[10.1371/journal.pcbi.1003711](https://doi.org/10.1371/journal.pcbi.1003711).
+A correction was published at *PLoS Comput Biol* 2014;10(12):e1004035.
+
+The predecessor:
+
+Fletez-Brant C, Lee D, McCallion AS, Beer MA. **kmer-SVM: a web server for
+identifying predictive regulatory sequence features in genomic data sets.**
+*Nucleic Acids Research* 2013;41(Web Server issue):W544-W556. PMID
+[23771147](https://pubmed.ncbi.nlm.nih.gov/23771147/), doi
+[10.1093/nar/gkt519](https://doi.org/10.1093/nar/gkt519).
+
+deltaSVM:
+
+Lee D, Gorkin DU, Baker M, Strober BJ, Asoni AL, McCallion AS, Beer MA. **A
+method to predict the impact of regulatory variants from DNA sequence.**
+*Nature Genetics* 2015;47(8):955-961. PMID
+[26075791](https://pubmed.ncbi.nlm.nih.gov/26075791/), doi
+[10.1038/ng.3331](https://doi.org/10.1038/ng.3331).
+
+GkmExplain:
+
+Shrikumar A, Prakash E, Kundaje A. **GkmExplain: fast and accurate
+interpretation of nonlinear gapped k-mer SVMs.** *Bioinformatics*
+2019;35(14):i173-i182. PMID
+[31510661](https://pubmed.ncbi.nlm.nih.gov/31510661/), doi
+[10.1093/bioinformatics/btz322](https://doi.org/10.1093/bioinformatics/btz322).
+
+LS-GKM:
+
+Lee D. **LS-GKM: a new gkm-SVM for large-scale datasets.** *Bioinformatics*
+2016;32(14):2196-2198. PMID
+[27153584](https://pubmed.ncbi.nlm.nih.gov/27153584/), doi
+[10.1093/bioinformatics/btw142](https://doi.org/10.1093/bioinformatics/btw142).
+
+The string kernel line, for the attribution:
+
+Leslie C, Eskin E, Noble WS. **The spectrum kernel: a string kernel for SVM
+protein classification.** *Pacific Symposium on Biocomputing* 2002:564-575.
+PMID [11928508](https://pubmed.ncbi.nlm.nih.gov/11928508/).
+
+Leslie CS, Eskin E, Cohen A, Weston J, Noble WS. **Mismatch string kernels for
+discriminative protein classification.** *Bioinformatics* 2004;20(4):467-476.
+PMID [14990442](https://pubmed.ncbi.nlm.nih.gov/14990442/), doi
+[10.1093/bioinformatics/btg431](https://doi.org/10.1093/bioinformatics/btg431).
+
+## Where this shows up
+
+- [Support vector machines and kernels](../classical/03-svm-kernels.qmd), where
+  the kernel trick and the string kernels are built from nothing.
+- [Position weight matrices](../foundations/04-pwm.qmd), the assumption this
+  model was designed to break.
+- [DeepSEA](deepsea.qmd) and [Basset](basset.qmd), which benchmarked against it
+  and are where the field went next.
+- [Negative sets](../reading/02-negative-sets.qmd), because GC-matched negatives
+  are not optional here.

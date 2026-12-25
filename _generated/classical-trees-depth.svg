@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="100%" role="img" aria-label="auROC of one decision tree against its maximum depth, on CTCF peak versus GC-matched background windows from chr8 with 6-mer counts as features. Training auROC reaches 1.000 while held-out auROC peaks near 0.674; a random forest reaches 0.766, gradient boosting 0.765 and logistic regression 0.668 on the same split." font-family="system-ui, sans-serif">
+<title>auROC of one decision tree against its maximum depth, on CTCF peak versus GC-matched background windows from chr8 with 6-mer counts as features. Training auROC reaches 1.000 while held-out auROC peaks near 0.674; a random forest reaches 0.766, gradient boosting 0.765 and logistic regression 0.668 on the same split.</title>
+<defs></defs>
+<line x1="64" y1="330.00" x2="656" y2="330.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="270.77" x2="656" y2="270.77" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="211.54" x2="656" y2="211.54" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="152.31" x2="656" y2="152.31" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="93.08" x2="656" y2="93.08" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="33.85" x2="656" y2="33.85" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="64" y1="330" x2="656" y2="330" stroke="currentColor" stroke-width="1.2" />
+<line x1="64" y1="22" x2="64" y2="330" stroke="currentColor" stroke-width="1.2" />
+<line x1="78.44" y1="330" x2="78.44" y2="334" stroke="currentColor" stroke-width="1" />
+<text x="78.44" y="347.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1</text>
+<line x1="208.39" y1="330" x2="208.39" y2="334" stroke="currentColor" stroke-width="1" />
+<text x="208.39" y="347.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">10</text>
+<line x1="352.78" y1="330" x2="352.78" y2="334" stroke="currentColor" stroke-width="1" />
+<text x="352.78" y="347.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">20</text>
+<line x1="497.17" y1="330" x2="497.17" y2="334" stroke="currentColor" stroke-width="1" />
+<text x="497.17" y="347.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">30</text>
+<line x1="641.56" y1="330" x2="641.56" y2="334" stroke="currentColor" stroke-width="1" />
+<text x="641.56" y="347.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">40</text>
+<line x1="60" y1="330.00" x2="64" y2="330.00" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="334.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.5</text>
+<line x1="60" y1="270.77" x2="64" y2="270.77" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="274.77" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.6</text>
+<line x1="60" y1="211.54" x2="64" y2="211.54" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="215.54" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.7</text>
+<line x1="60" y1="152.31" x2="64" y2="152.31" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="156.31" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.8</text>
+<line x1="60" y1="93.08" x2="64" y2="93.08" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="97.08" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.9</text>
+<line x1="60" y1="33.85" x2="64" y2="33.85" stroke="currentColor" stroke-width="1" />
+<text x="56.00" y="37.85" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1.0</text>
+<text x="360.00" y="372.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">maximum depth of a single decision tree</text>
+<text x="14" y="176.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 176.00)">auROC</text>
+<path d="M 78.44,280.13 L 107.32,217.11 L 136.20,179.79 L 165.07,141.05 L 193.95,101.78 L 222.83,74.95 L 251.71,58.13 L 280.59,46.46 L 309.46,40.66 L 338.34,37.58 L 367.22,36.16 L 396.10,35.50 L 497.17,34.44 L 641.56,33.96" fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="2.2" stroke-linejoin="round" />
+<path d="M 78.44,293.93 L 107.32,235.47 L 136.20,226.76 L 165.07,234.76 L 193.95,253.65 L 222.83,269.64 L 251.71,276.34 L 280.59,284.21 L 309.46,275.15 L 338.34,288.78 L 367.22,286.11 L 396.10,279.48 L 497.17,285.04 L 641.56,283.39" fill="none" stroke="var(--ok-vermillion, #D55E00)" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="6 3" />
+<circle cx="78.44" cy="280.13" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="75.77" y="291.26" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="107.32" cy="217.11" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="104.65" y="232.80" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="136.20" cy="179.79" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="133.53" y="224.09" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="165.07" cy="141.05" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="162.40" y="232.09" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="193.95" cy="101.78" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="191.28" y="250.98" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="222.83" cy="74.95" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="220.16" y="266.97" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="251.71" cy="58.13" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="249.04" y="273.67" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="280.59" cy="46.46" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="277.92" y="281.54" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="309.46" cy="40.66" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="306.79" y="272.48" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="338.34" cy="37.58" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="335.67" y="286.11" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="367.22" cy="36.16" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="364.55" y="283.44" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="396.10" cy="35.50" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="393.43" y="276.81" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="497.17" cy="34.44" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="494.50" y="282.37" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<circle cx="641.56" cy="33.96" r="3" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="638.89" y="280.72" width="5.34" height="5.34" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<line x1="64.00" y1="172.45" x2="656.00" y2="172.45" stroke="var(--ok-green, #009E73)" stroke-width="1.5" stroke-dasharray="2 3" opacity="1.0" />
+<text x="647.34" y="166.45" text-anchor="end" font-size="11" font-weight="normal" fill="var(--ok-green, #009E73)" opacity="1.0">random forest 0.766</text>
+<line x1="64.00" y1="173.04" x2="656.00" y2="173.04" stroke="var(--ok-purple, #CC79A7)" stroke-width="1.5" stroke-dasharray="2 3" opacity="1.0" />
+<text x="647.34" y="186.04" text-anchor="end" font-size="11" font-weight="normal" fill="var(--ok-purple, #CC79A7)" opacity="1.0">gradient boosting 0.765</text>
+<line x1="64.00" y1="230.49" x2="656.00" y2="230.49" stroke="var(--ok-orange, #E69F00)" stroke-width="1.5" stroke-dasharray="2 3" opacity="1.0" />
+<text x="647.34" y="224.49" text-anchor="end" font-size="11" font-weight="normal" fill="var(--ok-orange, #E69F00)" opacity="1.0">logistic regression 0.668</text>
+<circle cx="80.00" cy="36.00" r="4.2" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="91.00" y="40.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">chr8 training half</text>
+<rect x="76.26" y="49.26" width="7.48" height="7.48" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="91.00" y="57.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">held-out half</text>
+</svg>

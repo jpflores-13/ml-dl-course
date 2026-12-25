@@ -1,0 +1,153 @@
+---
+title: "Logistic regression"
+subtitle: "Foundations 3"
+description: Odds, log-odds and the sigmoid, the decision boundary drawn, and the fact that a PWM score is a log-odds sum.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why a straight line is the wrong shape for a yes-or-no answer, and what replaces it.
+- Odds and log-odds, with the ladder of values written out.
+- Where the decision boundary is and what moving it costs you.
+- The connection this whole guide is built on: a position weight matrix is a linear model in one-hot space.
+:::
+
+## The problem with a straight line
+
+You want to predict whether a candidate site is bound. The answer is 0 or 1. Fit a straight line to
+those 0s and 1s and the line will happily predict 1.3 at a strong site and -0.2 at a weak one. Those
+are not probabilities. Clipping them at 0 and 1 is a patch, not a model, and it makes the fit depend
+on where you clipped.
+
+The fix is to keep the linear part, which works well, and change what it is linear in. Not the
+probability. The log-odds of the probability.
+
+## Odds, then log-odds
+
+Odds are the probability of the thing divided by the probability of not the thing. A probability of
+0.75 is odds of 3, often said as 3 to 1.
+
+Taking the log of the odds does two useful things. It turns the range from zero-to-infinity into
+minus-infinity-to-infinity, so a linear function can reach every value without ever producing an
+impossible probability. And it makes the scale symmetric: a probability of 0.9 and a probability of
+0.1 sit the same distance from zero, in opposite directions.
+
+| probability | 0.01 | 0.10 | 0.25 | 0.50 | 0.75 | 0.90 | 0.99 |
+|---|---|---|---|---|---|---|---|
+| odds | 0.01 | 0.111 | 0.333 | 1.0 | 3.0 | 9.0 | 99.0 |
+| log-odds | -4.595 | -2.197 | -1.099 | 0.0 | 1.099 | 2.197 | 4.595 |
+
+![Three panels showing the same quantity three ways: probability running from 0 to 1, odds rising from 0 and running away above probability 0.9, and log-odds running symmetrically from about minus five to plus five with zero at probability one half.](../_generated/foundations_logistic_oddsladder.svg){fig-alt="Three side-by-side curves: probability against itself, odds against probability, and log-odds against probability. The log-odds curve is symmetric about probability 0.5."}
+
+So the model is: log-odds is a straight line in the features. Turn that around to recover the
+probability and you get the sigmoid, the S-shaped curve that squashes any real number into the
+interval from 0 to 1.
+
+::: {.callout-note collapse="true"}
+## The math
+
+The model, written both directions:
+
+$$\log\frac{p}{1-p} = \beta_0 + \beta_1 x_1 + \dots + \beta_k x_k
+\qquad\Longleftrightarrow\qquad
+p = \frac{1}{1 + e^{-(\beta_0 + \sum_j \beta_j x_j)}}$$
+
+The parameters are not fitted by least squares. They maximize the likelihood of the labels:
+
+$$\ell(\beta) = \sum_i \left[ y_i \log p_i + (1-y_i)\log(1-p_i) \right]$$
+
+which has no closed form and is solved by iteratively reweighted least squares, or by gradient
+descent, which is the same idea with a worse convergence rate and no matrix inverse. The negative of
+this expression, averaged over examples, is the binary cross-entropy loss that every classifier
+in [Part 3](../deep/02-loss-and-gradient-descent.qmd) minimizes.
+:::
+
+## A worked example
+
+Twelve candidate CTCF sites. For each one you have the motif score in bits, from the matrix built on
+[page 4](04-pwm.qmd), and whether ChIP called it bound. The scores and labels are a teaching example:
+twelve invented pairs, arranged so the pattern is visible but not clean.
+
+| score (bits) | 1.2 | 2.4 | 3.1 | 4.0 | 4.6 | 5.2 | 6.0 | 6.7 | 7.4 | 8.1 | 9.0 | 10.0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bound | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 1 | 1 | 1 |
+
+Fitting gives an intercept of -4.072 and a slope of 0.722 per bit.
+
+![A fitted sigmoid rising from near zero at one bit to about 0.96 at ten bits, with the twelve sites plotted at height one or zero and a vertical line at 5.6 bits where the curve crosses one half.](../_generated/foundations_logistic_sigmoid.svg){fig-alt="Logistic curve fitted to twelve motif scores. Bound sites plotted at probability one, unbound at zero. A vertical line marks the decision boundary at 5.6 bits."}
+
+Read the slope as odds, not as probability. Each extra bit of motif score multiplies the odds of
+being bound by $e^{0.722} = 2.06$. One bit roughly doubles the odds. Two bits multiply them by 4.24.
+That is a clean sentence precisely because the model is linear in log-odds and not in probability:
+the same bit of score adds the same amount to the log-odds everywhere, while its effect on the
+probability depends on where you started.
+
+The fitted probabilities: 0.386 at five bits, 0.727 at seven, 0.959 at ten.
+
+## The decision boundary
+
+The model returns a probability. A decision needs a cut. Put it at 0.5 and the boundary is the score
+where the log-odds cross zero: $-\beta_0/\beta_1 = 4.072/0.722 = 5.64$ bits. Everything above is
+called bound, everything below is not.
+
+Nothing makes 0.5 special. It is the right cut only if a false positive and a false negative cost the
+same, and in genomics they rarely do. Scanning the genome for CTCF sites, almost every window is
+negative, so a cut at 0.5 produces mostly false positives in absolute terms even when the model is
+good. [Page 9](09-evaluation.qmd) works that arithmetic out on a 1:100 example, and it is worse than
+it looks.
+
+With two features, the boundary is a line in the feature plane. With $k$ features it is a flat
+$(k-1)$-dimensional surface. Flat is the whole limitation: logistic regression can only separate two
+classes with a straight cut. Everything in [Part 2](../classical/03-svm-kernels.qmd) and
+[Part 3](../deep/01-perceptron-mlp.qmd) is about getting a boundary that bends.
+
+## The connection: a PWM is a linear model
+
+Now the part that holds this guide together.
+
+Encode a 6-base sequence one-hot: 24 numbers, four per position, exactly one of them 1. Write the
+position weight matrix out as 24 numbers in the same order. Multiply element by element and add.
+Because the one-hot vector selects exactly one entry per position, that dot product picks out the
+matrix entry for the base that is actually there, at each position, and sums them.
+
+$$\text{PWM score} = \sum_{j=1}^{W}\sum_{b \in \{A,C,G,T\}} M_{b,j}\, \mathbb{1}[x_j = b] = M \cdot \mathrm{onehot}(x)$$
+
+That is a linear model. The weights are the matrix. The input is the one-hot sequence. And the
+weights are not arbitrary numbers: each one is $\log_2(p_{b,j}/q_b)$, a log-odds. So the score is a
+sum of log-odds, which is the log-odds of the whole site under a motif model versus a background
+model.
+
+A logistic regression on one-hot sequence, with the right intercept, is a position weight matrix.
+A position weight matrix, scored and thresholded, is a linear classifier on one-hot sequence. Same
+object, two literatures, forty years apart.
+
+Two consequences, which the next page builds on.
+
+The additivity is a modeling assumption, not a property of DNA. Adding log-odds across positions is
+correct only if the positions are independent. Measured binding data say they are not, for some
+factors.
+
+And the thing you slide along a chromosome, computing a dot product at every offset, has a name in
+the other field: that is a convolution. The filter is the matrix. [Page 4](04-pwm.qmd) finishes that
+argument, and [the CNN page](../deep/04-cnn.qmd) picks it up.
+
+```r
+#| eval: false
+# logistic regression on the twelve teaching sites
+sites <- data.frame(
+  score = c(1.2, 2.4, 3.1, 4.0, 4.6, 5.2, 6.0, 6.7, 7.4, 8.1, 9.0, 10.0),
+  bound = c(0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1)
+)
+
+fit <- sites |> glm(bound ~ score, family = binomial, data = _)
+coef(fit)                 # (Intercept) -4.072, score 0.722
+exp(coef(fit)["score"])    # 2.058: the odds ratio per bit
+-coef(fit)[1] / coef(fit)[2]  # 5.64 bits: the 0.5 boundary
+```
+
+## Where this shows up
+
+- [Position weight matrices](04-pwm.qmd), the same model, written as a matrix and slid along a genome.
+- [Evaluation](09-evaluation.qmd), for choosing the cut when the classes are nowhere near balanced.
+- [The perceptron and the MLP](../deep/01-perceptron-mlp.qmd), where the boundary finally bends.

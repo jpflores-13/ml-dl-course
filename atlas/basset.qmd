@@ -1,0 +1,321 @@
+---
+title: "Basset"
+subtitle: "Atlas: where the filters became motifs"
+description: A convolutional network predicting DNase accessibility across 164 cell types, whose first-layer filters recover known transcription factor motifs.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The payoff of the PWM-is-a-convolution idea, demonstrated on real filters.
+- Why 45% of the learned filters matched a motif database, and what the other 55% were doing.
+- What in silico saturation mutagenesis looks like when you run it on every base.
+- Why a pretrained model lets you train on your own assay in an afternoon.
+:::
+
+Basset is the page to read if you want the spine of this guide to click. Train a
+convolutional network on chromatin accessibility, pull out the first-layer
+weight matrices, and a large fraction of them are recognizable transcription
+factor motifs that nobody put there. The filters are PWMs, and the network
+discovered them from the data.
+
+## The question it was built to answer
+
+Same motivating problem as [DeepSEA](deepsea.qmd), approached through DNase
+rather than through ChIP-seq. Noncoding variants associated with disease are
+enriched in accessible chromatin, and overlapping a variant with a DNase peak
+gives you a weak first step toward a mechanism. Kelley, Snoek and Rinn wanted
+two things that overlap cannot give you.
+
+The first is resolution. A DHS is a few hundred base pairs; you want to know
+which base inside it is driving the activity, so you can promote the plausible
+variant in a linkage block and demote the bystanders.
+
+The second is gain of function. If the genome that was sequenced in the original
+DNase experiment carried only the inaccessible allele, no annotation will ever
+flag the site, because no peak was ever called there. A model that maps
+sequence to accessibility can predict the peak that would exist on the other
+allele.
+
+## Input and output
+
+```{=html}
+<svg viewBox="0 0 700 320" role="img" aria-labelledby="basset-io-title basset-io-desc" style="width:100%;height:auto">
+  <title id="basset-io-title">Basset maps 600 base pairs of sequence to accessibility probabilities in 164 cell types</title>
+  <desc id="basset-io-desc">A 600 by 4 one-hot encoded sequence taken around the midpoint of a merged DNase hypersensitive site passes through three convolution and pooling layers, the first holding 300 position-weight-matrix-like filters, then two fully connected layers, then a sigmoid output vector of 164 values, one accessibility probability per cell type. A side panel shows that 45 percent of the 300 first-layer filters matched known motifs in the CIS-BP database, including twelve filters covering the 19 base pair CTCF site.</desc>
+  <style>
+    .bl { fill: currentColor; font-size: 11px; font-family: inherit; }
+    .bl-sm { fill: currentColor; font-size: 9.5px; font-family: inherit; opacity: 0.78; }
+    .bl-b { fill: currentColor; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .bbox { fill: none; stroke: currentColor; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="bsArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- input -->
+  <text class="bl-b" x="0" y="14">Input</text>
+  <rect x="0" y="24" width="300" height="24" rx="3" fill="var(--ok-blue, #0072B2)"/>
+  <text class="bl-sm" x="0" y="62">600 bp from the hg19 reference, centered on a merged DHS midpoint</text>
+  <text class="bl-sm" x="0" y="76">2,071,886 merged sites across 164 cell types (125 ENCODE + 39 Roadmap)</text>
+
+  <path d="M150 84 L150 102" stroke="currentColor" stroke-width="1" marker-end="url(#bsArrow)"/>
+
+  <!-- stack -->
+  <g transform="translate(0,106)">
+    <rect x="0" y="0" width="190" height="30" rx="3" fill="none" stroke="var(--ok-orange, #E69F00)" stroke-width="1.6"/>
+    <text class="bl" x="8" y="19">conv 1: 300 filters</text>
+    <text class="bl-sm" x="198" y="13">each filter is a PWM</text>
+    <text class="bl-sm" x="198" y="26">scanned along the sequence</text>
+    <rect class="bbox" x="0" y="40" width="190" height="26" rx="3"/>
+    <text class="bl" x="8" y="58">conv 2 + pool</text>
+    <rect class="bbox" x="0" y="72" width="190" height="26" rx="3"/>
+    <text class="bl" x="8" y="90">conv 3 + pool</text>
+    <text class="bl-sm" x="198" y="90">spacing and orientation</text>
+    <rect class="bbox" x="0" y="104" width="190" height="26" rx="3"/>
+    <text class="bl" x="8" y="122">2 fully connected layers</text>
+    <rect class="bbox" x="0" y="136" width="190" height="26" rx="3"/>
+    <text class="bl" x="8" y="154">sigmoid, 164 units</text>
+  </g>
+
+  <path d="M95 274 L95 290" stroke="currentColor" stroke-width="1" marker-end="url(#bsArrow)"/>
+
+  <!-- output vector -->
+  <g transform="translate(0,294)">
+    <text class="bl-b" x="0" y="0">Output: 164 probabilities, one per cell type</text>
+    <g transform="translate(0,6)">
+      <rect x="0"   y="0" width="8" height="16" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="11"  y="4" width="8" height="12" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="22"  y="12" width="8" height="4" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="33"  y="2" width="8" height="14" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="44"  y="13" width="8" height="3" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="55"  y="8" width="8" height="8" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="66"  y="1" width="8" height="15" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="77"  y="14" width="8" height="2" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="88"  y="6" width="8" height="10" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <rect x="99"  y="11" width="8" height="5" rx="1.5" fill="var(--ok-green, #009E73)"/>
+      <text class="bl-sm" x="116" y="13">... 164 in all</text>
+    </g>
+  </g>
+
+  <!-- filter inspection panel -->
+  <g transform="translate(368,96)">
+    <rect class="bbox" x="0" y="0" width="316" height="180" rx="4" stroke-dasharray="4 3"/>
+    <text class="bl-b" x="10" y="20">What the 300 filters turned out to be</text>
+    <!-- bar: 45% annotated -->
+    <rect x="10" y="32" width="135" height="16" rx="2" fill="var(--ok-orange, #E69F00)"/>
+    <rect x="145" y="32" width="161" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+    <text class="bl-sm" x="10" y="62">45% matched a CIS-BP motif (TomTom, q &lt; 0.1)</text>
+    <text class="bl-sm" x="10" y="76">the rest: partial motifs, GC content, CpG, poly-AT</text>
+    <line x1="10" y1="88" x2="306" y2="88" stroke="currentColor" stroke-width="0.6" opacity="0.4"/>
+    <text class="bl-sm" x="10" y="106">CTCF was the most predictive factor across all cells.</text>
+    <text class="bl-sm" x="10" y="120">The model spent 12 filters on its 19 bp site,</text>
+    <text class="bl-sm" x="10" y="134">each covering an overlapping piece of it.</text>
+    <text class="bl-sm" x="10" y="154">AP-1 (JUN/FOS/ATF/JDP) took 4 filters and was</text>
+    <text class="bl-sm" x="10" y="168">the next most influential.</text>
+  </g>
+  <path d="M194 121 L364 121" stroke="var(--ok-orange, #E69F00)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#bsArrow)"/>
+</svg>
+```
+
+## The one architectural idea
+
+The architecture itself is not the news. Three convolution layers, two fully
+connected layers, batch normalization after every layer, a sigmoid output of
+164 units, trained with binary cross entropy summed across the outputs. The
+hyperparameters were chosen by Bayesian optimization.
+
+What matters pedagogically is that the paper took the first layer seriously as
+an object you can read. Each filter was converted to a probabilistic PWM by
+counting nucleotide occurrences in the set of sequences that activate it past
+half its maximum value, and then matched against the CIS-BP motif database with
+TomTom. At a q-value threshold of 0.1, **45% of the 300 filters** aligned
+significantly to a known protein motif, and those motifs had been determined by
+independent ChIP-seq or in vitro experiments. Nothing in training used a motif
+database.
+
+Then each filter's importance was measured directly, by nullifying it: set its
+output to its mean value over the test set, so no information passes through it,
+and take the sum of squares of the resulting change in the 164 predictions.
+CTCF came out most predictive of accessibility across all cell types, and the
+model had allocated **12 filters** to covering its 19 bp site in overlapping
+pieces. AP-1 came next with four.
+
+That is the direct payoff of two earlier pages.
+[Position weight matrices](../foundations/04-pwm.qmd) gives you the PWM and its
+assumptions. [Convolutional networks](../deep/04-cnn.qmd) shows that a filter is
+a PWM and a convolution is a scan. Basset is the empirical check: train the
+scan, and known motifs fall out.
+
+::: {.callout-note collapse="true"}
+## The math
+
+A first-layer filter $W \in \mathbb{R}^{M \times 4}$ applied to a one-hot
+sequence $X \in \{0,1\}^{L \times 4}$ produces, at position $i$,
+
+$$
+h_i \;=\; \max\!\left(0, \; \sum_{m=0}^{M-1}\sum_{n=0}^{3} W_{mn} X_{i+m,\,n}\right).
+$$
+
+The inner double sum is a PWM score at position $i$, with $W$ in place of the
+log-odds matrix. The $\max(0, \cdot)$ is the ReLU, and it is doing the job a
+score threshold does in FIMO: below zero, nothing is reported. Max pooling over
+a window then keeps only the strongest hit in a neighborhood, which is where the
+shift invariance comes from.
+
+The information content reported for a filter uses the standard expression
+against an hg19 background,
+
+$$
+IC \;=\; -\sum_{i,j} b_j \log_2 b_j \;+\; \sum_{i,j} m_{ij} \log_2 m_{ij},
+$$
+
+with $m$ the filter's nucleotide probability matrix and $b$ the background
+nucleotide frequencies. Compare [position weight matrices](../foundations/04-pwm.qmd),
+where the same quantity is computed by hand.
+:::
+
+## Follow it with a small example
+
+The AP-1 analysis is a good one to follow because it shows a filter doing more
+than matching a consensus.
+
+The AP-1 consensus is `TGASTCA`. If the model had learned nothing but that
+string, then on test sequences that contain it in the central 50 nt the model
+would be guessing which instances are actually bound, and its AUC would sit at
+0.5. Instead, on exactly those sequences, Basset achieved an average AUC of
+**0.86** across cell types.
+
+So what else is it using. The authors inserted the consensus into the center of
+random sequences and compared predictions before and after. In mammary
+fibroblasts the average prediction for the full consensus was **0.49**. Change
+the base immediately 5' to a T and it falls to **0.25**. Change the base 5' to T
+and the base 3' to A, and it falls to **0.10**. Flanking poly-AT stretches drove
+predictions down further; A-tracts are known to narrow the DNA minor groove.
+
+Read that as a sequence of numbers and the point is hard to miss. The same seven
+letters, in the same place, predict a fivefold different accessibility depending
+on the two bases next door. A PWM over seven positions cannot express that. This
+is the positional-independence assumption from
+[position weight matrices](../foundations/04-pwm.qmd) failing on real data, and a
+convolutional stack picking up the failure on its own.
+
+## What it got right
+
+The training data were DNase-seq peaks from 125 ENCODE and 39 Roadmap cell
+types, merged into **2,071,886** sites, each represented by 600 bp of hg19
+sequence around its midpoint and a 164-element binary activity vector. Between
+4.1% and 19.0% of sites were accessible in any individual cell type, median
+8.2%. The split was 1,930,000 training, 70,000 validation, 71,886 test.
+
+Accuracy against gkm-SVM on the same test sequences: mean AUC **0.895** versus
+**0.780**, with Basset improving the AUC for every single cell type. Because
+the classes are imbalanced, the precision-recall figures are the more
+informative ones: mean auPRC **0.561** versus **0.322**.
+
+The paper is unusually honest about what those numbers mean in practice. At a
+false positive rate of 10%, Basset identifies 55% to 80% of true positive DHS
+sequences. At a false discovery rate of 20%, it recalls 20% to 35% of accessible
+sites. The authors' own conclusion is that no tool is presently accurate enough
+to annotate large genomes de novo. Accuracy was also consistent across
+annotation classes, 0.900 for promoters, 0.884 for intragenic and 0.891 for
+intergenic, and dropped to 0.858 on the harder cell-type-specific sites active
+in fewer than half the cells.
+
+The per-base scores behaved sensibly against an external measure. Loss scores,
+the largest decrease in predicted accessibility over all mutations at a
+position, correlated with PhyloP conservation at Pearson **0.188**
+($p = 4.4 \times 10^{-102}$). Adding gain scores, the largest increase, raised it
+to **0.221** ($p = 3.0 \times 10^{-141}$). That second number is worth sitting
+with: positions where a mutation would create accessibility are themselves
+conserved, which is what you would expect if there is selection against
+rearranging a region's regulatory state.
+
+For variant prioritization, Basset's SNP Accessibility Difference scores were
+tested against PICS fine-mapping probabilities on 8,741 autoimmune GWAS SNPs,
+narrowed to 7,252 with no linked coding variant. Comparing 235 high-confidence
+causal SNPs (PICS $\geq 0.5$) against 3,004 unlikely ones (PICS $\leq 0.05$),
+the SAD means were significantly greater for the high-PICS set
+($p < 1.3 \times 10^{-7}$), and more than seven times as many high-PICS as
+low-PICS SNPs were predicted to shift accessibility by more than 0.1 on average.
+
+The worked case is rs4409785, which PICS assigned 85.3% probability of being
+causal for vitiligo. Basset predicted the common T allele to be inert and the C
+allele to create a CTCF site, raising predicted accessibility in H1-hESCs from
+0.8% to 73.24%. Of 88 ENCODE CTCF ChIP-seq datasets, 21 had more than three
+reads at the site and 11 had significant peaks; every one of those 11 had
+sequenced the C allele.
+
+## What it cannot do
+
+The reach is 600 bp, which is less than DeepSEA's. This model is about what
+happens inside an element, not about which element talks to which promoter.
+
+The output is binary peak membership, not signal. A strong peak and a marginal
+one look the same to the loss function.
+
+On the interpretation side, the authors are careful and you should be too. The
+45% annotation rate means the majority of filters did not match a database
+motif. Some of those were partial coverage of known motifs that failed multiple
+testing correction. Others captured lower-order composition: GC content, which
+is known to run higher in factor-bound DHSs, a filter that detects CpGs
+directly, poly-AT stretches, and non-consecutive C's and G's that avoid CpG. A
+filter with high information content that matches nothing in the database may be
+an unannotated protein, an alternative binding mode, or an artifact of the data.
+The paper says future work will be needed to tell which, and that is still
+largely true.
+
+One specific failure is instructive: motifs known to permit variable spacing
+between two half sites were not prominently recovered by the partial-motif
+filters. A fixed-width filter is a poor representation of a variable-spacing
+site, which is the same complaint PWMs attract.
+
+Finally, attributions are claims about the model. Saturation mutagenesis maps
+dependence of the prediction on the base, which is related to but not the same
+as the base mattering in a cell. See
+[attribution limits](../reading/03-attribution-limits.qmd).
+
+## Using it today
+
+Basset is Torch7 and is no longer the way you would build this. The source is
+still at [github.com/davek44/Basset](https://github.com/davek44/Basset) and the
+paper is worth reading for the analysis strategy rather than the code. The same
+author's later work, [Basenji](basenji.qmd) and then
+[Borzoi](borzoi.qmd), is the maintained lineage; the current codebase is
+[github.com/calico/baskerville](https://github.com/calico/baskerville).
+
+The transfer learning result is the part of this paper that is still directly
+useful, and it is the reason [transfer learning](../deep/09-transfer-learning.qmd)
+is in this guide. The authors held out 15 of the 164 datasets, pretrained on the
+remaining 149 (reaching mean AUC 0.892, on par with the full model), then for
+each held-out set initialized from those weights, replaced the final layer with
+a single output, and made **one** pass through the new data at half the learning
+rate. That reached accuracy rivaling the full multi-task model. More passes
+overfit.
+
+The compute figures they report are the ones to remember: that single pass took
+an average of **6.5 hours** on a 2.8 GHz Intel Core i7 laptop, or **18 minutes**
+on an NVIDIA Tesla K20m. One assay in your cell type, a pretrained starting
+point, and no GPU required. That is the workflow this paper was arguing for, and
+the argument has held up even though the code has not.
+
+## The paper
+
+Kelley DR, Snoek J, Rinn JL. **Basset: learning the regulatory code of the
+accessible genome with deep convolutional neural networks.** *Genome Research*
+2016;26(7):990-999. PMID
+[27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/), doi
+[10.1101/gr.200535.115](https://doi.org/10.1101/gr.200535.115).
+
+## Where this shows up
+
+- [Position weight matrices](../foundations/04-pwm.qmd), whose assumptions the
+  AP-1 flanking analysis breaks.
+- [Convolutional networks](../deep/04-cnn.qmd), for filters, pooling and
+  receptive field.
+- [Transfer learning](../deep/09-transfer-learning.qmd), for the one-pass
+  fine-tuning result.
+- [Attribution limits](../reading/03-attribution-limits.qmd), before you read a
+  saturation mutagenesis heat map as biology.

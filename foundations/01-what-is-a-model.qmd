@@ -1,0 +1,152 @@
+---
+title: "What a model is"
+subtitle: "Foundations 1"
+description: What machine learning means when it says model, learning, features and labels, and why prediction and inference are not the same job.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- A working definition of a model that covers both a position weight matrix and a 200-million-parameter network.
+- The difference between predicting well and explaining why, and what each one licenses a paper to claim.
+- The vocabulary: features, labels, examples, parameters.
+- Three genomics questions, sorted into supervised and unsupervised.
+:::
+
+## A model is a function with adjustable parts
+
+A model takes something in and gives something back. Sequence in, a number out. Counts in,
+a cell type out. The parts of the model you are allowed to change are the parameters. The
+parts you are not allowed to change are the architecture: how many parameters there are and
+how they combine.
+
+That is the whole definition. A straight line is a model with two parameters. A position
+weight matrix for a 19-base motif is a model with 76 numbers in it. Enformer is a model with
+a few hundred million. They differ in size and in what they can express, not in kind.
+
+Learning means choosing the parameters from data. You write down a rule for how wrong the
+model is on an example, add that up over many examples, and then move the parameters in the
+direction that makes the total smaller. Everything in the deep learning part of this guide is
+that one sentence, carried out at scale. The part that is hard is not the moving. It is
+deciding what counts as wrong, and which examples you are allowed to count.
+
+## Features, labels, examples
+
+Three words, used constantly, worth pinning down with something concrete.
+
+Suppose you want to predict whether a 200-base window of the genome is accessible in a given
+cell type.
+
+An **example** is one window. Not a gene, not a cell, not an experiment: one row of whatever
+table you are about to hand to the model.
+
+The **features** are what the model gets to see about that window. The sequence, one-hot
+encoded. The GC fraction. The number of CTCF motif matches. Conservation. The mean signal
+from a related assay. Features are a choice, and the choice is usually where the biology goes
+in.
+
+The **label** is what you want back. Accessible or not, for a classifier. The read count, for
+a regression. The label comes from an experiment, which means it carries that experiment's
+noise, its depth, its peak caller, and its particular definition of accessible.
+
+Keep the three straight and most confusion about a method disappears. Half the published
+arguments about whether a genomics model works are actually arguments about what its examples
+were.
+
+## Prediction and inference are different jobs
+
+One distinction decides what a genomics ML paper is allowed to claim, and this is it.
+
+**Prediction** asks: given a new input, what is the output? You care that the number is right.
+You do not care why. A model that predicts accessibility from sequence at 0.92 auROC is useful
+even if nobody can say which bases it used.
+
+**Inference** asks: which inputs matter, by how much, and in which direction? You care about the
+parameters themselves, and about how certain you are of them. A coefficient with a confidence
+interval is an inference claim.
+
+A model built for one job does not automatically do the other. This matters because genomics
+papers routinely train for prediction and then write a conclusion in the language of inference.
+A network reaches high accuracy predicting binding from sequence, an attribution method marks
+some bases as important, and the paper concludes that those bases cause binding. The accuracy
+supports the first claim. It does not support the second.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Two different objects. For prediction you want a function $\hat{f}$ minimizing expected loss on
+new data:
+
+$$\mathbb{E}_{(x,y)\sim P}\left[L\left(y, \hat{f}(x)\right)\right]$$
+
+Any $\hat{f}$ that makes this small is acceptable, whatever its internals.
+
+For inference you want the parameter $\beta_j$ of a specified model, with an interval:
+
+$$\hat{\beta}_j \pm t_{1-\alpha/2,\,n-p}\cdot \widehat{\mathrm{SE}}(\hat{\beta}_j)$$
+
+The interval only means what it says if the model is the right shape. Two correlated features can
+split a real effect between them, and nothing in the prediction error tells you that happened.
+:::
+
+Three things follow, and they come up in nearly every page after this one.
+
+A predictive model can be right for the wrong reason. If accessible windows in your training set
+are GC-rich and your negatives are not, a model that has learned GC content will score well. Its
+success says something about your data, not about regulation.
+
+Correlated features make coefficients unreliable even when the fit is fine. [Page 5](05-regularization.qmd)
+shows this happening to twelve features where only three are real.
+
+Attribution is not causation. The deep learning part of this guide returns to this at
+[attribution limits](../reading/03-attribution-limits.qmd); the honest version of the claim
+needs a perturbation experiment, not a saliency map.
+
+## Supervised and unsupervised, in genomics terms
+
+Supervised means every training example comes with a label. Unsupervised means none of them do,
+and the model is asked for structure instead.
+
+**Is this site bound?** Supervised, and binary. Examples are candidate sites, features are
+sequence, labels are ChIP peak calls. The entire PWM-to-CNN lineage in this guide answers some
+version of this question. The difficulty is almost never the model. It is that the labels are
+peak calls, there are far more unbound sites than bound ones, and choosing the unbound set
+decides the answer. [Page 9](09-evaluation.qmd) and [negative sets](../reading/02-negative-sets.qmd)
+both exist because of this question.
+
+**What cell type is this cell?** Unsupervised, usually. You have a counts matrix, no labels, and
+you want groups. Clustering and embedding methods find the groups; the names come later, from
+marker genes and from you. The risk is that the groups are real to the algorithm and not to the
+biology, which is why [embeddings](../classical/06-embeddings.qmd) spends its time on how to
+misread a UMAP.
+
+**How much signal is here?** Supervised regression. Features are sequence or nearby assays,
+labels are counts or coverage. Counts break ordinary least squares in a specific way, which is
+what [page 6](06-glms.qmd) is about. Base-resolution versions of this question are what
+[BPNet](../atlas/bpnet.qmd) and [ChromBPNet](../atlas/chrombpnet.qmd) were built for.
+
+The line between the two is less sharp than it looks. A model trained to predict an assay from
+sequence, with no hand-made features, is supervised by that assay and unsupervised with respect
+to the motifs it discovers along the way. That is exactly what makes sequence models interesting,
+and exactly why reading their internals is delicate.
+
+## The two claims to keep separate
+
+When you read a genomics ML paper, sort its claims into two piles.
+
+The first pile: this model predicts this assay in held-out data at this accuracy. Check the split,
+check the negatives, check the metric. [Page 8](08-cross-validation.qmd) and
+[page 9](09-evaluation.qmd) are the checks.
+
+The second pile: this part of the sequence does this thing in the cell. Check whether anything
+other than the model supports it.
+
+A paper can be completely correct about the first and completely unsupported on the second. The
+most common failure in this literature is not a bad model. It is a good model with a conclusion
+attached to it that the model cannot carry.
+
+## Where this shows up
+
+- [Linear regression](02-linear-regression.qmd), the smallest model where all of these words apply at once.
+- [Cross-validation](08-cross-validation.qmd), which decides whether your accuracy number means anything.
+- [Navigating the pitfalls](../reading/01-leakage.qmd), the reading-critically version of this page.

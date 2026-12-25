@@ -1,0 +1,294 @@
+---
+title: "Borzoi"
+subtitle: "Atlas: transcription, splicing and cleavage in one model"
+description: Predicting RNA-seq coverage from sequence, which puts transcription, splicing and polyadenylation in one model.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why predicting coverage along a gene is a harder and more informative target than predicting a gene's expression level.
+- The trade the authors made: 524 kb of input for 32 bp output bins, and how the U-net gets the resolution back.
+- How one coverage prediction is turned into three different variant scores.
+- What Borzoi was and was not trained on, which matters if you work with nascent transcription.
+:::
+
+## The question it was built to answer
+
+Expression is not one number. A gene has a transcription start site that can shift, exons
+that can be included or skipped, a 3' end that can be cleaved at one of several sites,
+and a transcript whose abundance reflects all of that plus degradation. Sequence models
+before Borzoi collapsed this into a single statistic: a normalized gene count predicted
+from a window around an annotated transcription start site, or CAGE signal, which reports
+the 5' end only. Both depend on the annotation being right and neither can describe an
+unannotated event.
+
+Meanwhile, the post-transcriptional models were separate tools with separate inputs and
+separate hand-derived measurements, percent-spliced-in for splicing and the like. Those
+summary metrics struggle with complex splicing outcomes, novel events, and the fact that
+transcription, splicing and intronic polyadenylation compete with each other.
+
+RNA-seq coverage, read as a signal along the genome, contains all of it at once. Borzoi
+predicts that signal.
+
+## Input and output
+
+<figure>
+<svg viewBox="0 0 780 350" role="img" aria-label="A 524 kilobase sequence enters a convolution tower that downsamples to 128 base-pair resolution, then self-attention blocks that let every pair of positions exchange information, then a U-net that upsamples back to 32 base-pair resolution while combining with matched feature maps from the convolution tower. The output is 16,384 bins by 7,611 coverage tracks for the human model." xmlns="http://www.w3.org/2000/svg">
+  <title>Borzoi input and output shapes</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="14" y="140" width="116" height="60" rx="4"/>
+    <rect x="166" y="140" width="130" height="60" rx="4"/>
+    <rect x="332" y="140" width="130" height="60" rx="4" stroke="var(--ok-blue, #0072B2)"/>
+    <rect x="498" y="140" width="130" height="60" rx="4" stroke="var(--ok-vermillion, #D55E00)"/>
+    <rect x="664" y="140" width="104" height="60" rx="4" stroke="var(--ok-green, #009E73)"/>
+  </g>
+  <g fill="currentColor" font-size="12" font-family="inherit">
+    <text x="72" y="165" text-anchor="middle">sequence</text>
+    <text x="72" y="183" text-anchor="middle">524,288 × 4</text>
+    <text x="231" y="160" text-anchor="middle">conv tower,</text>
+    <text x="231" y="177" text-anchor="middle">downsample to</text>
+    <text x="231" y="194" text-anchor="middle">128 bp bins</text>
+  </g>
+  <g font-size="12" font-family="inherit">
+    <text x="397" y="160" text-anchor="middle" fill="var(--ok-blue, #0072B2)">self-attention</text>
+    <text x="397" y="177" text-anchor="middle" fill="var(--ok-blue, #0072B2)">blocks at</text>
+    <text x="397" y="194" text-anchor="middle" fill="var(--ok-blue, #0072B2)">128 bp</text>
+    <text x="563" y="160" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">U-net: upsample</text>
+    <text x="563" y="177" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">×2 twice, back</text>
+    <text x="563" y="194" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">to 32 bp</text>
+    <text x="716" y="160" text-anchor="middle" fill="var(--ok-green, #009E73)">coverage</text>
+    <text x="716" y="177" text-anchor="middle" fill="var(--ok-green, #009E73)">16,384 bins</text>
+    <text x="716" y="194" text-anchor="middle" fill="var(--ok-green, #009E73)">× 7,611 tracks</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.5" fill="none">
+    <path d="M134 170 h26" marker-end="url(#bzarr)"/>
+    <path d="M300 170 h26" marker-end="url(#bzarr)"/>
+    <path d="M466 170 h26" marker-end="url(#bzarr)"/>
+    <path d="M632 170 h26" marker-end="url(#bzarr)"/>
+  </g>
+  <g stroke="var(--ok-vermillion, #D55E00)" stroke-width="1.3" fill="none" stroke-dasharray="5 3">
+    <path d="M231 136 q0 -54 166 -54 q166 0 166 54" marker-end="url(#bzarrv)"/>
+  </g>
+  <text x="397" y="68" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">skip connections: feature maps of equal size are combined on the way back up</text>
+  <defs>
+    <marker id="bzarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+    <marker id="bzarrv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--ok-vermillion, #D55E00)"/>
+    </marker>
+  </defs>
+  <text x="390" y="250" text-anchor="middle" fill="currentColor" font-size="12">Training windows tile the human and mouse genomes, so a gene sits anywhere in the window.</text>
+  <text x="390" y="274" text-anchor="middle" fill="currentColor" font-size="12">Tracks include RNA-seq, CAGE, DNase-seq, ATAC-seq and ChIP-seq, predicted jointly.</text>
+  <text x="390" y="298" text-anchor="middle" fill="currentColor" font-size="12">Four replicate models were trained and are usually ensembled.</text>
+</svg>
+<figcaption>524,288 bp of sequence in. 16,384 bins of 32 bp out, for each of 7,611 human
+coverage tracks. The attention blocks operate at 128 bp, and the U-net path is what
+returns the output to 32 bp.</figcaption>
+</figure>
+
+## The one architectural idea
+
+Keep the long context of an attention model, then climb back down to a resolution fine
+enough to see an exon boundary.
+
+RNA-seq is a base-resolution readout, and mammalian genes routinely span over 100 kb. You
+cannot have both base resolution and a window large enough to hold a whole gene plus its
+regulatory elements, so something has to give. Borzoi chose the long sequence: 524 kb of
+input, predicted in 32 bp bins. The reasoning is that if a gene's 5' or 3' end falls
+outside the window, its promoter and other signals are not in the receptive field at all,
+and then no amount of resolution helps.
+
+The first half of the model is [Enformer](enformer.qmd)'s: a tower of convolution and
+downsampling blocks until each position stands for 128 bp, then self-attention blocks,
+which is what lets any two positions in the window exchange information regardless of how
+far apart they are. Enformer stops there and predicts at 128 bp.
+
+The second half is new here. A U-net path upsamples the attention output back toward fine
+resolution, and at each expansion it combines the upsampled vectors with the matched
+feature map of the same size from the original convolution tower. Two such blocks, each
+doubling the resolution, take 128 bp down to 32 bp. The skip connections are the point:
+the coarse path carries long-range context and the fine path carries local detail, and
+combining them gives you a prediction that knows both where the distal enhancer is and
+where the splice site is.
+
+::: {.callout-note collapse="true"}
+## The math
+
+The shapes, written out, are the clearest statement of what this model is. The input is
+one-hot sequence $x \in \{0,1\}^{524{,}288 \times 4}$, and the human model's output is
+
+$$y = \mathcal{M}(x) \in (0, +\infty]^{16{,}384 \times 7{,}611},$$
+
+that is, 16,384 bins of 32 bp by 7,611 coverage tracks. Attribution produces a saliency
+matrix of the same shape as the input, $s \in \mathbb{R}^{524{,}288 \times 4}$, computed
+with respect to a scalar statistic derived from $y$ rather than from $y$ itself. Choosing
+that statistic is how one model answers three questions, and is the subject of the next
+section.
+
+One detail that will catch you if you work with raw predictions: the training targets
+were transformed to stabilize training, by exponentiating by $3/4$, exponentiating again
+any residual above a target value, and rescaling. Predictions are therefore on that
+transformed scale, and you must apply the inverse transforms before treating the output
+as counts.
+:::
+
+Attention is in [Attention](../deep/07-attention.qmd); the encoder-decoder shape with
+skip connections is a relative of what is in
+[Autoencoders and VAEs](../deep/08-autoencoders-vae.qmd).
+
+## Follow it with a small example
+
+The second idea on this page is not in the architecture at all. It is that once you can
+predict coverage, you can derive different scores from the same prediction and each one
+isolates a different layer of regulation.
+
+Predict coverage for the reference sequence and for the sequence with a variant
+substituted. Then:
+
+- Sum the predicted coverage over the gene's exons and take the log fold change. That is
+  an **abundance** score. Applied to fine-mapped GTEx eQTLs against TSS-distance-matched
+  negatives, it is the score that separates them.
+- Take the largest difference in the coverage ratio across any 3' cleavage site. That is
+  a **polyadenylation** score, and it is what classifies fine-mapped polyadenylation
+  QTLs.
+- Take the largest normalized difference in any coverage bin inside the gene body, or
+  the exon-to-intron coverage ratio spanning a junction. That is a **splicing** score.
+
+One model, three questions, no separate training. The authors give concrete guidance: use
+the gene-centric scores above when you know which gene you care about, and a
+gene-agnostic statistic such as the total L2 norm of the coverage change when you do not.
+
+Running attribution on these derived statistics rather than on raw output is what makes
+the motifs interpretable per layer. Gradients taken on liver-specific exon coverage for
+the gene CFHR2 light up CEBPA/B and HNF4A/G motif matches. Clustering those gradients
+with [TF-MoDISco](deeplift-modisco.qmd) across 1,000 tissue-specific genes per tissue, and
+matching the clusters to HOCOMOCO with TOMTOM, recovered the regulators you would name
+yourself: SPI1/B and IRF4/8 for blood, HNF4A and HNF1A for liver, SOX9 and REST for
+brain, MYOD1 and MEF2D for muscle. For a check that the attributions track something
+real, the per-tissue difference in a motif's saliency correlated with the measured
+expression fold change of the corresponding factor, reaching Spearman 0.77 between blood
+and muscle.
+
+## What it got right
+
+Across held-out test genes, predicted and measured gene-level coverage, aggregated over
+exon-overlapping bins and log-normalized, correlated at a mean Pearson $R$ of 0.87 (0.86
+per individual replicate model). That number is partly driven by the fact that some genes
+are expressed everywhere and some nowhere, so the harder version is more telling: after
+quantile-normalizing across experiments and subtracting each gene's mean, leaving only
+the residual variation between tissues and cell types, the mean Pearson $R$ was 0.58
+(0.55 per replicate).
+
+Within-gene structure was predicted well too. On the 20% of test genes with the highest
+variance of coverage across their own exons and introns, bin-level Pearson $R$ averaged
+0.88.
+
+On variant tasks, Borzoi is competitive with and frequently better than models trained on
+a single regulatory layer, which is the claim the paper makes and supports across
+eQTL, splicing QTL and polyadenylation QTL benchmarks. Ensembling the four replicate
+models improved results further, which is worth copying: if a paper releases replicates,
+use them.
+
+One ablation is more useful than most of the benchmarks. Training on DNase-seq and
+ATAC-seq alongside RNA-seq consistently improved test accuracy over training on RNA-seq
+alone, and improved agreement with eQTLs and enhancer-gene links. Accessibility data
+helps a model find the regulatory elements; the authors suggest single-cell multiome
+data, which measures both in the same cells, would be valuable training data for the same
+reason. See [Transfer learning](../deep/09-transfer-learning.qmd) for why this works.
+
+## What it cannot do
+
+The paper's own discussion is unusually direct, and these are its limitations, not a
+critic's.
+
+Tissue-specific splicing is mostly not captured. Differential 5' and 3' isoform usage
+across tissues was predicted well, but for splicing the model tends to predict the average
+RNA-seq shape rather than the tissue-specific one.
+
+Nothing related to mRNA half-life showed up in the attributions, so RNA stability is not
+something this model has learned to read from sequence.
+
+Sequencing bias contaminates the derived scores. Reads pile up toward the 3' end of
+transcripts, GC bias exists, and both produced false positives when classifying
+alternatively used splice sites from predicted coverage. The derived-statistic trick that
+makes Borzoi flexible is also what exposes it to this: a statistic computed from a biased
+coverage shape inherits the bias.
+
+Attribution method choice matters here more than in most of this atlas. Input gradients
+and in-silico mutagenesis worked for splice junctions and enhancer-promoter regions, but
+in 3' UTRs the authors had to use window-shuffled in-silico mutagenesis because of
+buffering: when several redundant elements are present, removing one changes nothing and
+all of them look unimportant. If you take one practical lesson from this page to your own
+attribution work, make it that one.
+
+### A note on nascent transcription
+
+The lab's work uses TT-seq, and the sibling [Snakemake course](https://jpflores-13.github.io/snakemake-course)
+is built on HCT116 TT-seq data, so the obvious question is what Borzoi can say about
+nascent transcription. Be careful here.
+
+Borzoi's RNA-seq training data is uniformly processed RNA-seq from ENCODE, 866 human and
+279 mouse datasets, plus two to three replicates per GTEx tissue from recount3. That is
+steady-state RNA: mostly processed, mostly exonic. Nothing in the training set measures
+nascent transcription, and the paper does not benchmark against TT-seq, PRO-seq or any
+other nascent assay. So:
+
+- What Borzoi *does* give you that bears on a TT-seq experiment: predicted coverage along
+  introns as well as exons, from sequence, which means intron signal is something it
+  models rather than ignores; and attribution scores for sequence that affects
+  transcription as distinct from splicing or cleavage.
+- What it does *not* give you: any prediction of transcription *rate*, of polymerase
+  occupancy, or of the nascent-versus-processed distinction that is the reason to run
+  TT-seq in the first place. A model trained on steady-state coverage cannot separate
+  synthesis from degradation, which the absent half-life signal in its attributions
+  confirms.
+
+If you want a prediction to compare against TT-seq, the honest framing is that Borzoi
+predicts a related but different measurement, and the comparison needs an argument rather
+than an assumption. The architecture is a reasonable starting point for training on
+nascent data, which the authors themselves list as a direction, but that model does not
+exist in this paper.
+
+## Using it today
+
+[github.com/calico/borzoi](https://github.com/calico/borzoi) exists and is the current
+generation of that lab's tooling. It depends on
+[baskerville-tf](https://github.com/calico/baskerville-tf), which replaced the older
+Basenji codebase that [Basenji](basenji.qmd) and [Akita](akita.qmd) use. Python 3.10 and
+TensorFlow 2.15, with several environment variables to set; the repository ships a script
+for those. Some of its scripts expect SLURM.
+
+Model weights, training data, and the QTL benchmark tasks are all downloadable, with
+links in the repository, and the lists of trained-on experiments for human and mouse are
+published as plain text files. Four replicate models are released, and the paper's
+results generally ensemble them.
+
+Compute: inference on 524 kb sequences with a model this size is GPU work, and
+ensembling four replicates multiplies it by four. Variant scoring at genome scale is a
+cluster job, not a laptop job. The example notebooks for predicting and visualizing
+single variants are the place to start, and they are tractable on one GPU.
+
+## The paper
+
+Linder J, Srivastava D, Yuan H, Agarwal V, Kelley DR. **Predicting RNA-seq coverage from
+DNA sequence as a unifying model of gene regulation.** *Nature Genetics*
+2025;57(4):949-961.
+PMID [39779956](https://pubmed.ncbi.nlm.nih.gov/39779956/).
+DOI [10.1038/s41588-024-02053-6](https://doi.org/10.1038/s41588-024-02053-6).
+
+Citation verified against PubMed. The repository points at an earlier bioRxiv version of
+the same work.
+
+## Where this shows up
+
+- [Enformer](enformer.qmd) is the trunk, and [Attention](../deep/07-attention.qmd) is why
+  it can see half a megabase.
+- [Autoencoders and VAEs](../deep/08-autoencoders-vae.qmd) for the encoder-decoder shape
+  the U-net path belongs to.
+- [DeepLIFT and TF-MoDISco](deeplift-modisco.qmd) for the motif extraction, and
+  [The limits of attribution](../reading/03-attribution-limits.qmd) for the buffering
+  problem this paper documents.
+- [Generalized linear models](../foundations/06-glms.qmd) for what you would otherwise fit
+  to RNA-seq counts, and why a coverage model is answering a different question.

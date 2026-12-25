@@ -1,0 +1,258 @@
+---
+title: "What an attribution map is evidence for"
+subtitle: "Reading critically 3"
+description: Saliency, gradient times input, DeepLIFT and in-silico mutagenesis worked out exactly on a PWM, and what each one is actually measuring.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Four attribution methods computed in closed form on a model whose answer is known, so you can see where they disagree.
+- Why the raw gradient tells you about the model and not about your sequence.
+- The reference problem: every attribution method has a baseline, and choosing it is choosing the answer.
+- What would make an attribution result convincing, and what would not.
+:::
+
+## Attribution answers a narrow question
+
+An attribution map puts a number on each base of an input, meant to say how much
+that base contributed to the model's output. It is drawn as a sequence logo and it
+is beautiful, and that is most of the problem: a logo is the format in which
+genomicists have been reading established facts for thirty years, so an attribution
+logo arrives wearing the clothes of a result.
+
+The question an attribution map answers is: if this input changed in this way, how
+would *this model's* output change. That is a question about the model. It becomes
+a question about biology only if the model is right, and the attribution map is
+not evidence that the model is right.
+
+## Work it out on a model with no secrets
+
+A position weight matrix scanner is a linear model on one-hot DNA. Every
+attribution method has a closed form on it, so you can compute all of them exactly
+and see where they part company. That makes a PWM the right place to learn what
+each method measures — the same reason [page 4](../foundations/04-pwm.qmd) uses one
+to arrive at a convolution.
+
+The model here is JASPAR {{< val reading_attribution.model.matrix_id >}}
+({{< val reading_attribution.model.name >}}), {{< val reading_attribution.model.length >}} bp,
+against a uniform background. The input is the best match to it in a 20 kb window
+of real hg38 chr8 near *MYC*, from the course data: the sequence
+`{{< val reading_attribution.best_hit.sequence >}}`, scoring
+{{< val reading_attribution.best_hit.score_bits fmt="%.2f" >}} bits.
+
+**Saliency** is the gradient of the output with respect to the input. For a linear
+model the gradient is the weight matrix, so saliency is the PWM. Not a transformed
+version of the PWM: the PWM, the same numbers for every input you ever feed it. A
+saliency map on a PWM scanner contains exactly zero information about your
+sequence.
+
+That is the clearest statement available of what the method does. A gradient is a
+local derivative, and a derivative of a linear function is a constant. Deep
+networks are not linear, so their saliency maps do vary with input, but the thing
+being measured is the same: the slope of the model, not the content of the
+sequence.
+
+**Gradient times input** multiplies the gradient by the one-hot input, which for a
+PWM picks out the matrix entry of the base that is actually present. Now it
+depends on the sequence. It is also, for this model, exactly the per-base
+decomposition of the score, since the score is the sum of those entries.
+
+**In-silico mutagenesis** changes one base at a time, re-scores, and subtracts.
+That requires a reference, and the reference is a choice.
+
+**DeepLIFT** is the method that makes the reference explicit: it attributes the
+difference between the output on your input and the output on a reference input,
+and hands the choice of reference to you. [DeepLIFT and TF-MoDISco](../atlas/deeplift-modisco.qmd)
+has the mechanics.
+
+## The reference problem, measured
+
+An attribution score is a difference, and a difference needs two things. One of
+them is your sequence. The other is a reference you never see in the figure.
+
+```{=html}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" role="img" width="100%" aria-hidden="true">
+  <style>
+    .t { font-family: system-ui, sans-serif; font-size: 12.5px; fill: currentColor; }
+    .d { font-family: system-ui, sans-serif; font-size: 11.5px; fill: currentColor; opacity: 0.72; }
+  </style>
+  <!-- score axis -->
+  <line x1="120" y1="30" x2="120" y2="180" stroke="currentColor" stroke-width="1.5"/>
+  <text x="120" y="20" class="d" text-anchor="middle">score</text>
+
+  <!-- the input -->
+  <line x1="112" y1="46" x2="420" y2="46" stroke="var(--ok-blue, #0072B2)" stroke-width="2.5"/>
+  <text x="430" y="50" class="t">your sequence, base G here</text>
+
+  <!-- alternatives -->
+  <line x1="112" y1="96" x2="300" y2="96" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.6"/>
+  <text x="310" y="100" class="d">best alternative base</text>
+  <line x1="112" y1="124" x2="300" y2="124" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="5 3"/>
+  <text x="310" y="128" class="d">mean of the three alternatives</text>
+  <line x1="112" y1="160" x2="300" y2="160" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.3"/>
+  <text x="310" y="164" class="d">all-zero or uniform baseline</text>
+
+  <!-- the three candidate attributions -->
+  <line x1="90" y1="46" x2="90" y2="96" stroke="var(--ok-vermil, #d55e00)" stroke-width="5"/>
+  <line x1="68" y1="46" x2="68" y2="124" stroke="var(--ok-orange, #E69F00)" stroke-width="5"/>
+  <line x1="46" y1="46" x2="46" y2="160" stroke="currentColor" stroke-width="5" stroke-opacity="0.45"/>
+  <text x="30" y="196" class="d">three answers, one model, one sequence</text>
+</svg>
+```
+
+Take the same sequence and the same PWM, and do in-silico mutagenesis two ways.
+Against the mean of the three alternative bases at each position, and against the
+best of the three.
+
+![Three tracks of per-base bars over the 19-base sequence. Gradient times input, ISM against the mean of the three alternatives, and ISM against the best alternative. The three tracks agree on the tallest positions but differ in scale and, at five positions, in sign.](../_generated/reading_attribution.svg){fig-alt="Three per-position bar tracks for the same 19-base sequence under three attribution methods. Bars point up for positive contribution and down for negative. The tracks share their largest peaks but differ at smaller positions, with sign changes between the second and third."}
+
+The two references rank the bases differently: the Spearman correlation between
+them is {{< val reading_attribution.spearman_with_ism_mean.ism_max fmt="%.3f" >}},
+and at {{< val reading_attribution.n_positions_sign_flip_mean_vs_max >}} of the
+{{< val reading_attribution.model.length >}} positions they disagree about whether
+the base helps or hurts. Nothing about the model or the sequence changed. The only
+difference is what you compared against.
+
+This is the general case, not a quirk of PWMs. "Important" in an attribution map
+means "important relative to a baseline," and the usual baselines are all-zeros,
+the uniform distribution over bases, the genomic background frequencies, or a set
+of dinucleotide-preserving shuffles of the input itself. Those are four different
+questions. The last one is now standard in the BPNet and ChromBPNet line of work,
+and for a good reason: it holds composition fixed, which is the same concern as
+[the negative set](02-negative-sets.qmd).
+
+::: {.callout-note collapse="true"}
+## The math
+
+Write the score of a one-hot input $X \in \{0,1\}^{L \times 4}$ under a PWM
+$W \in \mathbb{R}^{L \times 4}$ as
+
+$$s(X) = \sum_{i=1}^{L} \sum_{b \in \{A,C,G,T\}} W_{ib} X_{ib}.$$
+
+Then $\partial s / \partial X_{ib} = W_{ib}$, which is the saliency map and does not
+involve $X$. Gradient times input at the base $b_i$ actually present is
+$W_{i b_i}$.
+
+In-silico mutagenesis at position $i$ against a reference distribution $r$ over the
+three alternatives is
+
+$$\mathrm{ISM}_i = W_{i b_i} - \sum_{b \neq b_i} r_b W_{ib},$$
+
+so the uniform-over-alternatives reference gives
+$W_{i b_i} - \tfrac{1}{3}\sum_{b \neq b_i} W_{ib}$ and the worst-case reference
+gives $W_{i b_i} - \max_{b \neq b_i} W_{ib}$. The script checks the first identity
+against brute-force substitution and re-scoring; they agree to
+{{< val reading_attribution.identity_max_abs_error fmt="%.1e" >}}, which is machine
+precision.
+
+The general version is the same statement. Integrated gradients attribute
+$s(X) - s(X^{0})$ along a path from a baseline $X^0$ to $X$; DeepLIFT attributes the
+same difference by a chain rule on reference activations. Both are differences
+*from something*. Set $X^0$ to the all-zero input and you are asking what the
+sequence contributes relative to nothing, which is not a sequence; set it to a
+dinucleotide shuffle and you are asking what it contributes relative to sequence of
+the same composition. Neither is wrong. They are not the same number.
+:::
+
+## Why a beautiful motif can still be an artifact
+
+A model trained on peaks against a poorly chosen background learns whatever
+separated them. Attribution then faithfully reports what the model learned, which
+is the artifact. The map is correct and the conclusion is wrong, and nothing inside
+the attribution pipeline can tell you which case you are in.
+
+There is also a noise source that is specific to how networks handle one-hot DNA.
+Majdandzic, Rajesh and Koo showed that because one-hot inputs live on a simplex —
+the four values at each position sum to one — gradients have a component pointing
+off that simplex, which carries no meaning for a real sequence and shows up in the
+attribution map as importance scattered across bases that should be irrelevant.
+They found it across several published genomic networks and gave a correction for
+it. If a paper's attribution maps are visually noisy away from the motif, that is a
+candidate explanation, and the correction is cheap.
+
+Novakovsky and colleagues review the broader family of these methods and are worth
+reading before you referee any paper that makes an interpretation claim; their
+framing is that each method carries assumptions, and that the assumptions are
+usually left unstated.
+
+## What would make it convincing
+
+Attribution is a hypothesis generator. These are the things that turn one of its
+hypotheses into a result.
+
+**Recovery of something already known.** If the model was trained on CTCF data and
+the attribution maps contain the CTCF motif, and the paper shows the match to
+JASPAR with a TOMTOM *q*-value, that is a real check. It is also a weak one: a
+model that recovers a known motif has shown it is not broken, not that its novel
+findings are right.
+
+**Agreement across methods.** Run saliency, gradient times input, DeepLIFT with
+shuffled references, and in-silico mutagenesis, and show that they agree on the
+positions they call important. They do not have to agree on magnitudes. Where a
+paper reports only one method, ask why that one.
+
+**Agreement across seeds.** Train the model several times from different random
+initializations and show the attribution maps are the same. This is the single
+most informative check and it is the one most often missing. Two seeds that
+produce different motifs mean the motif was a property of the fit, not of the data.
+
+**Agreement across folds.** The motif should appear when a different set of
+chromosomes is held out. If it only appears in one fold, it is a feature of that
+fold.
+
+**An experiment.** The BPNet work did not rest on its attribution maps: the
+syntax rules it extracted were tested with CRISPR-induced point mutations.
+Perturbation is what moves an attribution claim from "the model uses this" to
+"the cell uses this," and no amount of methodological care inside the model
+substitutes for it.
+
+## The honest phrasing
+
+Most of the time, the fix to an over-claiming interpretation section is a sentence,
+not an experiment. "The model's predictions depend on these bases" is supported by
+an attribution map. "These bases drive binding" is not. A review comment that asks
+for the first phrasing instead of the second is usually accepted without argument,
+because the authors know.
+
+## The papers behind this page
+
+Majdandzic A, Rajesh C, Koo PK. **Correcting gradient-based interpretations of deep
+neural networks for genomics.** *Genome Biology* 2023;24(1):109.
+PMID [37161475](https://pubmed.ncbi.nlm.nih.gov/37161475/).
+DOI [10.1186/s13059-023-02956-3](https://doi.org/10.1186/s13059-023-02956-3).
+
+Novakovsky G, Dexter N, Libbrecht MW, Wasserman WW, Mostafavi S. **Obtaining
+genetics insights from deep learning via explainable artificial intelligence.**
+*Nature Reviews Genetics* 2023;24(2):125-137.
+PMID [36192604](https://pubmed.ncbi.nlm.nih.gov/36192604/).
+DOI [10.1038/s41576-022-00532-2](https://doi.org/10.1038/s41576-022-00532-2).
+
+Avsec Ž, Weilert M, Shrikumar A, Krueger S, Alexandari A, Dalal K, Fropf R,
+McAnany C, Gagneur J, Kundaje A, Zeitlinger J. **Base-resolution models of
+transcription-factor binding reveal soft motif syntax.** *Nature Genetics*
+2021;53(3):354-366.
+PMID [33603233](https://pubmed.ncbi.nlm.nih.gov/33603233/).
+DOI [10.1038/s41588-021-00782-6](https://doi.org/10.1038/s41588-021-00782-6).
+The CRISPR validation of the extracted syntax is in this paper.
+
+Citations verified against PubMed.
+
+## Where this shows up
+
+- [DeepLIFT and TF-MoDISco](../atlas/deeplift-modisco.qmd) for how the maps are made and clustered.
+- [BPNet](../atlas/bpnet.qmd) for attribution done with the follow-up attached.
+- [Position weight matrices](../foundations/04-pwm.qmd) for the object every attribution logo is imitating.
+- [Negative sets](02-negative-sets.qmd), because the training distribution is what attribution describes.
+
+::: {.callout-tip collapse="true"}
+## How the numbers on this page were computed
+
+`_scripts/fig_reading_attribution.py`. It reads the cached JASPAR record for
+{{< val reading_attribution.model.matrix_id >}}, scans a 20 kb window of
+`chr8_course.fa.gz` from the Snakemake course data on both strands, takes the best
+hit, and computes all four attributions on it. In-silico mutagenesis is done the
+long way, by substituting and re-scoring, then checked against the closed form.
+Outputs: `_generated/reading_attribution.json` and
+`_generated/reading_attribution.svg`.
+:::

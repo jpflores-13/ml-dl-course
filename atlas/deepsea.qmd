@@ -1,0 +1,301 @@
+---
+title: "DeepSEA"
+subtitle: "Atlas: the first wave"
+description: A multi-task convolutional network that predicts 919 chromatin features from 1 kb of sequence, and scores noncoding variants by the difference between alleles.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What changes when you stop choosing sequence features and let convolutions learn them.
+- Why predicting 919 things at once beats predicting one thing 919 times.
+- How a model trained only on the reference genome scores a variant it never saw.
+- The accuracy figures it actually reported, and against what baseline.
+:::
+
+DeepSEA and Basset arrived within a year of each other and made the same
+argument from different data. DeepSEA is first in the lineage here because it
+is the one remembered for variant effect prediction, and because its framing,
+sequence in and many chromatin features out, is the template almost everything
+after it follows.
+
+## The question it was built to answer
+
+Most trait-associated variants from genome-wide association studies are
+noncoding, and in 2015 almost none had a mechanism. The standard move was to
+ask whether a variant overlapped an annotation: a DNase peak, a ChIP-seq peak, a
+conserved base. That tells you the neighborhood is regulatory. It does not tell
+you that this particular base matters, and it cannot tell you anything about a
+variant that creates a site where the reference genome has none, because no
+experiment was ever done on a genome carrying that allele.
+
+Zhou and Troyanskaya asked for something stronger: a model that takes sequence
+alone and predicts chromatin state with enough resolution that changing one base
+changes the prediction. If you have that, variant effect prediction is a
+subtraction.
+
+## Input and output
+
+```{=html}
+<svg viewBox="0 0 700 330" role="img" aria-labelledby="deepsea-io-title deepsea-io-desc" style="width:100%;height:auto">
+  <title id="deepsea-io-title">DeepSEA maps 1000 base pairs of sequence to 919 chromatin feature probabilities</title>
+  <desc id="deepsea-io-desc">A 1000 by 4 one-hot encoded sequence, centered on a 200 base pair labeled bin with 400 base pairs of flanking context on each side, passes through three convolution and pooling layers with 320, 480 and 960 kernels, then a fully connected layer, then a sigmoid output layer of 919 units split into 125 DNase features, 690 transcription factor features and 104 histone mark features.</desc>
+  <style>
+    .dl { fill: currentColor; font-size: 11px; font-family: inherit; }
+    .dl-sm { fill: currentColor; font-size: 9.5px; font-family: inherit; opacity: 0.78; }
+    .dl-b { fill: currentColor; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .dbox { fill: none; stroke: currentColor; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="dsArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- input bar: 1000 bp with 200 bp center -->
+  <text class="dl-b" x="0" y="14">Input: 1,000 bp as a 1,000 x 4 one-hot matrix</text>
+  <g transform="translate(0,24)">
+    <rect x="0"   y="0" width="128" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <rect x="128" y="0" width="64"  height="26" rx="3" fill="var(--ok-blue, #0072B2)"/>
+    <rect x="192" y="0" width="128" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <text class="dl-sm" x="20"  y="44">400 bp flank</text>
+    <text class="dl-sm" x="131" y="44">200 bp bin</text>
+    <text class="dl-sm" x="212" y="44">400 bp flank</text>
+    <text class="dl-sm" x="131" y="57">(labeled)</text>
+  </g>
+  <text class="dl-sm" x="0" y="96">Labels: a feature is 1 if more than half the 200 bp bin falls in its peak region.</text>
+
+  <!-- arrow down -->
+  <path d="M160 104 L160 124" stroke="currentColor" stroke-width="1" marker-end="url(#dsArrow)"/>
+
+  <!-- conv stack -->
+  <g transform="translate(0,128)">
+    <rect class="dbox" x="0" y="0" width="150" height="26" rx="3"/>
+    <text class="dl" x="8" y="18">conv 320 kernels + pool</text>
+    <rect class="dbox" x="0" y="34" width="150" height="26" rx="3"/>
+    <text class="dl" x="8" y="52">conv 480 kernels + pool</text>
+    <rect class="dbox" x="0" y="68" width="150" height="26" rx="3"/>
+    <text class="dl" x="8" y="86">conv 960 kernels</text>
+    <rect class="dbox" x="0" y="102" width="150" height="26" rx="3"/>
+    <text class="dl" x="8" y="120">fully connected</text>
+    <text class="dl-sm" x="158" y="18">first-layer kernels act as PWMs</text>
+    <text class="dl-sm" x="158" y="52">higher layers combine them</text>
+    <text class="dl-sm" x="158" y="86">larger spatial scale</text>
+    <text class="dl-sm" x="158" y="120">sees the whole 1,000 bp at once</text>
+  </g>
+
+  <path d="M75 262 L75 280" stroke="currentColor" stroke-width="1" marker-end="url(#dsArrow)"/>
+
+  <!-- output -->
+  <g transform="translate(0,284)">
+    <text class="dl-b" x="0" y="12">Output: 919 sigmoid probabilities, one per chromatin feature</text>
+    <rect x="0"   y="20" width="54"  height="18" rx="3" fill="var(--ok-green, #009E73)"/>
+    <rect x="58"  y="20" width="298" height="18" rx="3" fill="var(--ok-orange, #E69F00)"/>
+    <rect x="360" y="20" width="45"  height="18" rx="3" fill="var(--ok-vermillion, #D55E00)"/>
+    <text class="dl-sm" x="0"   y="-2">  </text>
+  </g>
+  <text class="dl-sm" x="0"   y="322">125 DNase</text>
+  <text class="dl-sm" x="62"  y="322">690 transcription factor profiles (160 TFs)</text>
+  <text class="dl-sm" x="364" y="322">104 histone</text>
+
+  <!-- variant branch -->
+  <g transform="translate(430,128)">
+    <rect class="dbox" x="0" y="0" width="256" height="128" rx="4" stroke-dasharray="4 3"/>
+    <text class="dl-b" x="10" y="20">Scoring a variant</text>
+    <text class="dl-sm" x="10" y="40">1. take the 1,000 bp centered on it</text>
+    <text class="dl-sm" x="10" y="56">2. build the reference and alternate copies</text>
+    <text class="dl-sm" x="10" y="72">3. run both through the same network</text>
+    <text class="dl-sm" x="10" y="88">4. take |P(ref) - P(alt)| and the log odds ratio</text>
+    <text class="dl-sm" x="10" y="108">for all 919 features, forward and reverse strand</text>
+  </g>
+  <path d="M200 176 L426 176" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#dsArrow)"/>
+</svg>
+```
+
+## The one architectural idea
+
+Let the convolutions learn the motifs, and share them across every task.
+
+The first point is the spine of this whole guide. A first-layer convolution
+kernel on one-hot DNA is a position weight matrix, and convolving it along the
+sequence is exactly PWM scanning with step size 1. The paper says this in those
+words. The difference from
+[traditional motif analysis](../foundations/04-pwm.qmd) is that the matrix
+entries are learned by gradient descent against the prediction task instead of
+counted from an alignment of known sites. Higher convolution layers are then
+PWMs over the previous layer's output, which is how combinations and spacings
+get represented.
+
+The second point is multi-task learning. All 919 output units read from the same
+fully connected layer. A sequence feature that is useful for recognizing one
+factor's binding is immediately available to the predictor for a factor that
+physically interacts with it. That sharing is both why the model is efficient
+and why it is accurate on features with few positive examples.
+
+The third is context. Earlier sequence-based binding models worked on small
+windows around the site itself. DeepSEA labels a 200 bp bin but feeds the
+network 1,000 bp, with 400 bp of flank on each side, and the paper reports that
+increasing the context to 1 kb substantially improved performance. The
+multilayer structure is what makes a 1 kb input tractable.
+
+[Convolutional networks](../deep/04-cnn.qmd) arrives at all of this from the
+PWM. [Transfer learning](../deep/09-transfer-learning.qmd) covers the multi-task
+idea more generally.
+
+::: {.callout-note collapse="true"}
+## The math
+
+The first convolution layer computes, at output position $i$ for kernel $k$,
+
+$$
+\mathrm{conv}(X)_{ik} \;=\; \mathrm{ReLU}\!\left(\sum_{m=0}^{M-1}\sum_{n=0}^{N-1} W^{k}_{mn} X_{i+m,\,n}\right),
+$$
+
+where $M$ is the window width and $N$ is the number of input channels, 4 for the
+first layer and the previous layer's kernel count above that. For the first
+layer this is a PWM score computed with a moving window of step size 1. Pooling
+takes the maximum over a window of adjacent outputs with a stride equal to the
+window size, which both shrinks the representation and lets the next layer work
+at a larger spatial scale.
+
+The output layer is a sigmoid over 919 units,
+$\mathrm{Sigmoid}(x) = 1/(1+e^{-x})$, and training minimizes the negative log
+likelihood summed over samples $s$ and chromatin features $t$,
+
+$$
+\mathrm{NLL} \;=\; -\sum_{s}\sum_{t} \log\!\left(Y^{s}_{t} f_t(X^{s}) + (1 - Y^{s}_{t})(1 - f_t(X^{s}))\right),
+$$
+
+plus $L_2$ regularization on the weights, an $L_1$ penalty on the final hidden
+layer's activations, and a norm constraint on each neuron's weights. Every one
+of the 919 terms in that sum backpropagates into the same shared convolution
+kernels. That is the multi-task idea written out: one representation, 919
+gradients.
+:::
+
+## Follow it with a small example
+
+Suppose you have a candidate variant, a C-to-T substitution, and the network's
+FOXA1-in-MCF-7 output gives $P(\text{ref}) = 0.12$ and
+$P(\text{alt}) = 0.47$.
+
+The absolute difference is $0.35$. The log odds ratio is
+
+$$
+\log_2 \frac{0.47}{0.53} - \log_2 \frac{0.12}{0.88} \;=\; -0.173 - (-2.874) \;=\; 2.70 ,
+$$
+
+so the model thinks the alternate allele raises the odds of FOXA1 binding by
+about $2^{2.70} \approx 6.5$-fold. Both numbers go into the feature vector,
+because the difference and the ratio carry different information: a shift from
+0.01 to 0.06 is a small difference and a large ratio.
+
+This is close to a real case from the paper. For the breast cancer risk SNP
+rs4784227, DeepSEA identified increased FOXA1 affinity as the strongest effect
+of the C-to-T change, and did so consistently across all five cell types for
+which it had a FOXA1 predictor.
+
+Notice what the model never saw. It was trained on the GRCh37 reference genome
+only, with no variant data. The allele-specific prediction comes entirely from
+having learned a function of sequence that is sensitive at single-base
+resolution.
+
+## What it got right
+
+Trained on 919 chromatin profiles from ENCODE and Roadmap, 690 transcription
+factor binding profiles covering 160 factors, 125 DNase profiles and 104
+histone mark profiles, restricted to the 521,636,200 bp (17% of the genome)
+bound by at least one measured factor, with chromosomes 8 and 9 held out for
+testing.
+
+On held-out sequence, the median area under the ROC curve was **0.958** for
+transcription factor binding, **0.923** for DNase hypersensitivity and
+**0.856** for histone modifications. Run on the same data, gkm-SVM reached a
+median AUC of **0.896** on the transcription factor task.
+
+The single-base sensitivity claim was tested on something independent of the
+training data: 57,407 allelically imbalanced SNPs from ENCODE digital genomic
+footprinting across 35 cell types, where one allele is read significantly more
+often than the other. DeepSEA predicted which allele was the more DNase
+sensitive one, and accuracy rose as the confidence threshold rose: for the 6,726
+variants where the predicted probability difference exceeded 0.1, accuracy was
+above **95%**.
+
+Finally, boosted logistic regression on the 919 predicted chromatin effects plus
+four evolutionary conservation scores outperformed CADD, GWAVA and FunSeq2 at
+prioritizing HGMD regulatory mutations, GRASP eQTLs and GWAS Catalog SNPs,
+across several negative sets at different distances from the positives. It did
+so using no annotation information beyond sequence, where the methods it was
+compared against all used chromatin and genomic annotations as inputs. The model
+also prioritized HGMD indels without ever having been trained on indels.
+
+## What it cannot do
+
+The output is at the resolution of a 200 bp bin, and the labels are binary peak
+calls. The model tells you whether a region looks like a peak, not what the
+signal looks like within it. Everything later in this lineage moves toward
+quantitative, finer-resolution output for exactly this reason.
+
+The reach is 1 kb. A promoter and the enhancer that drives it are usually much
+further apart than that, so a model with this context cannot represent the
+relationship at all. [Basenji](basenji.qmd) and [Enformer](enformer.qmd) are the
+two steps taken to fix this.
+
+Training was restricted to the 17% of the genome bound by at least one measured
+factor. That is a defensible choice, it concentrates the training signal, but it
+means the held-out performance figures describe a regulatory-information-rich
+slice rather than the genome. The variant analyses were not restricted that way.
+
+The accuracy numbers are auROC, and the paper reports them on test sets built
+from that enriched region. On a genuinely genome-scale problem where the
+positives are a tiny minority, auROC flatters a model; see
+[evaluation](../foundations/09-evaluation.qmd) for why, and
+[leakage](../reading/01-leakage.qmd) for the chromosome-split question. DeepSEA
+did split by chromosome, which was not universal practice at the time.
+
+And the usual caution about reading a filter as a mechanism applies. In silico
+saturation mutagenesis tells you which bases the model's prediction depends on.
+That is a statement about the model. See
+[attribution limits](../reading/03-attribution-limits.qmd).
+
+## Using it today
+
+The original DeepSEA was Torch7 and is largely of historical interest now. Two
+things from the same lab are what you would actually reach for.
+
+**Selene**, at
+[github.com/FunctionLab/selene](https://github.com/FunctionLab/selene), is a
+PyTorch library for training and applying sequence-based models of this type,
+and it ships a DeepSEA architecture. It is the maintained path for building a
+DeepSEA-style model on your own data.
+
+**Sei**, at
+[github.com/FunctionLab/sei-framework](https://github.com/FunctionLab/sei-framework),
+is the later and much larger successor from the same group, predicting
+thousands of chromatin profiles rather than 919.
+
+Pretrained models of this family are also packaged in
+[Kipoi](https://github.com/kipoi/kipoi), which is the least painful way to get
+predictions out of a published model without reconstructing its training
+environment.
+
+Compute: the original was trained on a single Tesla K20m GPU, which tells you
+the scale. Inference on a list of variants is cheap and runs on CPU. Training
+from scratch needs a GPU, but a small one.
+
+## The paper
+
+Zhou J, Troyanskaya OG. **Predicting effects of noncoding variants with deep
+learning-based sequence model.** *Nature Methods* 2015;12(10):931-934.
+PMID [26301843](https://pubmed.ncbi.nlm.nih.gov/26301843/),
+doi [10.1038/nmeth.3547](https://doi.org/10.1038/nmeth.3547).
+
+## Where this shows up
+
+- [Convolutional networks](../deep/04-cnn.qmd), where the first-layer-filter-as-PWM
+  equivalence is built up from scratch.
+- [Position weight matrices](../foundations/04-pwm.qmd), the thing the filters
+  replace.
+- [gkm-SVM](gkmsvm.qmd), the baseline it was measured against.
+- [Basset](basset.qmd), the parallel model that showed the learned filters
+  really do recover known motifs.

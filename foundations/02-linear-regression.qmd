@@ -1,0 +1,165 @@
+---
+title: "Linear regression"
+subtitle: "Foundations 2"
+description: Least squares worked by hand on five points, what a coefficient means, and why R-squared flatters the fit.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Least squares done by hand on five points, with every number shown.
+- What a residual is and why squaring it is a choice, not a law.
+- What a coefficient means, and the three ways that meaning goes wrong.
+- Why R-squared is the most over-read number in a genomics figure.
+:::
+
+## Five points
+
+Take five promoters. For each one you have an accessibility measurement, in whatever units your
+ATAC pipeline reports, and the log2 expression of the nearest gene. These five pairs are a
+teaching example: the numbers are invented, chosen so the arithmetic comes out clean.
+
+| promoter accessibility ($x$) | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| log2 expression ($y$) | 2 | 4 | 5 | 4 | 7 |
+
+You want a straight line through them. A line is two numbers: where it starts and how steep it is.
+Every choice of those two numbers gives a different line, and most of them are bad. You need a
+rule for which one is best.
+
+## The rule: make the vertical gaps small
+
+For a given line, each point sits some distance above or below it. That vertical gap is the
+**residual**: what the data did, minus what the line said. Add up the residuals and they cancel.
+Add up their absolute values and the arithmetic gets awkward. Square them first and the arithmetic
+becomes a two-line calculation with one answer.
+
+So: the best line is the one that minimizes the sum of squared residuals. That is all least
+squares means.
+
+Squaring is a choice with a consequence. A point twice as far off contributes four times as much,
+so one bad point moves the line more than four slightly-off points do. In genomics that point is
+usually a real outlier with a real cause, such as a promoter with two genes nearby, and the line
+will chase it.
+
+## Working it out
+
+Center the data first and the slope falls out. The mean of $x$ is 3. The mean of $y$ is 4.4.
+
+| $x$ | $y$ | $x-\bar{x}$ | $y-\bar{y}$ | product | $(x-\bar{x})^2$ |
+|---|---|---|---|---|---|
+| 1 | 2 | -2 | -2.4 | 4.8 | 4 |
+| 2 | 4 | -1 | -0.4 | 0.4 | 1 |
+| 3 | 5 | 0 | 0.6 | 0.0 | 0 |
+| 4 | 4 | 1 | -0.4 | -0.4 | 1 |
+| 5 | 7 | 2 | 2.6 | 5.2 | 4 |
+| | | | **sum** | **10.0** | **10** |
+
+The slope is the product column over the squares column: $10.0 / 10 = 1.0$. The line has to pass
+through the point of means, so the intercept is $4.4 - 1.0 \times 3 = 1.4$.
+
+$$\hat{y} = 1.4 + 1.0\,x$$
+
+Now the residuals. Fitted values are 2.4, 3.4, 4.4, 5.4, 6.4; subtract those from the data and you
+get -0.4, +0.6, +0.6, -1.4, +0.6. They sum to zero, which they always do when the model has an
+intercept. The sum of their squares is 3.2.
+
+![Five promoters, a fitted line through them, and the five residuals drawn as vertical drops from each point to the line. The fourth point sits 1.4 units below the line, the largest gap; the others are within 0.6.](../_generated/foundations_linreg_fit.svg){fig-alt="Scatter plot of five points with a fitted straight line and vertical residual segments. The line is y = 1.4 + 1.0x. Four residuals are small, one is large and negative."}
+
+::: {.callout-note collapse="true"}
+## The math
+
+With one feature, minimizing $\sum_i (y_i - \beta_0 - \beta_1 x_i)^2$ gives
+
+$$\hat{\beta}_1 = \frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\bar{x})^2}, \qquad
+\hat{\beta}_0 = \bar{y} - \hat{\beta}_1\bar{x}$$
+
+With many features, stack them into a matrix $X$ with a column of ones for the intercept:
+
+$$\hat{\beta} = (X^\top X)^{-1} X^\top y$$
+
+The inverse exists only if no column of $X$ is a combination of the others. Two features that
+measure nearly the same thing make $X^\top X$ nearly singular, the inverse blows up, and the
+coefficients go with it. [Page 5](05-regularization.qmd) shows coefficients reaching 110 on
+twelve correlated features, and what a penalty does about it.
+:::
+
+## What a coefficient actually means
+
+The slope here is 1.0. The claim it supports is narrow and worth stating exactly:
+
+> In this dataset, comparing promoters that differ by one unit of accessibility, the typical
+> difference in log2 expression is 1.0.
+
+Note what the sentence does not say. It does not say that raising accessibility at one promoter by
+one unit raises its expression by 1.0. That is a causal claim about an intervention, and nothing
+in the five points speaks to it.
+
+Three ways the meaning slips in practice.
+
+**Units.** A coefficient is per unit of the feature. Change the units and the number changes, with
+no change in the biology. Two papers reporting different coefficients for the same effect are often
+reporting the same effect in different units.
+
+**Other features.** With more than one feature, each coefficient is the effect of that feature
+holding the others fixed. If two features are correlated, holding one fixed while moving the other
+may describe no promoter that exists.
+
+**Direction.** The sign is the sign in your data. Accessibility and expression are both downstream
+of whatever the cell is doing; the arrow between them is not in the fit.
+
+## R-squared, and why it flatters
+
+R-squared compares your line to the laziest possible model: the horizontal line at $\bar{y}$. Total
+squared error of that lazy model is 13.2. Your line's squared error is 3.2. So the line removed
+$1 - 3.2/13.2 = 0.758$ of the squared error.
+
+![The same five points twice. On the left, a flat line at the mean with large vertical gaps summing to 13.2 in squared error. On the right, the fitted line with smaller gaps summing to 3.2.](../_generated/foundations_linreg_r2.svg){fig-alt="Two panels comparing a horizontal mean line against the fitted regression line on the same five points, with residual segments drawn in both. Squared error falls from 13.2 to 3.2."}
+
+An R-squared of 0.76 sounds like a strong result. Four things keep it from being one.
+
+It always goes up when you add a feature. Add a column of anything, useful or not, and R-squared
+rises. The fit cannot get worse, because the old fit is still available to the model.
+
+It says nothing about whether the line is the right shape. A clearly curved relationship can reach
+a high R-squared while being wrong everywhere.
+
+With five points, two parameters and one large residual, the number is not stable. Drop the fourth
+point and it changes a lot. Bootstrap it before you believe the second digit.
+
+And the correlation between $x$ and $y$ here is 0.87, whose square is the same 0.758. For a single
+feature with an intercept, R-squared is just the squared correlation, with no extra information in it.
+
+## The genomics version
+
+The textbook use of this is predicting expression from a handful of measured features: promoter
+accessibility, a histone mark or two, CpG density, the distance to the nearest enhancer. Those
+models, fitted on real data, explain a useful share of the variation and leave a larger share
+unexplained, which tells you the features carry real information and that most of the story sits
+somewhere they cannot see.
+
+The point of the exercise is not the accuracy. It is that every term in the model is something you
+measured and can name, so the coefficients are readable. That readability is what you trade away
+when you move to sequence models. A CNN on raw sequence will beat this model and will not hand
+you a table of named effects; getting something interpretable back out is the whole subject of
+[attribution](../reading/03-attribution-limits.qmd).
+
+```r
+#| eval: false
+# the same fit, in R
+promoters <- data.frame(
+  atac = c(1, 2, 3, 4, 5),
+  expr = c(2, 4, 5, 4, 7)
+)
+
+fit <- promoters |> lm(expr ~ atac, data = _)
+coef(fit)       # (Intercept) 1.4, atac 1.0
+residuals(fit)  # -0.4, 0.6, 0.6, -1.4, 0.6
+summary(fit)$r.squared  # 0.7576
+```
+
+## Where this shows up
+
+- [Logistic regression](03-logistic-regression.qmd), the same linear core with a yes-or-no answer.
+- [Regularization](05-regularization.qmd), for when you have more features than you can trust.
+- [Generalized linear models](06-glms.qmd), for when the thing you are predicting is a count.

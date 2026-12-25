@@ -1,0 +1,93 @@
+{
+ "n_pos": 100,
+ "n_neg": 10000,
+ "ratio": "1:100",
+ "shift_sd": 2.0,
+ "auroc": 0.9216,
+ "auprc": 0.2721,
+ "pr_baseline": 0.0099,
+ "auprc_over_baseline": 27.49,
+ "balanced": {
+  "n_pos": 100,
+  "n_neg": 100,
+  "auroc": 0.9218,
+  "auprc": 0.9238,
+  "pr_baseline": 0.5
+ },
+ "at_threshold": {
+  "threshold": 2.0,
+  "tp": 50,
+  "fp": 228,
+  "fn": 50,
+  "tn": 9772,
+  "precision": 0.1799,
+  "recall": 0.5,
+  "specificity": 0.9772,
+  "fpr": 0.0228,
+  "f1": 0.2646,
+  "accuracy": 0.9725,
+  "mcc": 0.2888
+ },
+ "all_negative_accuracy": 0.9901,
+ "at_recall_50": {
+  "recall": 0.5,
+  "precision": 0.1761,
+  "false_positives_per_true": 4.7
+ },
+ "testing": {
+  "n_tests": 10100,
+  "raw_p05_hits": 564,
+  "raw_p05_true_hits": 64,
+  "raw_p05_false_hits": 500,
+  "expected_false_at_p05": 500.0,
+  "bonferroni_threshold": 4.95e-06,
+  "bonferroni_hits": 1,
+  "bonferroni_true_hits": 1,
+  "bh_q05_hits": 1,
+  "bh_q05_true_hits": 1,
+  "bh_q05_false_hits": 0,
+  "bh_q05_observed_fdr": 0.0
+ },
+ "calibration": {
+  "fit_on": "balanced sample (100 positives, 100 negatives)",
+  "applied_to": "the 1:100 set",
+  "bin_predicted": [
+   0.0392,
+   0.1451,
+   0.2468,
+   0.3476,
+   0.4481,
+   0.5484,
+   0.6487,
+   0.7487,
+   0.8484,
+   0.9441
+  ],
+  "bin_observed": [
+   0.0005,
+   0.0012,
+   0.0029,
+   0.0053,
+   0.0086,
+   0.0127,
+   0.0178,
+   0.033,
+   0.0609,
+   0.2216
+  ],
+  "bin_n": [
+   4340,
+   1705,
+   1051,
+   752,
+   581,
+   472,
+   393,
+   333,
+   279,
+   194
+  ],
+  "mean_predicted": 0.2358,
+  "mean_observed": 0.0099
+ }
+}

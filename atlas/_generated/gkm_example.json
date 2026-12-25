@@ -1,0 +1,13 @@
+{
+  "l": 6,
+  "k": 4,
+  "word_a": "ACGTGA",
+  "word_b": "ACGTCA",
+  "mismatches_between_words": 1,
+  "position_sets": 15,
+  "features_per_word": 15,
+  "shared_features": 5,
+  "distinct_gapped_kmers_total": 3840,
+  "distinct_lmers_total": 4096,
+  "exact_kmer_shared": 0
+}

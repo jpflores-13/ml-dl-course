@@ -1,0 +1,250 @@
+---
+title: "Evaluation"
+subtitle: "Foundations 9"
+description: Confusion matrices, precision and recall, auROC against auPRC worked on a 1:100 example, calibration, and what FDR control does when you test everything everywhere.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The confusion matrix, and the four numbers worth computing from it.
+- auROC and auPRC on the same 1:100 example, where one looks fine and the other collapses.
+- What calibration is, and why a model trained on matched negatives is not calibrated.
+- What multiple testing costs when every window in the genome is a test.
+:::
+
+## Four cells
+
+A binary prediction has four outcomes, and every metric on this page is a ratio of some of them.
+
+|  | actually positive | actually negative |
+|---|---|---|
+| **called positive** | true positive (TP) | false positive (FP) |
+| **called negative** | false negative (FN) | true negative (TN) |
+
+From these: **recall** (also sensitivity, also the true positive rate) is TP/(TP+FN), the fraction of
+real positives you found. **Precision** (also positive predictive value) is TP/(TP+FP), the fraction of
+your calls that were right. **Specificity** is TN/(TN+FP), the fraction of real negatives you correctly
+left alone.
+
+Recall and precision answer different questions, and in genomics the difference is the whole story.
+Recall asks how much of the biology you captured. Precision asks how much of your list is worth
+pipetting.
+
+Accuracy, (TP+TN)/all, is the metric to distrust first. With 1% positives, calling everything negative
+gives 99% accuracy. The number in the example below makes this concrete.
+
+## A 1:100 example, worked
+
+One hundred bound sites and ten thousand unbound windows: a ratio of 1 to 100, which is generous
+compared to a real genome-wide scan. Each window gets a score from a classifier. This is a teaching
+example, and the scores are deterministic by construction: the positives are the evenly spaced
+quantiles of a normal distribution centered two standard deviations above the negatives, so there are
+no random draws anywhere and the numbers below reproduce exactly.
+
+![Score distributions for the two classes on a log count axis. The ten thousand negatives form a broad bell centered at zero; the hundred positives form a much smaller bell centered two units higher, overlapping the right tail of the negatives. A vertical line marks the threshold at two.](../_generated/foundations_eval_scores.svg){fig-alt="Histogram of model scores for 10,000 negatives and 100 positives on a log-scaled count axis, with a threshold line at score 2."}
+
+Put the threshold at 2.0 and count the four cells:
+
+|  | actually bound | actually unbound |
+|---|---|---|
+| **called bound** | 50 | 228 |
+| **called unbound** | 50 | 9,772 |
+
+Now the metrics, from those four numbers.
+
+| metric | value |
+|---|---|
+| recall | 0.500 |
+| specificity | 0.977 |
+| false positive rate | 0.023 |
+| precision | 0.180 |
+| F1 | 0.265 |
+| MCC | 0.289 |
+| accuracy | 0.973 |
+| accuracy of calling everything unbound | 0.990 |
+
+Read the last two rows together. The classifier's accuracy, 0.973, is *worse* than the accuracy of a
+model that makes no predictions at all, 0.990. Accuracy is not measuring anything you want.
+
+Read the specificity and the precision together, because this is the trap. A specificity of 0.977
+sounds like a model that rarely makes mistakes on negatives. It is. But 2.3% of ten thousand negatives
+is 228 false positives, against 50 true positives, so 82% of your called sites are wrong. Specificity
+divides by the number of negatives, which is huge; precision divides by the number of calls, which is
+not. The same model, the same threshold, two very different impressions.
+
+**F1** is the harmonic mean of precision and recall, 0.265 here. It ignores true negatives entirely,
+which is both its virtue on imbalanced data and its limit.
+
+**MCC**, the Matthews correlation coefficient, uses all four cells and behaves like a correlation
+between prediction and truth, running from -1 to +1 with 0 at chance. It is 0.289 here, which is the
+honest summary of a model that doubles your hit rate over nothing while still being wrong most of the
+time. Chicco and Jurman make the case for preferring it to accuracy and F1 in binary evaluation, with
+worked cases where the other two mislead (Chicco & Jurman 2020).
+
+## auROC and auPRC on the same scores
+
+Both curves sweep the threshold from one end to the other and plot two of the metrics against each
+other. They differ in which two.
+
+The **ROC curve** plots recall against the false positive rate. The area under it, auROC, is the
+probability that a random positive scores above a random negative. Chance is 0.5.
+
+The **precision-recall curve** plots precision against recall. The area under it, auPRC, has no fixed
+chance level: a random classifier sits at the fraction of examples that are positive, which here is
+100/10,100 = 0.0099.
+
+On the scores above:
+
+| | auROC | auPRC | chance auPRC |
+|---|---|---|---|
+| 1:100 (100 positives, 10,000 negatives) | 0.922 | 0.272 | 0.0099 |
+| balanced (100 positives, 100 negatives) | 0.922 | 0.924 | 0.5 |
+
+The second row is the same classifier, scored on a balanced sample from the identical distributions.
+The auROC does not move: 0.922 against 0.922. The auPRC moves from 0.924 to 0.272.
+
+![Two panels from the same scores. The ROC curve rises steeply and sits well above the diagonal, with an area of 0.92. The precision-recall curve starts high at low recall and falls away toward the chance line at 0.01, with an area of 0.27.](../_generated/foundations_eval_roc_pr.svg){fig-alt="ROC curve with auROC 0.92 next to a precision-recall curve with auPRC 0.27 and a chance line at 0.0099, computed from the same scores."}
+
+That is the entire lesson of this page. auROC is insensitive to class balance, because both of its axes
+are normalized within a class. On an imbalanced problem that insensitivity is a defect: it reports the
+same 0.92 whether false positives are rare in absolute terms or overwhelming. auPRC does see the
+imbalance, because precision has the number of false positives in its denominator.
+
+To be fair to auPRC, it has to be read against its own baseline, and 0.272 against a chance level of
+0.0099 is a real signal: twenty-seven times chance. Both facts are true. The model carries genuine
+information, and the list it produces is mostly wrong. At the threshold that recovers half the real
+sites, precision is 0.176, which is 4.7 false positives for every true one.
+
+Saito and Rehmsmeier made this argument with worked examples and concluded that the precision-recall
+plot is more informative than the ROC plot for imbalanced data (Saito & Rehmsmeier 2015). Report both,
+report the positive fraction next to the auPRC, and treat any genomics paper that reports only auROC on
+a rare-event problem as having left out the number that matters.
+
+::: {.callout-note collapse="true"}
+## The math
+
+auROC is the Wilcoxon-Mann-Whitney statistic: for scores $s$,
+
+$$\text{auROC} = \Pr\left(s_{\text{pos}} > s_{\text{neg}}\right)$$
+
+estimated by counting the pairs. Average precision, the usual estimator of auPRC, is a sum over the
+recall steps,
+
+$$\text{AP} = \sum_n (R_n - R_{n-1}) P_n$$
+
+which avoids the interpolation artifacts of trapezoidal area under a PR curve.
+
+MCC is the Pearson correlation between the binary prediction and the binary truth:
+
+$$\text{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}$$
+
+Under relabeling of which class is positive, auROC and MCC are symmetric; precision, recall and F1 are
+not.
+:::
+
+## Calibration
+
+A score is not a probability. A **calibrated** model is one where, among the examples it gives 0.3,
+about 30% are positive. Ranking and calibration are different properties: a model can rank perfectly
+and be badly calibrated, which matters as soon as anyone downstream treats the output as a probability
+and thresholds it, or feeds it to a model that assumes probabilities.
+
+The usual genomics failure is structural. Train on balanced data, matched positives and negatives,
+because that is what a classifier wants. Then apply it genome-wide, where positives are rare. The
+model's idea of the base rate came from its training set, so every probability it reports is inflated.
+In the example above, the same scores turned into probabilities by a logistic fit on the balanced
+sample and then applied to the 1:100 set give a mean predicted probability of 0.236 where the observed
+fraction positive is 0.0099.
+
+![A calibration plot. The diagonal marks perfect calibration. The model's curve runs far below it: in the bin where it predicts about 0.45, the observed fraction bound is 0.009, and even in the top bin, predicting about 0.94, the observed fraction is 0.22.](../_generated/foundations_eval_calibration.svg){fig-alt="Calibration curve showing observed fraction positive far below predicted probability across all ten bins, for a model trained on balanced data and applied to a 1:100 set."}
+
+The fix is not complicated, and it is routinely skipped: recalibrate on data with the real class
+balance, by fitting a one-parameter adjustment on a held-out set, or by adjusting the intercept for the
+known base rate. Check calibration with a plot like this one rather than with a single summary.
+
+## Multiple testing, because genomics tests everything
+
+A genome-wide analysis is not one test. It is a test per window, per gene, per peak, per variant, and
+the count of tests is what sets how many false positives you will see.
+
+Convert the same scores to one-sided p-values and count discoveries three ways over all 10,100
+windows:
+
+| rule | windows called | real sites among them | false positives |
+|---|---|---|---|
+| raw $p \le 0.05$ | 564 | 64 | 500 |
+| Bonferroni, $p \le 4.95\times10^{-6}$ | 1 | 1 | 0 |
+| Benjamini-Hochberg, $q \le 0.05$ | 1 | 1 | 0 |
+
+The first row is the problem stated as arithmetic. A threshold of 0.05 applied to ten thousand true
+nulls produces about five hundred false positives whatever your model does, and here it produces
+exactly the expected 500. The 564 calls contain 64 of the 100 real sites, so 89% of the list is noise.
+
+The second and third rows are two different corrections. **Bonferroni** divides the threshold by the
+number of tests and controls the probability of making even one false positive. It is the strict
+choice, and it is usually too strict for genomics.
+
+**Benjamini-Hochberg** controls the false discovery rate instead: the expected fraction of your
+discoveries that are false. Rank the p-values, compare each to a line that rises with rank, and take
+everything up to the last one that falls below. A q-value of 0.05 means you accept that about 5% of
+your discoveries will be wrong, which is usually the trade you want when the discoveries go to a bench
+for follow-up. Storey and Tibshirani's treatment introduced the q-value as a per-feature measure of
+significance in terms of the false discovery rate, which is the form most genomics software reports
+(Storey & Tibshirani 2003).
+
+Both corrections give one discovery on this example, and that is not a flaw in the correction. A
+two-standard-deviation separation is a weak effect, and across ten thousand tests a weak effect buys
+almost nothing. This is a thing to sit with before the next time a genome-wide analysis returns a
+disappointing number of hits: the hits are few because the effect is small and the tests are many, and
+the raw p-value column was never telling you otherwise.
+
+One more consequence, which is where this page connects back to [page 4](04-pwm.qmd). FIMO reports a
+q-value alongside its p-value for exactly this reason: a motif scan is a test at every position on both
+strands, and the p-value threshold alone does not account for how many positions you scanned.
+
+## What to report
+
+For a binary genomics classifier, the honest minimum is: the class balance, auROC and auPRC together,
+the auPRC chance level, precision and recall at the threshold you actually use, and the spread across
+chromosome folds. Add a calibration plot if anything downstream treats the output as a probability.
+
+Everything in that list is one line of code. The reason it is missing from papers is not difficulty.
+
+```r
+#| eval: false
+library(yardstick)
+
+# truth must be a factor with the positive class first
+metrics <- preds |>
+  metric_set(roc_auc, pr_auc, precision, recall, f_meas, mcc)(truth, estimate = .pred_class, .pred_bound)
+
+preds |> pr_curve(truth, .pred_bound) |> autoplot()
+preds |> cal_plot_breaks(truth, .pred_bound)   # probably::cal_plot_breaks
+```
+
+## References
+
+Every citation on this page was verified against PubMed.
+
+Storey JD, Tibshirani R. **Statistical significance for genomewide studies.** *Proceedings of the
+National Academy of Sciences* 2003;100(16):9440-9445.
+PMID [12883005](https://pubmed.ncbi.nlm.nih.gov/12883005/).
+DOI [10.1073/pnas.1530509100](https://doi.org/10.1073/pnas.1530509100).
+
+Saito T, Rehmsmeier M. **The precision-recall plot is more informative than the ROC plot when
+evaluating binary classifiers on imbalanced datasets.** *PLoS ONE* 2015;10(3):e0118432.
+PMID [25738806](https://pubmed.ncbi.nlm.nih.gov/25738806/).
+DOI [10.1371/journal.pone.0118432](https://doi.org/10.1371/journal.pone.0118432).
+
+Chicco D, Jurman G. **The advantages of the Matthews correlation coefficient (MCC) over F1 score and
+accuracy in binary classification evaluation.** *BMC Genomics* 2020;21(1):6.
+PMID [31898477](https://pubmed.ncbi.nlm.nih.gov/31898477/).
+DOI [10.1186/s12864-019-6413-7](https://doi.org/10.1186/s12864-019-6413-7).
+
+## Where this shows up
+
+- [Cross-validation](08-cross-validation.qmd), which has to be right before any of these numbers mean anything.
+- [Negative sets](../reading/02-negative-sets.qmd), where the class balance is a study-design choice.
+- [The referee checklist](../reading/05-referee-checklist.qmd), which is this page as a list of questions.
+- [DeepSEA](../atlas/deepsea.qmd), evaluated across hundreds of rare-event tasks at once.

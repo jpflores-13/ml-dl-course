@@ -1,0 +1,271 @@
+---
+title: "Why genomics leaks"
+subtitle: "Reading critically 1"
+description: The five ways a genomics train/test split lets the answer across, and a measurement of what each one is worth on real CTCF data.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The reason a random split is wrong in genomics and right in most other fields.
+- Five specific leaks: overlapping windows, the same peak twice, repeat families, same-chromosome validation, and preprocessing before the split.
+- A measurement, on real ENCODE peaks, of how much a leaky split is worth.
+- Why the size of the leak depends on the model, not only on the split.
+:::
+
+## The split is a claim about new data
+
+When you report held-out accuracy, you are making a claim: on data like this that
+the model has not seen, it performs like this. The word doing the work is *like*.
+A test set is only a test if it stands in for the data you actually want to
+predict on.
+
+In most machine learning, a random split gets you close enough. Photographs of
+cats are roughly independent of each other. Genomic windows are not. Two windows
+40 bp apart share 80% of their bases. Two copies of an Alu element 50 Mb apart
+share most of theirs. A peak and the peak called on the same locus in the
+replicate next door are the same event counted twice. Shuffle all of that and
+split it down the middle, and the test set is not new data. It is a photocopy.
+
+The whole of this part of the guide follows from that. [Cross-validation](../foundations/08-cross-validation.qmd)
+introduced the mechanics of grouped folds; this page is about the specific ways
+the grouping goes wrong in genomics, and what each one costs.
+
+## Five leaks
+
+**Overlapping windows.** Sequence models are trained on windows tiled along the
+genome, and the stride is usually smaller than the window. A 200 bp window with a
+25 bp stride means each window shares 87.5% of its sequence with its neighbor.
+Shuffle the windows and split, and almost every test window has a near-duplicate
+in training.
+
+```{=html}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 230" role="img" width="100%" aria-hidden="true">
+  <style>
+    .lbl { font-family: system-ui, sans-serif; font-size: 13px; fill: currentColor; }
+    .small { font-family: system-ui, sans-serif; font-size: 11.5px; fill: currentColor; opacity: 0.75; }
+  </style>
+  <!-- the locus -->
+  <line x1="40" y1="40" x2="660" y2="40" stroke="currentColor" stroke-width="2"/>
+  <text x="40" y="26" class="small">one CTCF peak, tiled</text>
+  <ellipse cx="350" cy="40" rx="70" ry="9" fill="var(--ok-green, #009e73)" fill-opacity="0.35"/>
+  <text x="350" y="62" class="small" text-anchor="middle">summit</text>
+
+  <!-- five tiles -->
+  <g>
+    <rect x="200" y="86" width="240" height="20" rx="3" fill="var(--ok-blue, #0072B2)"/>
+    <text x="452" y="101" class="lbl">window 1 &#8594; train</text>
+    <rect x="248" y="114" width="240" height="20" rx="3" fill="var(--ok-vermil, #d55e00)"/>
+    <text x="500" y="129" class="lbl">window 2 &#8594; test</text>
+    <rect x="296" y="142" width="240" height="20" rx="3" fill="var(--ok-blue, #0072B2)"/>
+    <text x="548" y="157" class="lbl">window 3 &#8594; train</text>
+  </g>
+
+  <!-- shared span -->
+  <line x1="296" y1="178" x2="440" y2="178" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="296" y1="172" x2="296" y2="184" stroke="currentColor" stroke-width="1.5"/>
+  <line x1="440" y1="172" x2="440" y2="184" stroke="currentColor" stroke-width="1.5"/>
+  <text x="368" y="200" class="small" text-anchor="middle">200 bp windows, 40 bp apart: these 120 bases are in all three</text>
+  <text x="40" y="220" class="small">The test window is not new sequence. It is 80% of a training window, offset.</text>
+</svg>
+```
+
+**The same peak twice.** Replicates, pooled calls, and merged cell-type tracks all
+produce several rows that come from one biological event. If the rows go into the
+pot before the split, the model sees the event in training and is graded on it in
+test.
+
+**Repeat families and paralogs.** Repeat-derived sequence is most of a typical
+window: in the random genomic windows measured on
+[the next page](02-negative-sets.qmd), an average of
+{{< val reading_negatives.random_genomic.repeat_mean_negative fmt="%.2f" >}} of the
+bases are soft-masked as repetitive by UCSC. An L1 fragment on chr3 and an L1
+fragment on chr12 are not independent draws, and no amount of
+chromosome-holding-out separates them. The same goes for gene
+families: a model that memorizes one paralog's promoter has memorized the others.
+
+**A validation set drawn from the training chromosome.** This one is quiet. You
+hold out chr8 for test, and then split the rest at random to get a validation set
+for early stopping and hyperparameter choice. Validation is now optimistic for the
+same reason test would have been, so you stop too late, pick the wrong
+regularization, and only find out on the real test set — if you look.
+
+**Preprocessing done before the split.** Quantile-normalizing the full matrix,
+selecting features by their correlation with the label, choosing peaks by calling
+them on pooled data, filtering on overall variance: all of these use the test set
+to make a decision, and then the test set is scored on a pipeline tuned with its
+help. Kapoor and Narayanan surveyed leakage across fields that had taken up
+machine learning and found it in 17 of them, affecting 294 papers, and sorted what
+they found into eight kinds. Preprocessing before the split is one of the eight;
+"no test set at all" and "test set not drawn from the distribution of interest"
+are two others, and both are easy to arrive at in genomics without meaning to.
+
+## What a leak is worth, on real peaks
+
+Here is the demonstration. Positives are 200 bp windows on the summits of
+ENCODE's HCT116 CTCF IDR peaks (ENCFF072BUT). Negatives are windows 10 kb from
+the same summit that overlap no peak in the file. Each peak is tiled three times,
+at offsets of &minus;40, 0 and +40 bp, which is a gentler overlap than a real
+tiling pipeline uses. The sequence is hg38 from UCSC. That gives
+{{< val reading_leakage.setup.n_peaks_used >}} peaks and
+{{< val reading_leakage.setup.n_windows >}} windows across chr1, chr2, chr19,
+chr21, chr22 and chr8.
+
+The features are reverse-complement collapsed 6-mer frequencies
+({{< val reading_leakage.setup.n_features >}} of them) and the model is L2
+logistic regression. Nothing clever. The only thing that changes between runs is
+the split.
+
+![Six bars. Logistic regression scores 0.833 auPRC under a random split of tiles, 0.802 split by peak, and 0.806 with chr8 held out. A 1-nearest-neighbor classifier on the same features and the same splits scores 0.980, 0.681 and 0.620.](../_generated/reading_leakage.svg){fig-alt="Grouped horizontal bar chart of auPRC under three splits for two models. The logistic regression bars barely differ across splits. The nearest-neighbor bars fall steeply from the random split to the chromosome holdout."}
+
+Read the blue bars first. Splitting the tiles at random gives
+{{< val reading_leakage.tiled_random.auprc fmt="%.3f" >}} auPRC. Keeping all three
+tiles of a peak on one side drops it to
+{{< val reading_leakage.peak_grouped.auprc fmt="%.3f" >}}. Holding out chr8
+entirely gives {{< val reading_leakage.chrom_holdout.auprc fmt="%.3f" >}}, which
+is no worse. For this model, the overlapping-window leak is worth about three
+points of auPRC and the chromosome leak is worth nothing at all.
+
+That second result is honest and it is worth sitting with. A 2,080-parameter
+linear model on 6-mer counts is doing motif detection, and the CTCF motif on chr8
+is the CTCF motif on chr1. There is nothing chromosome-specific for it to
+memorize, so holding out a chromosome costs it nothing.
+
+## The leak is as big as the model's memory
+
+Now read the hatched bars. Same features, same splits, but the model is
+1-nearest-neighbor: score a test window by how similar it is to the most similar
+training positive, minus how similar it is to the most similar training negative.
+This is a pure memorizer. It generalizes only by lookup.
+
+Under the random split of tiles it scores
+{{< val reading_leakage.nn_tiled_random.auprc fmt="%.3f" >}} auPRC. Group by peak
+and it falls to {{< val reading_leakage.nn_peak_grouped.auprc fmt="%.3f" >}}. Hold
+out the chromosome and it falls to
+{{< val reading_leakage.nn_chrom_holdout.auprc fmt="%.3f" >}}. The same leak that
+was worth three points to logistic regression is worth thirty to this one.
+
+The reason is visible in the data. Measure the cosine similarity between each test
+positive and its nearest training positive. Under the random split of tiles the
+average is {{< val reading_leakage.similarity.tiled_random fmt="%.3f" >}}. Group by
+peak and it drops to {{< val reading_leakage.similarity.peak_grouped fmt="%.3f" >}};
+hold out the chromosome and it is
+{{< val reading_leakage.similarity.chrom_holdout fmt="%.3f" >}}. The leaky split
+hands the model a near-copy of the answer, and a model with enough capacity to
+store it will use it.
+
+This is the part to carry into a paper you are refereeing. A leaky split does not
+inflate every model equally. It inflates the model that can memorize, which
+is the deep one, and it leaves the simple baseline alone. A leaky split therefore
+does two things: it raises the headline number, and it widens the gap between the
+deep model and the baseline it is compared against, in the deep model's favor. If a paper
+reports a large margin over a PWM or a gkm-SVM, the split is the first thing to
+check, because the split is a candidate explanation for the margin.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Held-out error estimates the risk $R(\hat{f}) = \mathbb{E}_{(x,y) \sim P}[L(y, \hat{f}(x))]$,
+and the estimator
+
+$$\hat{R} = \frac{1}{n}\sum_{i=1}^{n} L(y_i, \hat{f}(x_i))$$
+
+is unbiased only when the test points are drawn from $P$ independently of the
+training set. Correlation between a test point and a training point does not make
+$\hat{R}$ noisy; it makes it biased downward, and no amount of extra test data
+fixes a bias.
+
+Two further consequences. First, positively correlated test points inflate the
+effective sample size: with average pairwise correlation $\rho$ among $n$ test
+points, the variance of $\hat{R}$ behaves like
+
+$$\operatorname{Var}(\hat{R}) \approx \frac{\sigma^2}{n}\bigl(1 + (n-1)\rho\bigr),$$
+
+so a confidence interval computed as if the $n$ windows were independent is too
+narrow. Second, the bias scales with how much of $\hat{f}$ is lookup. For a
+1-nearest-neighbor rule the prediction at $x$ is determined entirely by
+$\arg\min_i d(x, x_i)$, so a training point at distance near zero fixes the
+answer; for a heavily regularized linear model no single training point moves the
+fit much. That is the formal version of what the two sets of bars show.
+:::
+
+## Preprocessing, measured
+
+The preprocessing leak is the one people are most surprised by, so it is worth
+measuring too, with the most common version: pick the features before you split.
+
+Take the chromosome holdout above and select the 300 6-mers with the largest
+*t*-statistic between classes. Do it on train and test pooled, the way a pipeline
+does when selection happens in a step before the split, and the model scores
+{{< val reading_leakage.chrom_holdout_pooled_fs.auprc fmt="%.4f" >}} auPRC. Do it
+on training data only and it scores
+{{< val reading_leakage.chrom_holdout_train_fs.auprc fmt="%.4f" >}}. The two
+selections share {{< val reading_leakage.feature_overlap >}} of their 300
+features.
+
+So on this task, with these features, pooled selection buys essentially nothing.
+That is also honest, and it is the useful version of the lesson: this particular
+leak is harmless when the thing being selected is stable across chromosomes and
+the selection is coarse. It is not harmless when the selection is aggressive
+relative to the sample size — selecting 300 features out of 2,080 using 67,000
+training windows is nothing like selecting 300 genes out of 20,000 using 40
+samples. The size of a leak is a quantitative question, and the way to answer it
+is to run the pipeline both ways.
+
+A referee cannot run the pipeline both ways. What a referee can do is ask where
+the split happens in the code, and ask for the number from the honest version
+when the answer is "after normalization."
+
+## What a defensible split looks like
+
+Hold out whole chromosomes, and hold out the validation chromosomes as well as the
+test ones. Keep every window derived from one locus on one side. Check that no
+test sequence has a near-identical training sequence, and report what you checked
+with — alignment, *k*-mer similarity, repeat annotation, something. Do every
+preprocessing step inside the training fold and apply the fitted transform to the
+test fold. If the biological question is about new cell types or new individuals,
+hold those out too, not only positions: Schreiber and colleagues showed that a
+model trained and tested on the same genomic loci across different cell types can
+look accurate while doing nothing but memorizing each locus's average activity.
+That page's version of the leak is on
+[failure modes](04-failure-modes.qmd#cell-type-transfer).
+
+None of this makes a model better. It makes the number honest, which is a
+different and more useful thing.
+
+## The papers behind this page
+
+Kapoor S, Narayanan A. **Leakage and the reproducibility crisis in
+machine-learning-based science.** *Patterns* 2023;4(9):100804.
+PMID [37720327](https://pubmed.ncbi.nlm.nih.gov/37720327/).
+DOI [10.1016/j.patter.2023.100804](https://doi.org/10.1016/j.patter.2023.100804).
+
+Whalen S, Schreiber J, Noble WS, Pollard KS. **Navigating the pitfalls of applying
+machine learning in genomics.** *Nature Reviews Genetics* 2022;23(3):169-181.
+PMID [34837041](https://pubmed.ncbi.nlm.nih.gov/34837041/).
+DOI [10.1038/s41576-021-00434-9](https://doi.org/10.1038/s41576-021-00434-9).
+The review this whole part of the guide is downstream of; read it if you read
+nothing else here.
+
+Schreiber J, Singh R, Bilmes J, Noble WS. **A pitfall for machine learning methods
+aiming to predict across cell types.** *Genome Biology* 2020;21(1):282.
+PMID [33213499](https://pubmed.ncbi.nlm.nih.gov/33213499/).
+DOI [10.1186/s13059-020-02177-y](https://doi.org/10.1186/s13059-020-02177-y).
+
+Citations verified against PubMed.
+
+## Where this shows up
+
+- [Cross-validation](../foundations/08-cross-validation.qmd) for the mechanics of grouped folds.
+- [Negative sets](02-negative-sets.qmd), which decide what the task is in the first place.
+- [The referee's checklist](05-referee-checklist.qmd), where this becomes four questions you can ask an author.
+- [Training](../deep/05-training.qmd) for why the validation split matters as much as the test split.
+
+::: {.callout-tip collapse="true"}
+## How the numbers on this page were computed
+
+`_scripts/fig_reading_leakage.py`. It downloads ENCFF072BUT from ENCODE and the
+six hg38 chromosome FASTA files from UCSC, builds the window table, and scores
+every split with a fixed seed. Outputs: `_generated/reading_leakage.json` and
+`_generated/reading_leakage.svg`.
+:::

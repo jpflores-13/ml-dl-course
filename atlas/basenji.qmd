@@ -1,0 +1,289 @@
+---
+title: "Basenji"
+subtitle: "Atlas: reaching further with dilated convolutions"
+description: Dilated convolutions take the input to 131 kb and a 32 kb receptive field, predicting quantitative coverage in 128 bp bins instead of binary peak calls.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why binary peak calls were the wrong target for gene expression, and what replaced them.
+- How dilated convolutions buy a 32 kb receptive field without a hundred layers.
+- Why 128 bp is the bin size, and what fixes it.
+- The gene expression correlation it actually achieved, and where it fell down.
+:::
+
+[Basset](basset.qmd) answered a yes-or-no question about 600 bp. Basenji changes
+both halves of that: the input is 131 kb, and the output is a quantitative
+coverage profile rather than a label. Same author, two years later, and the two
+changes are what make predicting gene expression from sequence possible at all.
+
+## The question it was built to answer
+
+Gene expression is a quantitative measurement with an enormous dynamic range,
+and the sequence that controls it is not all next to the promoter. A model that
+predicts whether a 600 bp window is a peak cannot represent either fact.
+
+Kelley and colleagues set out to predict cell-type-specific epigenetic and
+transcriptional profiles along whole chromosomes from sequence alone, in a form
+where a promoter and the distal elements around it are in the same input. The
+test of success is gene expression: can the model identify the promoters and
+distal regulatory elements in a region and combine them into the right number.
+
+## Input and output
+
+```{=html}
+<svg viewBox="0 0 700 340" role="img" aria-labelledby="basenji-io-title basenji-io-desc" style="width:100%;height:auto">
+  <title id="basenji-io-title">Basenji maps 131 kb of sequence to 4,229 coverage tracks sampled in 128 base pair bins</title>
+  <desc id="basenji-io-desc">A 131,072 base pair input sequence is reduced by four standard convolution layers with max pooling of two, four, four and four, a multiplicative total of 128, so that each position vector represents a 128 base pair bin. Seven dilated convolution layers with gap sizes doubling from one to sixty four then share information across the bins, giving a receptive field of about 32 kilobases. A final convolution predicts 4,229 coverage datasets per bin. The output is a quantitative profile, not a binary call.</desc>
+  <style>
+    .nl { fill: currentColor; font-size: 11px; font-family: inherit; }
+    .nl-sm { fill: currentColor; font-size: 9.5px; font-family: inherit; opacity: 0.78; }
+    .nl-b { fill: currentColor; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .nbox { fill: none; stroke: currentColor; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="bjArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- input -->
+  <text class="nl-b" x="0" y="14">Input: 2^17 = 131,072 bp</text>
+  <rect x="0" y="22" width="600" height="20" rx="3" fill="var(--ok-blue, #0072B2)"/>
+  <text class="nl-sm" x="0" y="56">non-overlapping, avoiding assembly gaps and unmappable regions over 1 kb</text>
+
+  <!-- pooling cascade -->
+  <text class="nl-b" x="0" y="80">Four standard conv layers, max pooling 2 x 4 x 4 x 4 = 128</text>
+  <g transform="translate(0,88)">
+    <rect x="0" y="0"  width="600" height="10" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.85"/>
+    <text class="nl-sm" x="608" y="9">131,072</text>
+    <rect x="0" y="16" width="300" height="10" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.7"/>
+    <text class="nl-sm" x="608" y="25">/ 2</text>
+    <rect x="0" y="32" width="150" height="10" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.55"/>
+    <text class="nl-sm" x="608" y="41">/ 8</text>
+    <rect x="0" y="48" width="75"  height="10" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.4"/>
+    <text class="nl-sm" x="608" y="57">/ 32</text>
+    <rect x="0" y="64" width="38"  height="10" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.3"/>
+    <text class="nl-sm" x="608" y="73">/ 128 = 1,024 bins of 128 bp</text>
+  </g>
+
+  <path d="M19 170 L19 186" stroke="currentColor" stroke-width="1" marker-end="url(#bjArrow)"/>
+
+  <!-- dilated stack, drawn as widening spans -->
+  <text class="nl-b" x="0" y="200">Seven dilated conv layers: gap doubles each layer</text>
+  <g transform="translate(0,208)">
+    <!-- draw 7 brackets of doubling width centered at x=300 -->
+    <g stroke="var(--ok-orange, #E69F00)" stroke-width="1.6" fill="none">
+      <path d="M296 0 L304 0"/>
+      <path d="M292 9 L308 9"/>
+      <path d="M284 18 L316 18"/>
+      <path d="M268 27 L332 27"/>
+      <path d="M236 36 L364 36"/>
+      <path d="M172 45 L428 45"/>
+      <path d="M44 54 L556 54"/>
+    </g>
+    <text class="nl-sm" x="564" y="4">dilation 1</text>
+    <text class="nl-sm" x="564" y="58">dilation 64</text>
+    <text class="nl-sm" x="0" y="76">receptive field reaches about 32 kb</text>
+  </g>
+
+  <path d="M300 288 L300 300" stroke="currentColor" stroke-width="1" marker-end="url(#bjArrow)"/>
+
+  <!-- output: quantitative profile -->
+  <text class="nl-b" x="0" y="314">Output: 4,229 coverage values per 128 bp bin</text>
+  <g transform="translate(0,318)">
+    <polyline points="0,18 24,17 48,13 72,4 96,2 120,9 144,15 168,16 192,14 216,8 240,12 264,16 288,17 312,10 336,3 360,7 384,15 408,17 432,16 456,13 480,15 504,17 528,16 552,14 576,17 600,18"
+      fill="none" stroke="var(--ok-green, #009E73)" stroke-width="1.6"/>
+  </g>
+  <text class="nl-sm" x="608" y="332">log counts</text>
+</svg>
+```
+
+The output targets are five collections of experiments, reprocessed from the
+original sequencing reads rather than taken as published tracks: 593 ENCODE
+DNase-seq, 1,704 ENCODE histone modification ChIP-seq, 356 Roadmap DNase-seq,
+603 Roadmap histone modification ChIP-seq, and 973 FANTOM5 CAGE experiments.
+That is **4,229** coverage datasets predicted per bin.
+
+## The one architectural idea
+
+Dilated convolutions, used to grow the receptive field exponentially rather
+than linearly.
+
+A standard convolution layer adds a fixed amount to the receptive field. Stack
+them and the reach grows in proportion to the number of layers, which is why
+Basset topped out around 600 bp. A dilated convolution inserts gaps between the
+filter's taps, and Basenji doubles the gap size in each successive layer. Seven
+such layers, with dilation going 1, 2, 4, 8, 16, 32, 64 in units of bins,
+reaches about **32 kb**.
+
+The layers are also densely connected: the representation coming out of the
+standard convolutional module and each subsequent dilated refinement are all
+passed forward, so each layer models the residual variance not yet captured.
+The practical consequence is that you need far fewer filters per layer.
+
+The other half of the idea is the two-stage shape. Standard convolutions with
+max pooling of 2, then 4, then 4, then 4, multiply to 128, so by the end of the
+convolutional module each position vector stands for a 128 bp bin. Only then do
+the dilated layers run, sharing information between bins rather than between
+nucleotides. That is what makes a 131 kb input affordable at all.
+
+The bin size is not arbitrary. The paper chose 128 bp because it is the power of
+two closest to the 146 bp spacing between nucleosome core particles.
+
+[Dilated convolutions](../deep/06-dilated-convolutions.qmd) builds the receptive
+field arithmetic from scratch. [Convolutional networks](../deep/04-cnn.qmd) is
+the prerequisite.
+
+::: {.callout-note collapse="true"}
+## The math
+
+A 1D convolution with dilation $d$ and filter width $M$ computes
+
+$$
+h_i \;=\; \sum_{m=0}^{M-1} W_m \, x_{\,i + d\,m}.
+$$
+
+With $d = 1$ this is the ordinary convolution. The receptive field of a stack
+of $L$ layers, each of width $M$ and dilation $d_\ell$, is
+
+$$
+R \;=\; 1 + \sum_{\ell=1}^{L} (M-1)\, d_\ell .
+$$
+
+Hold $M$ fixed and let $d_\ell = 2^{\ell-1}$, and the sum is a geometric series:
+$R = 1 + (M-1)(2^{L}-1)$. The reach grows exponentially in the number of layers
+rather than linearly. That is the entire reason seven layers can span tens of
+kilobases.
+
+Because the dilated layers in Basenji operate after pooling by 128, the units
+are bins rather than base pairs, so a dilation of 64 bins is 8,192 bp of
+sequence offset.
+:::
+
+## Follow it with a small example
+
+Work out why seven layers get you to roughly 32 kb, using the receptive field
+formula above.
+
+The dilated layers act on 128 bp bins. Suppose each has filter width $M = 3$, so
+each layer adds $(M-1)\,d_\ell = 2 d_\ell$ bins of reach. With dilations
+doubling from 1 to 64, the added reach is
+
+$$
+2(1 + 2 + 4 + 8 + 16 + 32 + 64) \;=\; 2 \times 127 \;=\; 254 \text{ bins}.
+$$
+
+At 128 bp per bin that is $254 \times 128 = 32{,}512$ bp, which is the ~32 kb the
+paper reports. Now ask what a non-dilated stack would need for the same reach.
+With every $d_\ell = 1$, each layer adds 2 bins, so you would need 127 layers
+instead of 7.
+
+Then look at what the extra reach bought. The authors trained otherwise
+identical models with one through seven dilated layers, and test accuracy
+increased with receptive field for every data type. The architecture change is
+not decoration.
+
+## What it got right
+
+The headline result is gene expression. Taking annotated GENCODE v25
+transcription start sites, reading the prediction in the 128 bp bin containing
+each one, and summing a gene's start sites, the mean Pearson correlation between
+log-transformed predictions and CAGE measurements across cell types was
+**0.85** overall and **0.77** for nonzero genes (medians 0.86 and 0.78). The
+paper's own calibration of that number is useful: it is on par with models that
+take measurements of the relevant regulatory events as input rather than
+predicting them from sequence.
+
+Correlation was higher for CAGE datasets with more reads at test gene start
+sites, which says that sequencing depth, not only model capacity, was a limiting
+factor.
+
+Predictions carried cell-type structure rather than one average expression level.
+Clustering bootstrap gene samples from the predicted and measured expression
+matrices and comparing the cluster assignments gave an adjusted Rand index with
+mean 0.107 and median 0.104, significantly above zero
+($p < 1 \times 10^{-18}$). The model also tracked alternative start site usage:
+for 201 genes with start sites more than 500 bp apart and high variance across
+samples, the mean Pearson correlation between predicted and measured log fold
+change between the two most variable start sites was **0.295**, median 0.288
+($p < 1 \times 10^{-90}$).
+
+For variant interpretation, SNP Expression Difference scores, the predicted
+difference between alleles at a gene's start sites, aligned with causal
+variants underlying eQTLs in human populations. Features derived from the
+predictions gave a logistic regression classifier **0.666** auROC for GWAS
+Catalog presence, and adding DeepSEA's predictions as a feature raised it to
+**0.706**.
+
+## What it cannot do
+
+Cell-type specificity is where it breaks, and the paper shows exactly where.
+Bin genes into quartiles by their coefficient of variation across CAGE samples
+and the mean correlation holds up through the third quartile at **0.3673**
+(median 0.3592), then falls to **0.2708** (median 0.2562) in the most variable
+quartile. Housekeeping genes with stereotyped promoter architecture are learned
+well. The genes you are usually interested in, the ones that change between
+conditions, are learned worst.
+
+A related and more insidious failure is range compression. The authors show
+genes such as CASP4 and FZD1 where the predictions correlate with the
+measurements but squeeze the gap between the most and least expressed cells.
+Some smoothing is warranted, since CAGE carries stochastic noise. Some of it is
+the model failing to capture more complex regulation, and the paper says so.
+
+The resolution is 128 bp. For a model predicting coverage over tens of
+kilobases that is a reasonable trade, but it means Basenji cannot give you a
+base-resolution footprint. [BPNet](bpnet.qmd) is the branch of the lineage that
+goes the other way, trading reach for base resolution.
+
+The reach is still only 32 kb. Enformer's authors later put a number on what
+that costs: a 20 kb window covers roughly 47% of high-confidence enhancer-gene
+pairs, where 100 kb covers about 84%. Most of the distal regulation is outside
+the window.
+
+The authors also name two assumptions in their discussion that are worth
+carrying forward. Multi-task training here treats every experiment, cell type
+and replicate as an independent task, which they suspect is not optimal as the
+number of datasets grows. And the training scheme assumes the reference genome
+is the DNA underlying each functional measurement, which it is not; the
+experiments were done on cells with their own genotypes. That second assumption
+is precisely what the personal-genome evaluations discussed on
+[Enformer](enformer.qmd) later probed.
+
+## Using it today
+
+The original code is at
+[github.com/calico/basenji](https://github.com/calico/basenji), TensorFlow,
+with the data preprocessing, training and analysis scripts. The GC bias
+correction script that turns a BAM of alignments into a bigWig of inferred
+coverage is part of that suite and is useful on its own.
+
+For new work use **Baskerville**, at
+[github.com/calico/baskerville](https://github.com/calico/baskerville), which is
+the same group's current codebase and what [Borzoi](borzoi.qmd) is built on.
+Basenji is where you go to read how the architecture was reasoned about, not
+where you go to run it.
+
+Compute is the honest barrier. This is a GPU model, both for training and for
+genome-wide inference, and the training set is the reprocessed read-level data
+from several thousand experiments rather than a peak file. Nothing about
+training a Basenji from scratch happens on a laptop. Scoring a modest list of
+variants against a pretrained model is a different matter and is routinely done.
+
+## The paper
+
+Kelley DR, Reshef YA, Bileschi M, Belanger D, McLean CY, Snoek J. **Sequential
+regulatory activity prediction across chromosomes with convolutional neural
+networks.** *Genome Research* 2018;28(5):739-750. PMID
+[29588361](https://pubmed.ncbi.nlm.nih.gov/29588361/), doi
+[10.1101/gr.227819.117](https://doi.org/10.1101/gr.227819.117).
+
+## Where this shows up
+
+- [Dilated convolutions](../deep/06-dilated-convolutions.qmd), where the
+  receptive field arithmetic is worked out.
+- [Basset](basset.qmd), the model this one modifies.
+- [Enformer](enformer.qmd), which replaces the dilated stack with attention.
+- [Borzoi](borzoi.qmd), the current model in this line.

@@ -1,0 +1,268 @@
+---
+title: "Where the sequence models fall short"
+subtitle: "Reading critically 4"
+description: Four published, verified limits of the current generation of sequence-to-function models, and the places where the literature has not settled.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Four axes a model can be asked to generalize along, and which ones the field has actually tested.
+- What the distal-enhancer evaluations found, in numbers, and what they did not claim.
+- What happens when these models are run on personal genomes.
+- Where the published results disagree, and how to represent that fairly in a review.
+:::
+
+## Four axes, not one
+
+"Does the model generalize" is four questions wearing one coat. A sequence model can
+be excellent on one axis and useless on the next, and a paper's benchmark almost
+always lives on the first.
+
+```{=html}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 260" role="img" width="100%" aria-hidden="true">
+  <style>
+    .h { font-family: system-ui, sans-serif; font-size: 13px; fill: currentColor; font-weight: 600; }
+    .b { font-family: system-ui, sans-serif; font-size: 12px; fill: currentColor; }
+    .d { font-family: system-ui, sans-serif; font-size: 11.5px; fill: currentColor; opacity: 0.72; }
+  </style>
+  <g>
+    <rect x="20" y="30" width="155" height="96" rx="5" fill="var(--ok-blue, #0072B2)" fill-opacity="0.16" stroke="var(--ok-blue, #0072B2)"/>
+    <text x="34" y="52" class="h">new positions</text>
+    <text x="34" y="74" class="d">held-out chromosomes,</text>
+    <text x="34" y="90" class="d">same genome, same</text>
+    <text x="34" y="106" class="d">cell type</text>
+    <text x="34" y="146" class="b">routinely tested</text>
+
+    <rect x="195" y="30" width="155" height="96" rx="5" fill="var(--ok-orange, #E69F00)" fill-opacity="0.16" stroke="var(--ok-orange, #E69F00)"/>
+    <text x="209" y="52" class="h">new individuals</text>
+    <text x="209" y="74" class="d">the same genes in</text>
+    <text x="209" y="90" class="d">people with different</text>
+    <text x="209" y="106" class="d">variants</text>
+    <text x="209" y="146" class="b">tested; it goes badly</text>
+
+    <rect x="370" y="30" width="155" height="96" rx="5" fill="var(--ok-orange, #E69F00)" fill-opacity="0.16" stroke="var(--ok-orange, #E69F00)"/>
+    <text x="384" y="52" class="h">new cell types</text>
+    <text x="384" y="74" class="d">the same loci in a</text>
+    <text x="384" y="90" class="d">context that was not</text>
+    <text x="384" y="106" class="d">in training</text>
+    <text x="384" y="146" class="b">tested; leaks easily</text>
+
+    <rect x="545" y="30" width="135" height="96" rx="5" fill="var(--ok-vermil, #d55e00)" fill-opacity="0.16" stroke="var(--ok-vermil, #d55e00)"/>
+    <text x="559" y="52" class="h">perturbations</text>
+    <text x="559" y="74" class="d">what happens when</text>
+    <text x="559" y="90" class="d">you delete or move</text>
+    <text x="559" y="106" class="d">the element</text>
+    <text x="559" y="146" class="b">rarely tested</text>
+  </g>
+  <line x1="20" y1="180" x2="680" y2="180" stroke="currentColor" stroke-opacity="0.4"/>
+  <text x="20" y="204" class="d">A benchmark on the left-hand box does not license a claim about the right-hand one.</text>
+  <text x="20" y="228" class="d">Most abstracts are written about the right-hand one.</text>
+</svg>
+```
+
+Everything below is a published finding, verified against the record. Where the
+published results point in different directions, this page says so rather than
+picking the side that makes the better story.
+
+## Distal enhancers
+
+Enformer takes 196 kb of sequence and predicts 5,313 tracks in 128 bp bins, with
+about 250 million parameters. The receptive field reaches 98 kb either side of a
+transcription start site. The obvious question is whether it uses that reach.
+
+Karollus, Mauermeier and Gagneur tested it against two large observational
+datasets and five perturbation assays, and the answer is mostly no. Restricting
+the input to 1,001 bp around the TSS still recovers about two-thirds of the
+explained variance that the full 196 kb achieves. Expanding from 1 kb to about 40
+kb helps substantially; the distal two-thirds of the window contributes about 1% of
+total explained variation.
+
+On the plasmid data of Bergmann and colleagues, the promoter accounts for 54% of
+the measured variation and enhancers for another 36%, while 90% of the variation in
+Enformer's predictions for the same sequences comes from the promoter alone. On the
+CRISPRi enhancer-knockdown screens, the model's predicted effect decays roughly as
+the inverse of distance, reaching about 2% predicted effect at 10 kb for the Fulco
+data and about 5% for the Gasperini data, which is not the pattern the experiments
+show. For fine-mapped eQTLs the median predicted effect is a 0.5% change in
+expression, and predicted effects fall below 1% from 1 kb outward, while the
+measured effect sizes show no systematic decay with distance.
+
+The authors offer a reason, and it is the kind of reason a reader of
+[page 2](02-negative-sets.qmd) will recognize. Bona fide regulatory elements cluster
+near their target genes, but ENCODE SCREEN enhancer-like candidate elements are
+distributed roughly uniformly within 100 kb. So the ratio of real elements to
+plausible-looking candidates gets worse with distance, and every long-range model
+faces an escalating class imbalance. The distal two-thirds of the window still
+holds about 20% of known eQTLs and about 25% of validated enhancers, so the
+under-use is not fully explained by the biology.
+
+## Across individuals
+
+The second axis is the one that matters for human genetics, because interpreting a
+variant means predicting a difference between two people's genomes.
+
+Huang and colleagues ran Enformer, Basenji2, ExPecto and Xpresso on paired whole
+genome and RNA-seq data from 421 Geuvadis individuals, over the 3,259 genes with a
+significant cis-eQTL. The cross-gene correlations hold up: predicting from each
+individual's own sequence, the average Spearman correlation across genes was 0.55
+for Enformer, 0.51 for Basenji2, 0.52 for ExPecto and 0.32 for Xpresso, close to
+their reference-genome performance. Turn the same predictions sideways and
+correlate across individuals within each gene, and the distribution is centered
+close to zero for all four models.
+
+Two details make this more than a negative result. First, an elastic-net regression
+on nearby variant dosages — a PrediXcan-style model, with no sequence
+generalization at all — explains much more of the cross-individual variation, even
+when restricted to Enformer's own 98.3 kb window. That is a floor, not a
+competitor: it says the genetic signal is there to be learned. Second, the four
+models agree with one another more about the magnitude of a gene's cross-individual
+correlation than about its sign. They are finding the right variants and getting
+the direction wrong.
+
+Sasse and colleagues reached a compatible conclusion from different data: 839
+individuals with paired whole genome sequencing and expression from the ROSMAP
+study, and the same failure to predict the direction of variant effects, which they
+attribute to insufficiently learned sequence motif grammar rather than to anything
+about distance. The two papers appeared together, and they are the standard
+reference pair for this axis.
+
+## Cell-type transfer {#cell-type-transfer}
+
+Schreiber, Singh, Bilmes and Noble documented the leak specific to this axis. If
+training and test sets contain the same genomic loci and differ only in cell type,
+a model can score well by memorizing each locus's average activity across the
+training cell types — which is a per-locus lookup table, not a sequence model. They
+showed it for gene expression prediction and for chromatin domain boundaries, and
+gave a diagnostic: compare against a baseline that predicts the training-cell-type
+average for each locus and nothing else. If the model does not beat that baseline,
+it has not learned anything cell-type-specific.
+
+This is worth checking in any paper whose headline is cross-cell-type prediction,
+and the check costs the authors a few lines of code.
+
+## Predicting a measurement versus predicting a perturbation
+
+The deepest of the four, and the one least often acknowledged. These models are
+trained to predict an assay. The assay is a measurement of the cell as it is. What
+a biologist usually wants is a counterfactual: what happens to expression if I
+delete this element, move it, or mutate this base.
+
+A model fit to observational data can be accurate on the measurement and wrong on
+the counterfactual, and nothing in its held-out accuracy distinguishes the two
+cases. This is the point Karollus and colleagues make in their framing — the
+setting is "fundamentally correlative," because the only sequence variation the
+model ever saw during training is the variation evolution happened to produce
+between human genes. Their perturbation assays are an attempt to test the
+counterfactual directly, which is why that paper is the useful one to cite when a
+manuscript slides from prediction to mechanism.
+
+The practical version for a referee: when a paper says a model "identifies" or
+"reveals" a regulatory element, ask which assay the model was trained on, and
+whether anything in the evaluation involved an intervention.
+
+## Where the literature disagrees
+
+Be careful here, because the critique papers themselves are careful, and
+over-stating them is its own error.
+
+**On enhancer prioritization.** Karollus and colleagues say explicitly that their
+results do not contradict the Enformer paper's own finding that the model
+prioritizes validated enhancer-promoter pairs reasonably well. Enformer does assign
+somewhat larger effects to validated than to non-validated enhancers after
+controlling for distance and basal expression. The disagreement is about the
+*magnitude* of those effects, not about the ranking. A model can rank enhancers
+usefully and still predict an effect size an order of magnitude too small.
+
+**On absolute versus relative effect.** The same paper notes that enhancer
+prioritization scores better using predicted absolute change, as the original study
+did, than predicted percentage change. They argue the percentage change is the
+biologically meaningful quantity and that the absolute version privileges highly
+expressed genes. That is a defensible position and it is a position, not a fact.
+
+**On whether newer models fix it.** Borzoi predicts RNA-seq coverage rather than
+CAGE, and its authors report that on quantitative trait loci it is competitive with
+and often outperforms models trained on individual regulatory functions, across
+transcription, splicing and polyadenylation. Whether that closes the distal-enhancer
+gap specifically is not something the Borzoi paper and the Karollus evaluation
+settle between them; they measure different things on different data. A referee who
+asserts either "the problem is solved" or "the problem is untouched" is going
+beyond the record.
+
+**On foundation models.** Feng and colleagues benchmarked five DNA foundation
+models (DNABERT-2, Nucleotide Transformer V2, HyenaDNA, Caduceus-Ph, GROVER) using
+zero-shot embeddings across sequence classification, gene expression prediction,
+variant effect quantification and TAD recognition. Their finding was mixed by task:
+competitive on pathogenic variant identification, less effective than specialized
+models at predicting gene expression and at identifying putative causal QTLs. They
+also report that the pooling strategy — mean token embedding against the default
+sentence-level summary token — changes the measured performance enough to narrow
+the differences between models, which is a result about benchmarking more than
+about the models.
+
+## What none of this means
+
+It does not mean the models are bad. Enformer predicts endogenous RNA abundance
+well and consistently better than the models before it, which is the Karollus
+paper's own first finding. It does not mean the field is in crisis. It means the
+claims that these models support are narrower than the claims that get made for
+them, and that the narrowing is specific and documented rather than vague.
+
+It also does not mean a referee should demand that a paper solve these problems.
+The reasonable ask is almost always a sentence: say which axis was tested, and do
+not write the abstract about a different one.
+
+## The papers behind this page
+
+Karollus A, Mauermeier T, Gagneur J. **Current sequence-based models capture gene
+expression determinants in promoters but mostly ignore distal enhancers.**
+*Genome Biology* 2023;24(1):56.
+PMID [36973806](https://pubmed.ncbi.nlm.nih.gov/36973806/).
+DOI [10.1186/s13059-023-02899-9](https://doi.org/10.1186/s13059-023-02899-9).
+
+Huang C, Shuai RW, Baokar P, Chung R, Rastogi R, Kathail P, Ioannidis NM.
+**Personal transcriptome variation is poorly explained by current genomic deep
+learning models.** *Nature Genetics* 2023;55(12):2056-2059.
+PMID [38036790](https://pubmed.ncbi.nlm.nih.gov/38036790/).
+DOI [10.1038/s41588-023-01574-w](https://doi.org/10.1038/s41588-023-01574-w).
+
+Sasse A, Ng B, Spiro AE, Tasaki S, Bennett DA, Gaiteri C, De Jager PL, Chikina M,
+Mostafavi S. **Benchmarking of deep neural networks for predicting personal gene
+expression from DNA sequence highlights shortcomings.** *Nature Genetics*
+2023;55(12):2060-2064.
+PMID [38036778](https://pubmed.ncbi.nlm.nih.gov/38036778/).
+DOI [10.1038/s41588-023-01524-6](https://doi.org/10.1038/s41588-023-01524-6).
+
+Schreiber J, Singh R, Bilmes J, Noble WS. **A pitfall for machine learning methods
+aiming to predict across cell types.** *Genome Biology* 2020;21(1):282.
+PMID [33213499](https://pubmed.ncbi.nlm.nih.gov/33213499/).
+DOI [10.1186/s13059-020-02177-y](https://doi.org/10.1186/s13059-020-02177-y).
+
+Linder J, Srivastava D, Yuan H, Agarwal V, Kelley DR. **Predicting RNA-seq coverage
+from DNA sequence as a unifying model of gene regulation.** *Nature Genetics*
+2025;57(4):949-961.
+PMID [39779956](https://pubmed.ncbi.nlm.nih.gov/39779956/).
+DOI [10.1038/s41588-024-02053-6](https://doi.org/10.1038/s41588-024-02053-6).
+
+Feng H, Wu L, Zhao B, Huff C, Zhang J, Wu J, Lin L, Wei P, Wu C. **Benchmarking DNA
+foundation models for genomic and genetic tasks.** *Nature Communications*
+2025;16(1):10780.
+PMID [41315262](https://pubmed.ncbi.nlm.nih.gov/41315262/).
+DOI [10.1038/s41467-025-65823-8](https://doi.org/10.1038/s41467-025-65823-8).
+
+Avsec Ž, Agarwal V, Visentin D, Ledsam JR, Grabska-Barwinska A, Taylor KR, Assael
+Y, Jumper J, Kohli P, Kelley DR. **Effective gene expression prediction from
+sequence by integrating long-range interactions.** *Nature Methods*
+2021;18(10):1196-1203.
+PMID [34608324](https://pubmed.ncbi.nlm.nih.gov/34608324/).
+DOI [10.1038/s41592-021-01252-x](https://doi.org/10.1038/s41592-021-01252-x).
+
+Citations verified against PubMed. The numbers quoted on this page come from these
+papers, not from a re-analysis.
+
+## Where this shows up
+
+- [Enformer](../atlas/enformer.qmd) for the architecture these evaluations are about.
+- [Borzoi](../atlas/borzoi.qmd) for the model that followed it.
+- [Foundation models](../atlas/foundation-models.qmd) for the pretraining line of work.
+- [The referee's checklist](05-referee-checklist.qmd) for what to do with all of this at a desk.

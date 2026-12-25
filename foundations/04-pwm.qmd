@@ -1,0 +1,445 @@
+---
+title: "Position weight matrices"
+subtitle: "Foundations 4"
+description: Building a PWM from aligned sites in four steps, scanning with it, reading a sequence logo, and seeing that the scan is a convolution.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- A matrix built by hand from eight aligned sites, in four steps, with every number shown.
+- How scanning works, why both strands, and what a p-value threshold actually thresholds.
+- Where the letter heights in a sequence logo come from, on the real CTCF matrix.
+- The tools the field uses, the assumptions they all make, and where those assumptions break.
+- Why a PWM scan is a convolution and the best hit is a max pool, which makes this page layer one of a CNN.
+:::
+
+## The question
+
+You have a transcription factor and a set of places it binds. You want two things from that set: a
+way to say how good any new site is, and a way to find the good ones in a chromosome. A position
+weight matrix does both, and it has done so since the early 1980s. The history is collected in
+Stormo's review of representation and discovery (Stormo 2000).
+
+The idea in one sentence: score each position of the site independently, add the scores, and call the
+total the site's score.
+
+## Step 1: aligned sites
+
+Start with sites that are already aligned, all the same width, all in the same orientation. Getting
+to that point is the hard part in practice; assume it for now.
+
+Eight sites, six bases each. These are a **teaching example**: the sites are invented, written to make
+a six-base matrix whose arithmetic you can check with a pencil. The real CTCF matrix comes later on
+this page.
+
+```
+TGACGT
+TGACGT
+AGACGT
+CGACGT
+GGACGT
+TAACGT
+TGAAGT
+TGACGA
+```
+
+Position 3 is A in all eight. Position 1 is T in five of eight and each of the other three bases once.
+That difference between a fixed position and a loose one is the entire content of the matrix.
+
+## Step 2: count, to get a PFM
+
+Count each base at each position. The result is a position frequency matrix: four rows, six columns,
+each column summing to the number of sites.
+
+| base | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| A | 1 | 1 | 8 | 1 | 0 | 1 |
+| C | 1 | 0 | 0 | 7 | 0 | 0 |
+| G | 1 | 7 | 0 | 0 | 8 | 0 |
+| T | 5 | 0 | 0 | 0 | 0 | 7 |
+
+Nothing has been modeled yet. This is bookkeeping, and it is what a motif database stores.
+
+## Step 3: divide, with a pseudocount, to get a PPM
+
+Divide each count by the column total and you have probabilities: a position probability matrix. But
+look at the zeros. Zero cytosines at position 5 in eight sites does not mean a cytosine there is
+impossible. It means you have eight sites.
+
+Add a small constant to every count before dividing. Here that is 0.25 per cell, which is one
+pseudo-site spread evenly over the four bases, so each column total becomes 9.
+
+| base | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| A | 0.139 | 0.139 | 0.917 | 0.139 | 0.028 | 0.139 |
+| C | 0.139 | 0.028 | 0.028 | 0.806 | 0.028 | 0.028 |
+| G | 0.139 | 0.806 | 0.028 | 0.028 | 0.917 | 0.028 |
+| T | 0.583 | 0.028 | 0.028 | 0.028 | 0.028 | 0.806 |
+
+The pseudocount matters more than it looks. Without it the next step takes the log of zero and the
+matrix refuses to score any sequence with a cytosine at position 5, at any strength of evidence
+elsewhere. With it, such a sequence gets a bad score instead of an impossible one. The size of the
+pseudocount is a choice, and with few sites it visibly changes the scores. Tools differ: a flat 0.25,
+a flat 1, or a count proportional to the square root of the number of sites are all in use.
+
+## Step 4: compare to a background, to get a PWM
+
+A probability on its own does not tell you anything is unusual. If the genome you are scanning is 60%
+A and T, then a column that is 58% T is unremarkable. So divide each probability by the probability of
+that base under a background model, and take the log base 2.
+
+With a uniform background, every base at 0.25:
+
+| base | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| A | -0.85 | -0.85 | +1.87 | -0.85 | -3.17 | -0.85 |
+| C | -0.85 | -3.17 | -3.17 | +1.69 | -3.17 | -3.17 |
+| G | -0.85 | +1.69 | -3.17 | -3.17 | +1.87 | -3.17 |
+| T | +1.22 | -3.17 | -3.17 | -3.17 | -3.17 | +1.69 |
+
+Now the numbers mean something. A positive entry says this base at this position is more likely in a
+real site than in background sequence. The units are bits, because the log is base 2. The entries for
+position 1 are nearly flat, between -0.85 and +1.22, which is the matrix saying that position barely
+matters.
+
+Choosing the background is a real decision, not a formality. A uniform background in a GC-poor genome
+makes every AT-rich motif look significant. Most tools default to the base composition of the
+sequences you hand them, and some will fit a higher-order Markov background, which matters for motifs
+with CpG in them.
+
+::: {.callout-note collapse="true"}
+## The math
+
+With counts $c_{b,j}$, $n$ sites, pseudocount $\alpha$ per cell, and background $q_b$:
+
+$$p_{b,j} = \frac{c_{b,j} + \alpha}{n + 4\alpha}, \qquad M_{b,j} = \log_2 \frac{p_{b,j}}{q_b}$$
+
+The score of a site $x_1 \dots x_W$ is $S(x) = \sum_{j=1}^{W} M_{x_j, j}$, which is the log-odds of
+the site under the motif model against the background model, assuming the positions are independent:
+
+$$S(x) = \log_2 \frac{\prod_j p_{x_j,j}}{\prod_j q_{x_j}} = \log_2 \frac{P(x \mid \text{motif})}{P(x \mid \text{background})}$$
+
+The product only factorizes like that under independence. That single assumption is where the
+problems in the second half of this page come from.
+:::
+
+## Scoring is addition
+
+Score `TGACGT` against the matrix: look up T at 1, G at 2, A at 3, C at 4, G at 5, T at 6, and add.
+
+$$1.22 + 1.69 + 1.87 + 1.69 + 1.87 + 1.69 = +10.04 \text{ bits}$$
+
+That is the highest score this matrix can give, because `TGACGT` takes the largest entry in every
+column. The lowest possible score is -16.70. Every real sequence lands somewhere between those two
+numbers, and the question of what counts as a hit is the question of where on that interval to draw
+a line.
+
+## Scanning, on both strands
+
+To find sites in a sequence, slide the matrix along it one base at a time and score every window.
+A 6-base matrix in a 12-base sequence gives 7 windows.
+
+The factor binds double-stranded DNA, and your matrix was built in one orientation, so each window
+has to be scored twice: as it reads on the plus strand, and as its reverse complement reads on the
+minus strand. Report the better of the two, and keep the strand, because the strand is sometimes the
+biology.
+
+Scanning `GGTGACGTCAGG`:
+
+| start | plus-strand window | score | minus-strand window | score |
+|---|---|---|---|---|
+| 1 | `GGTGAC` | -11.84 | `GTCACC` | -14.38 |
+| 2 | `GTGACG` | -14.38 | `CGTCAC` | -6.98 |
+| 3 | `TGACGT` | **+10.04** | `ACGTCA` | -14.38 |
+| 4 | `GACGTC` | -14.38 | `GACGTC` | -14.38 |
+| 5 | `ACGTCA` | -14.38 | `TGACGT` | **+10.04** |
+| 6 | `CGTCAG` | -6.98 | `CTGACG` | -14.38 |
+| 7 | `GTCAGG` | -9.33 | `CCTGAC` | -16.70 |
+
+Two things to notice. The scores fall off a cliff: the best hit is +10.04 and the next best is -6.98,
+seventeen bits down, one base off the consensus. Good matrices are sharp.
+
+And there are two top hits, tying at +10.04, one on each strand. That is not a bug. The sequence
+contains `TGACGTCA`, which is its own reverse complement, so a palindromic site is found twice, once
+from each side, offset by two. A scanner will report both, and deciding whether to merge overlapping
+hits is left to you.
+
+## Thresholds, and what a p-value means here
+
+A score of +10.04 bits means nothing until you know what scores look like by chance. The usual
+threshold is not a score at all. It is a p-value: the probability that a window of random background
+sequence scores at least this high.
+
+Computing that probability exactly is a counting problem. For a $W$-position matrix there are $4^W$
+possible words, far too many to enumerate for a 19-base matrix, but the scores are sums of
+per-position contributions, so the distribution of the total can be built up one position at a time.
+Discretize the matrix entries onto a fine grid, then convolve the single-position score distributions
+together: after processing $j$ positions you hold the exact distribution of the score of the first
+$j$ positions, and you extend it by one position at a time. This is the dynamic programming that FIMO
+runs (Grant et al. 2011). The result is a lookup table from score to p-value, and the threshold you pass in,
+typically $p \le 10^{-4}$, is converted to a score cut once and then applied along the whole sequence.
+
+Two cautions about that number. A p-value of $10^{-4}$ per window, scanned over a 3-gigabase genome on
+two strands, gives on the order of $10^{6}$ hits by chance alone. FIMO therefore also reports a q-value
+per position, which is the p-value adjusted for the number of windows tested; [page 9](09-evaluation.qmd)
+covers what that adjustment does. And the p-value is a statement about random sequence under your
+background model, not a statement about binding. A site can clear $p \le 10^{-6}$ and never be bound in
+any cell type you care about.
+
+## Information content and the letter heights
+
+A sequence logo shows a matrix as stacked letters. Two rules set what you see: the height of the whole
+stack, and the height of each letter in it.
+
+The stack height at a position is its **information content**, in bits. Start from the maximum possible,
+2 bits for four equally likely bases, and subtract the entropy of the column. A position where one
+base is fixed has no entropy and gets the full 2 bits. A position with all four bases equally likely
+has maximum entropy and gets zero. Each letter's share of the stack is its probability at that
+position, so the most frequent base is the tallest. The convention comes from Schneider and
+Stephens (Schneider & Stephens 1990).
+
+For the teaching matrix, the per-position information content is 0.36, 1.07, 1.45, 1.07, 1.45 and 1.07
+bits, totalling 6.47 bits.
+
+![A sequence logo of the six-base teaching matrix. Position 1 is a short stack with a tall T over small A, C and G letters; positions 2 to 6 are taller single-letter stacks reading G, A, C, G, T.](../_generated/foundations_logo_teaching.svg){fig-alt="Sequence logo for the six-base teaching matrix. Letter heights total 6.47 bits, with position 1 the shortest stack at 0.36 bits."}
+
+Now the real thing. JASPAR `MA0139.1` is the CTCF matrix that most of this field has scanned with: 19
+positions, built from between 908 and 913 counts per column, consensus `TGGCCACCAGGGGGCGCTA`.
+
+![A sequence logo of the CTCF matrix MA0139.1 across nineteen positions. The central core from position 4 to 15 carries tall letters spelling CCACCAGGGGGC, with the strongest positions at 5 and 10 near 1.9 bits, while the flanking positions 1 to 3 and 17 to 19 are nearly flat.](../_generated/foundations_logo_ma0139.svg){fig-alt="Sequence logo for JASPAR matrix MA0139.1, CTCF, 19 positions, total information content 17.15 bits. A tall informative core sits between flat flanking positions."}
+
+Its information content per position, in bits:
+
+| position | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bits | 0.35 | 0.14 | 0.34 | 1.27 | 1.90 | 1.07 | 0.74 | 0.37 | 1.54 | 1.91 | 0.95 | 0.67 | 1.82 | 1.20 | 1.07 | 0.81 | 0.48 | 0.27 | 0.24 |
+
+Total: 17.15 bits out of a possible 38. Position 10 is the most informative at 1.91 bits, position 2
+the least at 0.14. Read the shape rather than the total: an informative core from position 4 to
+position 15, with flat flanks at both ends. Those flat flanks are doing nothing for your scan and
+everything for your false positive rate, since they let a mismatch in the core be paid for by a lucky
+base in the flank. The curators of JASPAR trimmed uninformative flanking positions in the 2024 release
+for exactly this reason (JASPAR 2024).
+
+## Motif analysis, as the field actually does it
+
+Five jobs, with the tools that do them. Every one of these tools is a PWM scanner underneath.
+
+**Where the matrices come from.** JASPAR, curated and non-redundant, is the usual starting point and
+the source of the matrix above (JASPAR 2024). HOCOMOCO builds its models from ChIP-seq and
+HT-SELEX and curates subtypes for factors with more than one binding mode (HOCOMOCO v12). CIS-BP adds
+inference: measure the specificity of some DNA-binding domains, then infer motifs for relatives of
+those domains, which is how a motif exists for a factor nobody has assayed (Weirauch et al. 2014). Know which
+of the three you used, because a matrix for the same factor differs between them.
+
+**Scanning a sequence you already have.** FIMO scans with a given matrix and reports p-values and
+q-values per position (Grant et al. 2011). HOMER's `annotatePeaks.pl` scans peaks and reports which motifs
+occur where relative to the summit (Heinz et al. 2010). RSAT `matrix-scan` does the same with explicit control
+over the background Markov order (Turatsinze et al. 2008). In R: `TFBSTools` for handling matrices and
+querying JASPAR (Tan & Lenhard 2016), `motifmatchr` for fast presence-or-absence scanning across many sequences,
+`universalmotif` for converting between the matrix formats every tool invented separately, and
+`Biostrings::matchPWM()` when all you want is one matrix against one sequence.
+
+**Finding a motif you do not have.** MEME, the oldest tool here, fits a motif model to a set of
+sequences by expectation maximization, which is what its name stands for (Bailey et al. 2009). STREME
+compares favorably with DREME, HOMER, MEME and several other algorithms on in vivo ChIP-seq and
+CLIP-seq data in its own benchmark, and reports a significance estimate for each motif it finds
+(Bailey 2021). HOMER's
+`findMotifsGenome.pl` searches against a background set it builds by matching GC content, which is both
+its convenience and its main assumption (Heinz et al. 2010).
+
+**Asking whether a motif is enriched.** AME tests whether sequences with a motif are shifted in some
+ranking, without needing a threshold (McLeay & Bailey 2010). CentriMo asks a sharper question: not whether the
+motif is present, but whether it is *centrally* enriched under ChIP peak summits, which distinguishes
+the factor that was pulled down from the factors that came along with it (Bailey & Machanick 2012). In single-cell
+ATAC, chromVAR aggregates accessibility across all peaks sharing a motif, giving a per-cell deviation
+score instead of a per-peak call, which is the only way to get a signal out of data that sparse
+(Schep et al. 2017).
+
+**Comparing two motifs.** TOMTOM scores a query matrix against a database of matrices and reports which
+known motifs it resembles, with an E-value (Gupta et al. 2007). This is how a de novo motif gets a name, and
+how you discover that your novel motif is a known repeat.
+
+## Where the assumptions break
+
+A PWM makes four assumptions. Each one is wrong in a way you can name.
+
+**Positions are independent.** The score is a sum, so the contribution of position 5 does not depend on
+what is at position 6. Measured specificities say otherwise: high-throughput SELEX across human
+transcription factors found that dinucleotide dependencies and base stacking matter enough that
+additive models miss real structure in the binding data (Jolma et al. 2013). Dinucleotide-weight-matrix and
+Markov-model extensions exist; the field mostly kept the additive matrices anyway, because they are
+good enough for ranking and because the tooling is everywhere.
+
+**The width is fixed.** Every site is the same length. Factors that bind as dimers with variable spacing
+need a different model, or one matrix per spacing. The flat flanks on `MA0139.1` are what a fixed width
+looks like when the real signal is shorter than the window.
+
+**There is one binding mode.** One matrix describes one way of binding. Factors with multiple modes, or
+with partner-dependent specificity, get averaged into a single consensus that describes none of them.
+HOCOMOCO's curation of distinct subtypes per factor is a response to this (HOCOMOCO v12).
+
+**Sequence is all there is.** The matrix knows nothing about nucleosomes, methylation, or whether the
+locus is open in the cell type you care about. It will score a site in heterochromatin exactly as it
+scores an identical site in an active promoter.
+
+That last one leads to the result every motif analysis runs into.
+
+## The futility theorem
+
+Wasserman and Sandelin put the problem plainly in their 2004 review: scanning a vertebrate genome with
+a single PWM predicts enormous numbers of sites, and essentially all of them are not functional in any
+given cell (Wasserman & Sandelin 2004). Their name for it is the futility theorem. The arithmetic is simply the
+product of a per-window p-value and a genome's worth of windows, and no sharpening of the matrix fixes
+it, because the information is not in the matrix.
+
+What the field does instead, in rough order of how much it helps: restrict the search to regions that
+are open in the cell type of interest, require conservation across species, require central enrichment
+under peak summits rather than mere presence, require combinations of motifs rather than one, and
+measure binding directly. Each of these adds information from outside the matrix. That is the point.
+
+The futility theorem is also the motivation for everything in Part 3 of this guide. If sequence alone
+predicts binding poorly because the model is too simple, rather than because sequence does not carry
+the information, then a model that can represent context should do better. That turned out to be
+partly true, and the honest accounting of how partly is what the [atlas](../atlas/index.qmd) is for.
+
+## The payoff: this is a convolution
+
+Look again at what scanning did.
+
+You took a small matrix of weights. You placed it at the start of a sequence, multiplied the weights by
+the one-hot encoding of the bases under it, and added the products into a single number. You moved it
+along by one base and did it again. You kept the output as a list of numbers, one per offset.
+
+That operation is a convolution. The matrix is the filter. Its width is the kernel size. Moving by one
+base is a stride of 1. The list of per-offset scores is the feature map. Nothing has been renamed into
+something more complicated: a convolutional layer with one filter, applied to one-hot DNA, computes
+exactly the table in the scanning section above.
+
+<svg viewBox="0 0 740 250" role="img" aria-label="A six-base-wide weight matrix is drawn as a small grid above a DNA sequence. The same grid appears at three successive offsets along the sequence, each producing one output number, and the three numbers form the start of a feature map drawn as a row of cells below. A bracket over the feature map is labelled max, pointing to the single largest value." xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .lbl { font: 12px sans-serif; fill: currentColor; }
+    .mono { font: 13px ui-monospace, monospace; fill: currentColor; }
+    .bx { fill: none; stroke: currentColor; stroke-width: 1.2; }
+    .flt { fill: none; stroke: var(--ok-blue, #0072B2); stroke-width: 2; }
+    .out { fill: none; stroke: currentColor; stroke-width: 1; }
+    .hit { fill: none; stroke: var(--ok-vermillion, #D55E00); stroke-width: 2; }
+  </style>
+  <text class="lbl" x="0" y="14">one-hot sequence</text>
+  <g class="mono">
+    <text x="60" y="48">G</text><text x="90" y="48">G</text><text x="120" y="48">T</text>
+    <text x="150" y="48">G</text><text x="180" y="48">A</text><text x="210" y="48">C</text>
+    <text x="240" y="48">G</text><text x="270" y="48">T</text><text x="300" y="48">C</text>
+    <text x="330" y="48">A</text><text x="360" y="48">G</text><text x="390" y="48">G</text>
+  </g>
+  <g class="bx">
+    <rect x="52" y="32" width="30" height="22"/><rect x="82" y="32" width="30" height="22"/>
+    <rect x="112" y="32" width="30" height="22"/><rect x="142" y="32" width="30" height="22"/>
+    <rect x="172" y="32" width="30" height="22"/><rect x="202" y="32" width="30" height="22"/>
+    <rect x="232" y="32" width="30" height="22"/><rect x="262" y="32" width="30" height="22"/>
+    <rect x="292" y="32" width="30" height="22"/><rect x="322" y="32" width="30" height="22"/>
+    <rect x="352" y="32" width="30" height="22"/><rect x="382" y="32" width="30" height="22"/>
+  </g>
+  <rect class="flt" x="52" y="28" width="180" height="30"/>
+  <text class="lbl" x="245" y="48">filter at offset 1</text>
+  <rect class="flt" x="82" y="70" width="180" height="30" stroke-dasharray="5 3"/>
+  <text class="lbl" x="275" y="90">offset 2</text>
+  <rect class="hit" x="112" y="112" width="180" height="30"/>
+  <text class="lbl" x="305" y="132">offset 3</text>
+  <text class="lbl" x="0" y="186">feature map</text>
+  <g class="out">
+    <rect x="52" y="170" width="42" height="24"/><rect x="94" y="170" width="42" height="24"/>
+    <rect x="136" y="170" width="42" height="24"/><rect x="178" y="170" width="42" height="24"/>
+    <rect x="220" y="170" width="42" height="24"/><rect x="262" y="170" width="42" height="24"/>
+    <rect x="304" y="170" width="42" height="24"/>
+  </g>
+  <g class="lbl">
+    <text x="58" y="187">-11.8</text><text x="100" y="187">-14.4</text>
+    <text x="146" y="187" fill="var(--ok-vermillion, #D55E00)">+10.0</text>
+    <text x="184" y="187">-14.4</text><text x="226" y="187">-14.4</text>
+    <text x="270" y="187">-7.0</text><text x="312" y="187">-9.3</text>
+  </g>
+  <path class="hit" d="M52 206 H346 M199 206 V222"/>
+  <text class="lbl" x="208" y="226">max over offsets: +10.0, the site's score</text>
+</svg>
+
+And the next step is the same story. You asked for the best hit in the sequence, which means you took
+the maximum over all offsets and threw the rest away. That is max pooling. A PWM scan followed by
+taking the top hit is, exactly, one convolutional filter followed by a global max pool.
+
+So the reader who can scan a motif has already built layer one of a convolutional network. What a CNN
+adds is three things, in order of importance: it *learns* the filter entries from the labels instead of
+counting aligned sites, it uses many filters at once, and it stacks layers so that later filters see
+combinations of earlier ones. [The CNN page](../deep/04-cnn.qmd) picks up at that sentence. The first
+model to make the connection explicit, DeepBind, reported its learned filters as position weight
+matrices for exactly this reason (Alipanahi et al. 2015).
+
+## In the lab's pipeline
+
+A concrete use, from [ChromSimPipe](https://github.com/jpflores-13/ChromSimPipe).
+
+To simulate loop extrusion you need to know where cohesin stalls, and cohesin stalls at CTCF sites that
+face it. CTCF sites at loop anchors sit in a convergent orientation, with the asymmetric motifs facing
+one another (Rao et al. 2014), so a simulation that ignores orientation puts the barriers in the right places
+pointing the wrong ways.
+
+The pipeline settles this with a scan. For each CTCF ChIP peak it takes a 500 bp window, 250 bp either
+side of the summit, and runs FIMO with `MA0139.1` at $p \le 10^{-4}$. The strand of the best hit in that
+window is the direction the site faces, and that direction becomes the barrier's orientation in the
+polymer simulation.
+
+Three choices in that sentence are worth naming, because they are the kind of choice this guide wants
+you to see. The window is small, so the futility theorem does not get a chance to operate. The
+threshold is the field's default, which is a convention and not a derivation. And taking the single best
+hit per peak assumes one site per peak, which is a max pool, with the same cost max pooling always has:
+a peak with two CTCF sites pointing in opposite directions is recorded as one site pointing one way.
+
+## References
+
+Every citation on this page was verified against PubMed.
+
+Stormo GD. **DNA binding sites: representation and discovery.** *Bioinformatics* 2000;16(1):16-23. PMID [10812473](https://pubmed.ncbi.nlm.nih.gov/10812473/). DOI [10.1093/bioinformatics/16.1.16](https://doi.org/10.1093/bioinformatics/16.1.16).
+
+Grant CE, Bailey TL, Noble WS. **FIMO: scanning for occurrences of a given motif.** *Bioinformatics* 2011;27(7):1017-1018. PMID [21330290](https://pubmed.ncbi.nlm.nih.gov/21330290/). DOI [10.1093/bioinformatics/btr064](https://doi.org/10.1093/bioinformatics/btr064).
+
+Schneider TD, Stephens RM. **Sequence logos: a new way to display consensus sequences.** *Nucleic Acids Research* 1990;18(20):6097-6100. PMID [2172928](https://pubmed.ncbi.nlm.nih.gov/2172928/). DOI [10.1093/nar/18.20.6097](https://doi.org/10.1093/nar/18.20.6097).
+
+Rauluseviciute I, Riudavets-Puig R, Blanc-Mathieu R, et al. **JASPAR 2024: 20th anniversary of the open-access database of transcription factor binding profiles.** *Nucleic Acids Research* 2024;52(D1):D174-D182. PMID [37962376](https://pubmed.ncbi.nlm.nih.gov/37962376/). DOI [10.1093/nar/gkad1059](https://doi.org/10.1093/nar/gkad1059).
+
+Vorontsov IE, Eliseeva IA, Zinkevich A, et al. **HOCOMOCO in 2024: a rebuild of the curated collection of binding models for human and mouse transcription factors.** *Nucleic Acids Research* 2024;52(D1):D154-D163. PMID [37971293](https://pubmed.ncbi.nlm.nih.gov/37971293/). DOI [10.1093/nar/gkad1077](https://doi.org/10.1093/nar/gkad1077).
+
+Weirauch MT, Yang A, Albu M, et al. **Determination and inference of eukaryotic transcription factor sequence specificity.** *Cell* 2014;158(6):1431-1443. PMID [25215497](https://pubmed.ncbi.nlm.nih.gov/25215497/). DOI [10.1016/j.cell.2014.08.009](https://doi.org/10.1016/j.cell.2014.08.009).
+
+Heinz S, Benner C, Spann N, et al. **Simple combinations of lineage-determining transcription factors prime cis-regulatory elements required for macrophage and B cell identities.** *Molecular Cell* 2010;38(4):576-589. PMID [20513432](https://pubmed.ncbi.nlm.nih.gov/20513432/). DOI [10.1016/j.molcel.2010.05.004](https://doi.org/10.1016/j.molcel.2010.05.004).
+
+Turatsinze JV, Thomas-Chollier M, Defrance M, van Helden J. **Using RSAT to scan genome sequences for transcription factor binding sites and cis-regulatory modules.** *Nature Protocols* 2008;3(10):1578-1588. PMID [18802439](https://pubmed.ncbi.nlm.nih.gov/18802439/). DOI [10.1038/nprot.2008.97](https://doi.org/10.1038/nprot.2008.97).
+
+Tan G, Lenhard B. **TFBSTools: an R/Bioconductor package for transcription factor binding site analysis.** *Bioinformatics* 2016;32(10):1555-1556. PMID [26794315](https://pubmed.ncbi.nlm.nih.gov/26794315/). DOI [10.1093/bioinformatics/btw024](https://doi.org/10.1093/bioinformatics/btw024).
+
+Bailey TL, Boden M, Buske FA, et al. **MEME SUITE: tools for motif discovery and searching.** *Nucleic Acids Research* 2009;37(Web Server issue):W202-W208. PMID [19458158](https://pubmed.ncbi.nlm.nih.gov/19458158/). DOI [10.1093/nar/gkp335](https://doi.org/10.1093/nar/gkp335).
+
+Bailey TL. **STREME: accurate and versatile sequence motif discovery.** *Bioinformatics* 2021;37(18):2834-2840. PMID [33760053](https://pubmed.ncbi.nlm.nih.gov/33760053/). DOI [10.1093/bioinformatics/btab203](https://doi.org/10.1093/bioinformatics/btab203).
+
+McLeay RC, Bailey TL. **Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data.** *BMC Bioinformatics* 2010;11:165. PMID [20356413](https://pubmed.ncbi.nlm.nih.gov/20356413/). DOI [10.1186/1471-2105-11-165](https://doi.org/10.1186/1471-2105-11-165).
+
+Bailey TL, Machanick P. **Inferring direct DNA binding from ChIP-seq.** *Nucleic Acids Research* 2012;40(17):e128. PMID [22610855](https://pubmed.ncbi.nlm.nih.gov/22610855/). DOI [10.1093/nar/gks433](https://doi.org/10.1093/nar/gks433).
+
+Schep AN, Wu B, Buenrostro JD, Greenleaf WJ. **chromVAR: inferring transcription-factor-associated accessibility from single-cell epigenomic data.** *Nature Methods* 2017;14(10):975-978. PMID [28825706](https://pubmed.ncbi.nlm.nih.gov/28825706/). DOI [10.1038/nmeth.4401](https://doi.org/10.1038/nmeth.4401).
+
+Gupta S, Stamatoyannopoulos JA, Bailey TL, Noble WS. **Quantifying similarity between motifs.** *Genome Biology* 2007;8(2):R24. PMID [17324271](https://pubmed.ncbi.nlm.nih.gov/17324271/). DOI [10.1186/gb-2007-8-2-r24](https://doi.org/10.1186/gb-2007-8-2-r24).
+
+Jolma A, Yan J, Whitington T, et al. **DNA-binding specificities of human transcription factors.** *Cell* 2013;152(1-2):327-339. PMID [23332764](https://pubmed.ncbi.nlm.nih.gov/23332764/). DOI [10.1016/j.cell.2012.12.009](https://doi.org/10.1016/j.cell.2012.12.009).
+
+Wasserman WW, Sandelin A. **Applied bioinformatics for the identification of regulatory elements.** *Nature Reviews Genetics* 2004;5(4):276-287. PMID [15131651](https://pubmed.ncbi.nlm.nih.gov/15131651/). DOI [10.1038/nrg1315](https://doi.org/10.1038/nrg1315).
+
+Alipanahi B, Delong A, Weirauch MT, Frey BJ. **Predicting the sequence specificities of DNA- and RNA-binding proteins by deep learning.** *Nature Biotechnology* 2015;33(8):831-838. PMID [26213851](https://pubmed.ncbi.nlm.nih.gov/26213851/). DOI [10.1038/nbt.3300](https://doi.org/10.1038/nbt.3300).
+
+Rao SSP, Huntley MH, Durand NC, et al. **A 3D map of the human genome at kilobase resolution reveals principles of chromatin looping.** *Cell* 2014;159(7):1665-1680. PMID [25497547](https://pubmed.ncbi.nlm.nih.gov/25497547/). DOI [10.1016/j.cell.2014.11.021](https://doi.org/10.1016/j.cell.2014.11.021).
+
+## Where this shows up
+
+- [The CNN](../deep/04-cnn.qmd), which is this page with learned filters and more of them.
+- [BPNet](../atlas/bpnet.qmd) and [ChromBPNet](../atlas/chrombpnet.qmd), which read motif syntax out of learned filters.
+- [Hidden Markov models](../classical/08-hmms.qmd), the other way to put position-dependent weights on a sequence.
+- [Negative sets](../reading/02-negative-sets.qmd), where the futility theorem comes back as a study-design problem.

@@ -1,0 +1,299 @@
+---
+title: "scVI"
+subtitle: "Atlas: a VAE with a count likelihood"
+description: A variational autoencoder whose decoder emits the parameters of a count distribution, which closes the loop from DESeq2 to deep learning.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The one sentence that makes this model click: an autoencoder whose output is a count distribution, not a reconstruction.
+- Which nuisance factors are modeled explicitly, and why that is the interesting part.
+- How one fitted model serves clustering, batch correction, imputation and differential expression.
+- Where the scvi-tools family goes from here.
+:::
+
+## The question it was built to answer
+
+A single-cell expression matrix is counts, with two kinds of noise sitting on top of the
+biology. Cells differ in how much material was captured and sequenced, so a cell's total
+is not a biological quantity. Batches differ systematically. On top of both, counts are
+over-dispersed: the variance across cells grows faster than the mean, so Poisson is wrong.
+
+Bulk RNA-seq already solved the distributional part of this problem.
+[Generalized linear models](../foundations/06-glms.qmd) is where that happens: DESeq2 and
+edgeR fit a negative binomial per gene, with a size factor for depth and a dispersion
+estimate shared across genes. That machinery assumes the structure relating cells to
+expression is a generalized linear model, which for a designed bulk experiment is fine,
+because the design *is* linear: treated versus control.
+
+Single-cell data has no such design. The structure is a manifold of cell states nobody
+specified in advance, and the authors' objection to the existing methods was precisely
+that they assumed the mapping onto that manifold could be captured by a generalized
+linear model, which is hard to justify. Their second objection was practical: different
+methods did different subsets of the work, so you clustered with one tool, imputed with
+another and tested for differential expression with a third, each with its own
+assumptions, with no guarantee they agreed. The third was scale, at a moment when
+datasets had reached hundreds of thousands of cells and most methods ran out of memory at
+fifty thousand.
+
+scVI is one model that addresses all three: nonlinear where the structure is unknown,
+distributional where counting is involved, and trained by stochastic optimization so it
+scales.
+
+## Input and output
+
+<figure>
+<svg viewBox="0 0 780 360" role="img" aria-label="A cell's gene count vector and its batch label enter an encoder network that outputs the parameters of two posterior distributions: a ten-dimensional latent cell state and a one-dimensional library size. A sample from the latent space, together with the batch label and library size, goes through a decoder network that outputs the parameters of a zero-inflated negative binomial distribution for every gene in that cell." xmlns="http://www.w3.org/2000/svg">
+  <title>scVI as an autoencoder over count distributions</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="14" y="128" width="112" height="56" rx="4"/>
+    <rect x="166" y="128" width="112" height="56" rx="4"/>
+    <rect x="318" y="60" width="132" height="54" rx="4" stroke="var(--ok-blue, #0072B2)"/>
+    <rect x="318" y="196" width="132" height="54" rx="4" stroke="var(--ok-vermillion, #D55E00)"/>
+    <rect x="490" y="128" width="112" height="56" rx="4"/>
+    <rect x="642" y="112" width="126" height="88" rx="4" stroke="var(--ok-green, #009E73)"/>
+  </g>
+  <g fill="currentColor" font-size="12" font-family="inherit">
+    <text x="70" y="150" text-anchor="middle">counts x for</text>
+    <text x="70" y="167" text-anchor="middle">one cell</text>
+    <text x="70" y="204" text-anchor="middle" font-size="11">+ batch label</text>
+    <text x="222" y="152" text-anchor="middle">encoder</text>
+    <text x="222" y="169" text-anchor="middle" font-size="11">neural network</text>
+    <text x="546" y="152" text-anchor="middle">decoder</text>
+    <text x="546" y="169" text-anchor="middle" font-size="11">neural network</text>
+  </g>
+  <g font-size="12" font-family="inherit">
+    <text x="384" y="82" text-anchor="middle" fill="var(--ok-blue, #0072B2)">z: cell state</text>
+    <text x="384" y="101" text-anchor="middle" fill="var(--ok-blue, #0072B2)">10 dimensions</text>
+    <text x="384" y="218" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">ℓ: library size</text>
+    <text x="384" y="237" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">1 dimension</text>
+    <text x="705" y="134" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">per gene, per cell:</text>
+    <text x="705" y="153" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">a ZINB: mean,</text>
+    <text x="705" y="172" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">dispersion and</text>
+    <text x="705" y="191" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">dropout probability</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.5" fill="none">
+    <path d="M130 156 h30" marker-end="url(#svarr)"/>
+    <path d="M282 150 q26 0 26 -57 h4" marker-end="url(#svarr)"/>
+    <path d="M282 162 q26 0 26 59 h4" marker-end="url(#svarr)"/>
+    <path d="M454 87 q26 0 26 57 h4" marker-end="url(#svarr)"/>
+    <path d="M454 223 q26 0 26 -57 h4" marker-end="url(#svarr)"/>
+    <path d="M606 156 h30" marker-end="url(#svarr)"/>
+  </g>
+  <defs>
+    <marker id="svarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="390" y="300" text-anchor="middle" fill="currentColor" font-size="12">The batch label enters both the encoder and the decoder, so batch is conditioned on rather than learned into z.</text>
+  <text x="390" y="324" text-anchor="middle" fill="currentColor" font-size="12">The decoder does not output counts. It outputs a distribution over counts.</text>
+</svg>
+<figcaption>Input is one cell's count vector plus its batch label. The latent space is two
+pieces with different jobs: a 10-dimensional cell state and a 1-dimensional library size.
+The decoder returns distribution parameters for every gene.</figcaption>
+</figure>
+
+## The one architectural idea
+
+Make the decoder emit the parameters of a count distribution instead of a reconstruction.
+
+This page closes two loops at once, and it is worth saying out loud which two.
+
+The first is to [Autoencoders and VAEs](../deep/08-autoencoders-vae.qmd). A variational
+autoencoder encodes an input into a distribution over a latent vector, samples from it,
+decodes, and is trained on a reconstruction term plus a term keeping the latent
+distribution near a prior. The standard teaching version decodes to a Gaussian, which
+amounts to scoring the reconstruction by squared error. That is wrong for counts, for
+exactly the reasons that page gives.
+
+The second is to [Generalized linear models](../foundations/06-glms.qmd). The right
+likelihood for over-dispersed counts is the negative binomial, with an extra zero
+component if you think some zeros are a failure to capture rather than an absence of
+transcript. That is the family DESeq2 and edgeR fit.
+
+scVI is the first loop with the second one's likelihood substituted in. The reconstruction
+term becomes the log-likelihood of the observed counts under a zero-inflated negative
+binomial whose parameters the decoder produced. Nothing else about the autoencoder
+changes. If you already understand both pages, you already understand this model, and the
+rest is bookkeeping about which nuisance factors go where.
+
+The bookkeeping is the second idea, and it is what distinguished scVI from the other
+neural embeddings of single-cell data appearing at the same time. Two nuisance factors
+are modeled rather than regressed out beforehand:
+
+- **Library size** gets its own latent variable, a one-dimensional Gaussian, separate from
+  the cell-state latent. The model infers it per cell rather than taking a size factor you
+  computed first.
+- **Batch** is a conditioning variable, supplied as an observed label to both the encoder
+  and the decoder. Because the decoder is told the batch, the latent state does not have
+  to encode it, which is what makes the latent space batch-corrected without a separate
+  correction step.
+
+The cell state is 10 dimensions, which the paper fixed after checking the choice.
+
+::: {.callout-note collapse="true"}
+## The math
+
+For cell $n$ and gene $g$, with batch label $s_n$:
+
+$$z_n \sim \mathcal{N}(0, I), \qquad \log \ell_n \sim \mathcal{N}(\mu_{s_n}, \sigma^2_{s_n})$$
+
+$$\rho_n = f_w(z_n, s_n), \qquad x_{ng} \sim \text{ZINB}\!\left(\ell_n \rho_{ng},\, \theta_g,\, \pi_{ng}\right)$$
+
+where $f_w$ is the decoder network, $\rho_n$ lies on the simplex and so is interpretable
+as the proportion of transcripts in cell $n$ coming from each gene, $\theta_g$ is a
+per-gene dispersion and $\pi_{ng}$ the zero-inflation probability, also from the decoder.
+The posterior $q(z_n, \log \ell_n \mid x_n, s_n)$ is approximated by the encoder network
+and the whole thing fitted by stochastic variational inference.
+
+Two readings worth holding onto. First, $\rho$ is the batch-corrected, depth-normalized
+expression estimate, and it is what differential expression is done on; multiplying it by
+$\ell_n$ gives back the scale of the observed counts, which is what imputation uses.
+Second, the negative binomial with no zero inflation is this same model with
+$\pi_{ng} = 0$, so the choice of likelihood is a choice inside one family rather than a
+different model. Whether the extra zero component is needed for a given protocol has been
+argued over since; the point for this page is that it is a parameter, not an assumption
+baked into the architecture.
+
+The negative binomial as a Poisson with a gamma-distributed rate, and what
+$\theta$ means, are in [Generalized linear models](../foundations/06-glms.qmd).
+:::
+
+## Follow it with a small example
+
+Fit the model once. Now walk through four analyses that are usually four tools.
+
+**Clustering and visualization.** Encode each cell, take the posterior mean of $z$, and
+you have a 10-dimensional representation. Cluster it, or project it to two dimensions for
+a picture, remembering everything in [Embeddings](../classical/06-embeddings.qmd) about
+what a two-dimensional projection does not preserve.
+
+**Batch correction.** There is no separate step. The latent space is already conditioned
+on batch. To generate what a cell would look like in a different batch, decode its $z$
+with a different $s_n$.
+
+**Imputation.** Decode and multiply $\rho$ by the inferred library size. A zero in the
+data becomes an expected count under the fitted model, which pools information across
+similar cells and similar genes.
+
+**Differential expression.** Work with $\rho$, which is already normalized and
+batch-corrected, and compare its posterior between two groups of cells. Because the model
+is probabilistic throughout, the comparison carries the uncertainty from the posterior
+rather than treating a point estimate as data. This is the same instinct as
+[Empirical Bayes](../classical/09-empirical-bayes.qmd): the thing you test is a shrunken
+estimate, not a raw ratio.
+
+The reason to want all four from one fit is consistency. If you cluster on one model's
+output and test for differential expression under a different model's assumptions, there
+is no coherent statement to make about the result. Here there is one model and the four
+answers are four questions asked of it.
+
+## What it got right
+
+The paper evaluates batch correction, visualization, clustering and differential
+expression against the then-current method for each, and reports favourable accuracy
+across all of them. The claim the authors stake out is not that it wins any single task
+by a wide margin but that it does all of them with one generative model, which is a
+different kind of claim and the one the design supports.
+
+The scalability result is the one with a clean number. On a 10x dataset of 1.3 million
+mouse brain cells, restricted to the 720 genes with the largest standard deviation so
+that the comparison methods could be run at all, most methods exhausted 32 GB of memory
+somewhere around 50,000 cells. scVI was generally faster and kept going. In 2018 that was
+the difference between a method you could apply to the largest available atlas and one you
+could not.
+
+## What it cannot do
+
+The latent space is not interpretable. Dimension 4 of $z$ is not a pathway, a program or
+anything else nameable, and the 10 dimensions have no ordering, unlike principal
+components. If what you need is an interpretable decomposition, go to
+[PCA, SVD and NMF](../classical/04-pca-svd-nmf.qmd) and accept linearity, or use a model
+built for the purpose.
+
+Batch correction works by conditioning on a label you supply. Give it the wrong label, or
+confound batch with biology in your experimental design, and the model will faithfully
+remove the thing you cared about. No amount of probabilistic modeling rescues a design in
+which the treatment and the batch are the same variable.
+
+Results are not deterministic. There is a sampled latent variable, a stochastic
+optimizer, and a random initialization, and a rerun will not reproduce the previous
+embedding exactly. See [Training a network](../deep/05-training.qmd) for what to fix and
+what you cannot.
+
+The model assumes the likelihood family is adequate. Zero inflation in particular is a
+modeling choice that has been contested for droplet protocols, and it is worth fitting
+both and comparing rather than taking the default on faith.
+
+Finally, a deep latent variable model needs enough cells to be worth it. For a few hundred
+cells, a linear method with a negative binomial likelihood is a better use of your data,
+and the argument in the first section about linearity being hard to justify is weakest
+exactly when you have too few cells to identify a nonlinear manifold anyway.
+
+## Using it today
+
+scVI is no longer a standalone tool; it is one model in **scvi-tools**, a Python library
+with a common interface over a family of them, built on AnnData and PyTorch and
+documented at [scvi-tools.org](https://scvi-tools.org). The repository
+[github.com/scverse/scvi-tools](https://github.com/scverse/scvi-tools) exists and is
+actively maintained as part of the scverse ecosystem.
+
+The family is the main reason to care today, because the same pattern has been applied
+across modalities. The ones worth knowing by name:
+
+- **scANVI**, a semi-supervised variant that uses existing cell state annotations to guide
+  the latent space, for transferring labels onto a new dataset rather than clustering it
+  from scratch.
+- **PeakVI** for single-cell chromatin accessibility, which accounts for library size and
+  region-specific effects and does differential accessibility at single-region
+  resolution. If you came here from [scBasset](scbasset.qmd), PeakVI is the count-model
+  counterpart to it: PeakVI learns from the accessibility matrix, scBasset from the
+  sequence under the peaks.
+- A broader set for multi-modal and spatial data, which the library's own documentation
+  lists and keeps current.
+
+Compute is modest. Fitting on tens of thousands of cells is a GPU job of minutes to a few
+hours; it runs on CPU for small datasets. This is the one model in the second half of this
+atlas you can reasonably try on a laptop.
+
+## The paper
+
+Lopez R, Regier J, Cole MB, Jordan MI, Yosef N. **Deep generative modeling for single-cell
+transcriptomics.** *Nature Methods* 2018;15(12):1053-1058.
+PMID [30504886](https://pubmed.ncbi.nlm.nih.gov/30504886/).
+DOI [10.1038/s41592-018-0229-2](https://doi.org/10.1038/s41592-018-0229-2).
+
+The companion papers, also verified:
+
+Xu C, Lopez R, Mehlman E, Regier J, Jordan MI, Yosef N. **Probabilistic harmonization and
+annotation of single-cell transcriptomics data with deep generative models.**
+*Molecular Systems Biology* 2021;17(1):e9620.
+PMID [33491336](https://pubmed.ncbi.nlm.nih.gov/33491336/).
+DOI [10.15252/msb.20209620](https://doi.org/10.15252/msb.20209620). This is where scANVI
+is introduced.
+
+Gayoso A, Lopez R, Xing G, Boyeau P, Valiollah Pour Amiri V, Hong J, et al.
+**A Python library for probabilistic analysis of single-cell omics data.**
+*Nature Biotechnology* 2022;40(2):163-166.
+PMID [35132262](https://pubmed.ncbi.nlm.nih.gov/35132262/).
+DOI [10.1038/s41587-021-01206-w](https://doi.org/10.1038/s41587-021-01206-w). This is
+scvi-tools itself.
+
+Ashuach T, Reidenbach DA, Gayoso A, Yosef N. **PeakVI: a deep generative model for
+single-cell chromatin accessibility analysis.** *Cell Reports Methods* 2022;2(3):100182.
+PMID [35475224](https://pubmed.ncbi.nlm.nih.gov/35475224/).
+DOI [10.1016/j.crmeth.2022.100182](https://doi.org/10.1016/j.crmeth.2022.100182).
+
+All citations verified against PubMed.
+
+## Where this shows up
+
+- [Generalized linear models](../foundations/06-glms.qmd) is the likelihood, and the page
+  this one closes the loop with.
+- [Autoencoders and VAEs](../deep/08-autoencoders-vae.qmd) is the architecture, and the
+  other loop.
+- [scBasset](scbasset.qmd) arrives at a cell embedding from the sequence side instead.
+- [Empirical Bayes](../classical/09-empirical-bayes.qmd) and
+  [Embeddings](../classical/06-embeddings.qmd) for the two things people most often do
+  with the output.

@@ -1,0 +1,313 @@
+---
+title: "DeepLIFT and TF-MoDISco"
+subtitle: "Atlas: reading a model back out as motifs"
+description: How a trained network hands you back something that looks like a position weight matrix, what the number on each base actually means, and what it does not prove.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What a contribution score is, and the thing it is always measured relative to.
+- Why the choice of reference changes the answer, and how two papers in this atlas chose differently.
+- How clustering high-attribution stretches turns per-base scores into a motif.
+- The difference between a contribution weight matrix and a position frequency matrix, and why the gap is informative.
+- Why none of this is evidence about the cell.
+:::
+
+## The question it was built to answer
+
+This page is not a predictor. It is the pair of tools that make the predictors on either
+side of it readable.
+
+You have a trained network that takes a sequence and returns a number, or a profile. It
+is accurate on held-out chromosomes. You now want the thing the accuracy does not give
+you: which bases it used. The first generation of answers looked at the first
+convolutional layer's filters, on the reasoning that a filter is a PWM. That works
+poorly in practice. A trained filter rarely corresponds to one motif, information gets
+split across filters, and nothing in the first layer tells you how the deeper layers
+combined what it found. What you want is a per-base number for *this* input sequence
+and *this* output.
+
+DeepLIFT computes that number. TF-MoDISco takes those numbers across many sequences and
+turns recurring high-scoring stretches into motifs.
+
+## Input and output
+
+<figure>
+<svg viewBox="0 0 780 330" role="img" aria-label="A trained model and one input sequence produce a per-base contribution score track, measured against a reference sequence. High-scoring stretches, called seqlets, are extracted from many sequences, clustered, and averaged into a contribution weight matrix which is then compared to a motif database." xmlns="http://www.w3.org/2000/svg">
+  <title>From a trained model to a motif</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="12" y="24" width="124" height="52" rx="4"/>
+    <rect x="12" y="108" width="124" height="52" rx="4"/>
+    <rect x="12" y="192" width="124" height="52" rx="4" stroke="var(--ok-vermillion, #D55E00)"/>
+    <rect x="210" y="108" width="140" height="52" rx="4" stroke="var(--ok-blue, #0072B2)"/>
+    <rect x="422" y="108" width="140" height="52" rx="4" stroke="var(--ok-blue, #0072B2)"/>
+    <rect x="620" y="108" width="140" height="52" rx="4" stroke="var(--ok-green, #009E73)"/>
+  </g>
+  <g fill="currentColor" font-size="13" font-family="inherit">
+    <text x="74" y="46" text-anchor="middle">trained model</text>
+    <text x="74" y="64" text-anchor="middle" font-size="12">+ one output</text>
+    <text x="74" y="130" text-anchor="middle">input sequence</text>
+    <text x="74" y="148" text-anchor="middle" font-size="12">one region</text>
+  </g>
+  <g font-size="13" font-family="inherit">
+    <text x="74" y="214" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)">reference</text>
+    <text x="74" y="232" text-anchor="middle" fill="var(--ok-vermillion, #D55E00)" font-size="12">you choose this</text>
+    <text x="280" y="124" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">DeepLIFT</text>
+    <text x="280" y="142" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">one score</text>
+    <text x="280" y="158" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">per base</text>
+    <text x="492" y="124" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">seqlets from</text>
+    <text x="492" y="142" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">many regions,</text>
+    <text x="492" y="158" text-anchor="middle" fill="var(--ok-blue, #0072B2)" font-size="12">aligned, clustered</text>
+    <text x="690" y="124" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">contribution</text>
+    <text x="690" y="142" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">weight matrix</text>
+    <text x="690" y="158" text-anchor="middle" fill="var(--ok-green, #009E73)" font-size="12">+ frequency matrix</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.5" fill="none">
+    <path d="M140 50 q34 0 34 76 h28" marker-end="url(#dlarr)"/>
+    <path d="M140 134 h58" marker-end="url(#dlarr)"/>
+    <path d="M140 218 q34 0 34 -76 h28" marker-end="url(#dlarr)" stroke="var(--ok-vermillion, #D55E00)"/>
+    <path d="M354 134 h56" marker-end="url(#dlarr)"/>
+    <path d="M566 134 h42" marker-end="url(#dlarr)"/>
+  </g>
+  <defs>
+    <marker id="dlarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text x="390" y="300" text-anchor="middle" fill="currentColor" font-size="12">Every score on the right is a difference from the reference on the left.</text>
+  <text x="390" y="318" text-anchor="middle" fill="currentColor" font-size="12">Change the reference and the scores change.</text>
+</svg>
+<figcaption>The pipeline runs left to right: model plus sequence plus reference gives a
+per-base score track; score tracks from many regions give clustered motifs. The
+reference is an input you supply, not a property of the model.</figcaption>
+</figure>
+
+## The one architectural idea
+
+A contribution score is a difference, and the thing it differs from is a choice you make.
+
+That sentence is the whole page. DeepLIFT does not ask "how important is this base." It
+asks "how much of the difference between this prediction and the prediction on a
+reference sequence is attributable to this base." It computes that by propagating the
+*difference from reference* backward through the network, layer by layer, and
+distributing it over the input positions so that the per-base scores sum to the
+difference in the output. That summation property is what makes the scores comparable
+across positions, and it is also why the reference cannot be left unspecified: with no
+reference there is no difference to distribute.
+
+So the reference is a modeling decision with consequences, and it is the part most often
+skipped in a methods section. Two papers in this atlas made it differently, both
+deliberately:
+
+- [BPNet](bpnet.qmd) used all zeros. The methods say why: of the options tried, the
+  all-zero reference gave contribution scores that agreed best with in-silico
+  mutagenesis, meaning the score for each base tracked what actually happens to the
+  prediction when you mutate that base. An all-zero one-hot encoding is not a sequence
+  at all; it is the absence of one.
+- [ChromBPNet](chrombpnet.qmd) used twenty dinucleotide-shuffled copies of the input
+  sequence, computed the scores against each, and averaged. A dinucleotide shuffle
+  preserves base and dinucleotide composition while destroying arrangement, so the
+  question becomes "what does this particular arrangement buy you over a sequence with
+  the same composition." Averaging over twenty shuffles keeps any one shuffle from
+  setting the answer.
+
+Neither is wrong. They answer slightly different questions, and a figure labelled
+"contribution scores" without the reference stated is not reproducible. When you read
+somebody's attribution figure, the first thing to find out is what the baseline was.
+
+There is a second decision for models with a vector output. A single scalar output is
+straightforward. A profile head predicts a thousand probabilities, and a base
+contributes to all of them. BPNet and ChromBPNet handle this by computing scores against
+each output position and weighting them by the predicted probability at that position,
+so the summary is dominated by where the model thinks signal is.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Write $f$ for the model output and $x$ for the input, with reference $r$. DeepLIFT
+assigns to each input feature $i$ a contribution $C_i$ satisfying
+
+$$\sum_i C_i = f(x) - f(r),$$
+
+the *summation to delta* property. The contributions are obtained by defining, for each
+neuron, a multiplier that relates its difference from reference to the differences from
+reference of its inputs, and chaining those multipliers back to the input by a rule
+analogous to the chain rule. The practical difference from a plain input gradient is
+that gradients are local to $x$ and vanish where a unit is saturated, whereas a
+difference-from-reference is finite there.
+
+For a profile output $p^{\text{pred}}$ of length $L$ with $\sum_j p_j = 1$ and per-output
+contributions $C_{i,j}$, the profile contribution of feature $i$ is the
+probability-weighted combination over $j$, which is how both BPNet and ChromBPNet reduce
+the vector output to one score per base.
+:::
+
+Gradients and the chain rule are in [Backpropagation](../deep/03-backprop.qmd).
+
+## Follow it with a small example
+
+Scores alone are a wiggly track. TF-MoDISco is the step that makes them a motif, and the
+algorithm is worth following because each stage has a decision you can get wrong.
+
+1. **Find seqlets.** Slide a window over the contribution track and keep windows whose
+   total score stands out. In the BPNet analysis the scores were summed over 21 bp and
+   seqlets kept at a 1% false discovery rate, with the null distribution estimated from
+   4,800 randomly chosen peaks scored on dinucleotide-preserving shuffles of their own
+   sequence. That gave 145,748 non-overlapping significant seqlets.
+2. **Split by sign.** Seqlets whose overall contribution is positive and negative go
+   into separate groups. A base can argue against the prediction as well as for it.
+3. **Cluster.** Compare seqlets pairwise, align them at every offset, and cluster. The
+   current implementation computes a coarse similarity from gapped k-mer
+   representations to find nearest neighbors, then a fine-grained similarity as the best
+   Jaccard index over alignments, density-adapts the resulting sparse similarity matrix,
+   and runs Leiden clustering.
+4. **Average.** For each cluster, average the contribution scores of the four bases at
+   each aligned position. That is the **contribution weight matrix**. Average the base
+   frequencies instead and you get the ordinary **position frequency matrix** for the
+   same seqlets.
+
+Step 4 is where the loop back to classical motif analysis closes, and the two matrices
+deserve to be read side by side. The frequency matrix is the familiar object from
+[Position weight matrices](../foundations/04-pwm.qmd): what bases are there. The
+contribution matrix is what the model uses. When they agree, you have rediscovered a
+motif. When they disagree, the disagreement is the finding.
+
+Two concrete disagreements, both from the BPNet paper:
+
+- Eighteen of the 51 discovered motifs had frequency matrices over 40 bp long carrying
+  30 to 100 bits of information content, and over 80% of their instances overlap
+  annotated repeats. As frequency matrices they say "this is an ERV long terminal
+  repeat." As contribution matrices they pick out the short bound subsequences inside
+  the repeat. Statistical over-representation found the repeat; attribution found the
+  site.
+- The periodic flanking A/T bases around the Nanog motif appear in the contribution
+  matrix and not in the frequency matrix. They are not enriched. They are used.
+
+To check whether a discovered motif is a known one, compare it against a database the
+way you would compare any two matrices, with a motif-comparison tool such as TOMTOM
+against JASPAR or HOCOMOCO. Borzoi's authors did exactly that with their MoDISco output.
+This is the same operation you already know from
+[Position weight matrices](../foundations/04-pwm.qmd); nothing about the matrix having
+come out of a neural network changes how you compare it.
+
+## What it got right
+
+The honest claim is narrow and it holds: these tools recover motifs that traditional
+discovery methods on the same data miss, and they place instances more accurately.
+
+In the BPNet paper, motifs found by ChExMix, HOMER and MEME on the same ChIP-nexus
+peaks were compared to the 11 representative BPNet motifs, and the mapped instances were
+evaluated by whether they carry a footprint in held-out test chromosomes. Ranking
+instances by contribution score outperformed ranking by PWM log-odds. Separately,
+instances of the Oct4-Sox2 and Sox2 motifs ranked by contribution score predicted which
+regions lose ATAC-seq signal on depletion of Oct4 or Sox2 better than HOMER's and MEME's
+instances ranked by match score. Motifs were recovered consistently by five models
+trained on different subsets of the peaks, which is the reproducibility check worth
+asking for.
+
+In ChromBPNet, the same pipeline run on the *bias* model is what established that the
+enzyme's preference is learnable and separable, and what diagnosed a bias model trained
+on the wrong template. Interpretation was used as a debugging tool for the architecture,
+not only as a results figure.
+
+## What it cannot do
+
+An attribution score is a statement about the model. It says this base mattered to this
+network's prediction, relative to the reference you chose. It is a hypothesis about the
+biology and nothing more. The model can be right about the data and wrong about the
+mechanism: two sequence features that co-occur in the training genome are not separable
+by any method that only sees the genome, and the model may credit whichever it finds
+first. Orca's author makes this point directly about sequence models in general, that a
+"passenger" pattern almost perfectly correlated with a "driver" will be hard to tell
+apart.
+
+Concretely, be careful with:
+
+- **The reference.** Change it and the numbers change. A figure without one stated
+  cannot be checked.
+- **Saturation and buffering.** When a prediction is already at a ceiling, removing one
+  contributing base changes nothing, so every base looks unimportant. Borzoi's authors
+  hit this in 3' UTRs and had to switch to a window-shuffling variant of in-silico
+  mutagenesis to get usable attributions there. If your attributions look flat over a
+  region you believe is functional, suspect buffering before you conclude indifference.
+- **Clustering parameters.** Seqlet width, the FDR threshold, the window size, and how
+  many seqlets you cap at all change what comes out. The current tool defaults to a
+  400 bp window around the center of each region and takes seqlets in input order, so
+  the order of your regions can bias which seqlets are kept; the documentation advises
+  shuffling the regions first.
+- **Naming.** A cluster matching a database motif does not mean that factor bound
+  there. It means a matrix resembling that factor's matrix was predictive.
+
+The validation that settles it is not more attribution. It is a perturbation. BPNet's
+CRISPR point mutations are the model of what to do: predict the effect of a specific
+substitution, make the substitution, measure the profile.
+
+[The limits of attribution](../reading/03-attribution-limits.qmd) has the longer
+argument, and [Failure modes](../reading/04-failure-modes.qmd) collects the ways this
+goes wrong in print.
+
+## Using it today
+
+TF-MoDISco is a maintained command-line tool. Install with `pip install modisco` and run
+
+```bash
+#| eval: false
+modisco motifs -s ohe.npz -a shap.npz -n 2000 -o modisco_results.h5
+modisco report -i modisco_results.h5 -o report/ -s report/ -m motifs.txt
+```
+
+where `ohe.npz` holds one-hot sequences and `shap.npz` the attribution scores, both
+shaped (regions, 4, length). The `report` step is what produces the side-by-side
+comparison against a motif database. Development now happens in
+[github.com/kundajelab/tfmodisco](https://github.com/kundajelab/tfmodisco); from version
+2 it uses the implementation originally released as
+[tfmodisco-lite](https://github.com/jmschrei/tfmodisco-lite), which is considerably
+less memory-hungry than the original. Both repositories exist; the lite repository's
+README now points at the main one. Python 3.9 or newer, and Leiden pinned so clustering
+results stay comparable.
+
+The attribution step is the part that needs a GPU, and only as much of one as the model
+you are interpreting needs. The clustering step is CPU work; the original implementation
+was the memory bottleneck, which is why BPNet's analysis capped at 50,000 seqlets per
+factor on a 250 GB machine and why the lite rewrite exists.
+
+In practice most people now compute the scores with SHAP's DeepExplainer rather than
+the original DeepLIFT implementation, which is what both BPNet and ChromBPNet describe
+in their methods, and feed those into MoDISco. The tooling bundled with
+[ChromBPNet](chrombpnet.qmd) does the whole chain for accessibility models.
+
+## The paper
+
+The two methods are described in machine-learning venues rather than in the biomedical
+literature, and neither has a PubMed record, so no PMID is given here. Cite the
+originals from their own venues and check the current repositories for the version you
+ran. The applications in this guide, which do have verified records and which contain
+the implementation details quoted on this page, are:
+
+Avsec Ž, Weilert M, Shrikumar A, Krueger S, Alexandari A, Dalal K, Fropf R, McAnany C,
+Gagneur J, Kundaje A, Zeitlinger J. **Base-resolution models of transcription-factor
+binding reveal soft motif syntax.** *Nature Genetics* 2021;53(3):354-366.
+PMID [33603233](https://pubmed.ncbi.nlm.nih.gov/33603233/).
+DOI [10.1038/s41588-021-00782-6](https://doi.org/10.1038/s41588-021-00782-6).
+
+Pampari A, Shcherbina A, Kvon EZ, Kosicki M, Nair S, Kundu S, Kathiria AS, Risca VI,
+Kuningas K, Alasoo K, Greenleaf WJ, Pennacchio LA, Kundaje A. **ChromBPNet: bias
+factorized, base-resolution deep learning models of chromatin accessibility reveal
+cis-regulatory sequence syntax, transcription factor footprints and regulatory
+variants.** *bioRxiv*, 8 January 2025.
+PMID [39829783](https://pubmed.ncbi.nlm.nih.gov/39829783/).
+DOI [10.1101/2024.12.25.630221](https://doi.org/10.1101/2024.12.25.630221).
+
+Both citations verified against PubMed. The second is a preprint.
+
+## Where this shows up
+
+- [Position weight matrices](../foundations/04-pwm.qmd) is the representation this hands
+  back to you, and the place to compare a contribution weight matrix against.
+- [BPNet](bpnet.qmd) and [ChromBPNet](chrombpnet.qmd) are the models these tools were
+  built around.
+- [The limits of attribution](../reading/03-attribution-limits.qmd) for what a
+  contribution score is not.
+- [Backpropagation](../deep/03-backprop.qmd) for the machinery the scores are propagated
+  through.

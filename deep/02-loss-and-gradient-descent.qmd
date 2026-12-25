@@ -1,0 +1,224 @@
+---
+title: "Loss and gradient descent"
+subtitle: "Deep learning 2"
+description: "One number that says how wrong the model is, and a rule for changing the weights to make that number smaller. Worked by hand on two parameters."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What a loss function is, and when to use squared error versus cross-entropy.
+- Four steps of gradient descent on two parameters, with the arithmetic shown.
+- The learning rate as a step size, seen too small, about right, and blowing up.
+- Why nobody computes the gradient on the whole dataset, and what momentum and Adam add.
+:::
+
+## One number
+
+Fitting a model means choosing weights. To choose, you need a score that says
+how wrong a given set of weights is on your data. That score is the loss. It
+takes the model's predictions and the true labels and returns a single number,
+smaller being better.
+
+Two losses cover almost everything in genomics.
+
+**Squared error**, for predicting a quantity: coverage in a bin, log expression,
+a contact frequency. Take each prediction, subtract the truth, square it,
+average. Squaring punishes a prediction that is off by 4 sixteen times as hard
+as one off by 1, which is either what you want or the reason your model chases
+a handful of outlier peaks.
+
+**Cross-entropy**, for predicting a probability: bound or not, accessible or
+not. It is the negative log of the probability the model assigned to what
+actually happened. Say a site is accessible and the model says 0.9; the loss is
+$-\log(0.9) = 0.105$. Say the model says 0.1 for that same accessible site and
+the loss is $-\log(0.1) = 2.303$, about twenty-two times worse. Confident and
+wrong is very expensive, which is the behavior you want from a model that will
+be asked to rank variants.
+
+A third shows up in coverage models. Basenji predicts read counts in 128-bp
+bins and compares its predictions to the experimental counts with a Poisson
+regression loss, which is the same likelihood DESeq2 and edgeR start from in
+[Foundations 6](../foundations/06-glms.qmd). The deep learning part is the
+function producing the mean; the loss comes straight out of the count
+distribution.
+
+Use squared error on a binary label and you get a model that is reluctant to
+commit, because being wrong costs it almost nothing once it is already wrong.
+Use cross-entropy on a continuous target and the numbers stop meaning anything.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Mean squared error over $n$ examples:
+
+$$L_{\text{MSE}} = \frac{1}{n}\sum_{i=1}^{n}\left(y_i - \hat y_i\right)^2$$
+
+Binary cross-entropy, with $\hat y_i = \sigma(z_i)$ a predicted probability:
+
+$$L_{\text{BCE}} = -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log \hat y_i + (1-y_i)\log(1-\hat y_i)\right]$$
+
+Cross-entropy is the negative log-likelihood of a Bernoulli model, so minimizing
+it is maximum likelihood, the same principle behind the GLMs in
+[Foundations 6](../foundations/06-glms.qmd). For a multi-task model like Basset,
+which predicts accessibility in 164 cell types at once, the loss is this sum
+taken over all 164 outputs.
+:::
+
+## The loss surface
+
+Hold the data fixed and the loss becomes a function of the weights alone. With
+two parameters you can draw it: weights on the floor, loss as height. Fitting is
+walking downhill on that surface.
+
+For a teaching example, take five peaks. The feature $x$ is the best PWM
+log-odds score in the peak, in bits; the target $y$ is log2 normalized ATAC
+coverage. These five pairs are invented for the arithmetic, not measured.
+
+| peak | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| $x$ (bits) | 2.0 | 4.0 | 6.0 | 8.0 | 10.0 |
+| $y$ (log2 coverage) | 1.0 | 1.8 | 2.9 | 3.4 | 4.4 |
+
+: Five peaks (teaching example) {.striped}
+
+The model is $\hat y = wx + b$, two parameters, and the loss is mean squared
+error. Start at $w = 0, b = 0$, which predicts 0 for everything. The loss there
+is **8.7140**.
+
+## Four steps, by hand
+
+The gradient is the pair of partial derivatives: how much the loss changes if
+you nudge $w$, and how much if you nudge $b$. For MSE both have a closed form,
+and with five points it is a one-line calculation. At $w = 0, b = 0$ the
+residuals $y_i - \hat y_i$ are just the $y_i$ themselves, so
+
+$$\frac{\partial L}{\partial w} = -\frac{2}{5}\sum x_i (y_i - \hat y_i)
+= -\frac{2}{5}(2 + 7.2 + 17.4 + 27.2 + 44) = -\frac{2}{5}(97.8) = -39.12$$
+
+and the same calculation for $b$ gives $-\frac{2}{5}(13.5) = -5.4$. Both are
+negative, meaning the loss drops if both parameters increase. Take a step of
+size 0.01 times the gradient, against its sign:
+
+$$w \leftarrow 0 - 0.01 \times (-39.12) = 0.3912, \qquad
+b \leftarrow 0 - 0.01 \times (-5.4) = 0.054$$
+
+Repeat. Every number in this table was computed by
+`_scripts/fig_deep_gradient_descent.py`.
+
+| step | $w$ | $b$ | loss | $\partial L/\partial w$ | $\partial L/\partial b$ |
+|---|---|---|---|---|---|
+| 0 | 0.0000 | 0.0000 | 8.7140 | -39.1200 | -5.4000 |
+| 1 | 0.3912 | 0.0540 | 0.1087 | -4.0464 | -0.5976 |
+| 2 | 0.4317 | 0.0600 | 0.0164 | -0.4139 | -0.1001 |
+| 3 | 0.4358 | 0.0610 | 0.0154 | -0.0377 | -0.0484 |
+| 4 | 0.4362 | 0.0615 | 0.0154 | +0.0013 | -0.0429 |
+
+: Gradient descent at a learning rate of 0.01 {.striped}
+
+The first step does nearly all the work: the loss falls from 8.7140 to 0.1087,
+a factor of 80. The next three polish. By step 4 the gradient in $w$ has changed
+sign, so the walk has stepped just past the bottom in that direction and will
+wander back.
+
+The exact least-squares answer for these five points is $w = 0.42$, $b = 0.18$,
+with a loss of 0.0128. Four steps got to 0.0154. Notice that $b$ is still far
+from 0.18 and moving slowly: its gradient is about eighty times smaller than the
+gradient in $w$, because $x$ is measured in units of roughly 6 and the intercept
+is not. Features on wildly different scales make the surface a long narrow
+valley, and gradient descent crawls along such valleys. This is the practical
+reason to standardize inputs.
+
+![The MSE loss surface over slope and intercept, with the first four steps marked and the exact least-squares solution starred. Computed by `_scripts/fig_deep_gradient_descent.py`.](../_generated/deep_gd_surface.svg){#fig-gd-surface}
+
+## The step size
+
+The learning rate is how far you move for a given gradient. It is the one
+hyperparameter you cannot ignore.
+
+![The same fit at three learning rates. At 0.001 the loss is still at 0.93 after twelve steps; at 0.01 it reaches 0.015; at 0.03 it reaches 2.5 million. Computed by `_scripts/fig_deep_gradient_descent.py`.](../_generated/deep_gd_learning_rates.svg){#fig-lr}
+
+For this problem the dividing line can be computed exactly. The curvature of the
+loss in the $w$ direction is $\frac{2}{n}\sum x_i^2 = \frac{2}{5}(220) = 88$,
+and plain gradient descent on a quadratic diverges once the learning rate
+exceeds $2/88 = 0.0227$. A rate of 0.01 sits under that and converges; 0.03 sits
+over it and the loss grows by a factor of ten every few steps. Real networks
+have no such formula, which is why people run a short sweep and look at the
+first few hundred steps of the loss curve.
+
+## Not all the data at once
+
+Everything above used all five points to compute one gradient. That is batch
+gradient descent, and on a genomics-scale training set it is unusable: Basset
+trained on 1,930,000 sequences, and computing the exact gradient over all of
+them for every step would mean one step per hour.
+
+Stochastic gradient descent uses one example at a time. The gradient from one
+example is a noisy estimate of the true gradient, but it is unbiased and it is
+cheap, and you get a million steps in the time one exact step would take.
+Mini-batch gradient descent is the version everyone uses: a batch of 32 to 256
+examples, averaged. The noise is smaller than with a single example and the
+arithmetic maps onto what hardware does well. One pass through the whole
+training set is an epoch.
+
+The noise is not purely a cost. A noisy step can carry the walk out of a narrow
+dip that an exact gradient would have settled into.
+
+**Momentum** keeps a running average of recent gradients and steps along that
+instead of along the current gradient alone. In a long narrow valley the
+sideways components cancel between steps while the downhill component adds up,
+so the walk stops bouncing off the walls and starts rolling down the floor.
+Basenji's hyperparameter search tuned a momentum parameter alongside the
+learning rate, then fit the model with Adam (Kelley et al., *Genome Res* 2018,
+[PMID 29588361](https://pubmed.ncbi.nlm.nih.gov/29588361/)).
+
+**Adam** adds a second idea: keep a running average of the squared gradient for
+each parameter, and divide each parameter's step by the square root of that. A
+parameter whose gradient has been consistently tiny, like the intercept in the
+table above, gets a proportionally larger step; one whose gradient has been
+large and erratic gets a smaller one. In effect every parameter gets its own
+learning rate, which is why Adam is forgiving about the one you set by hand. It
+is the default for most sequence models. Basset used RMSprop, a close relative,
+and Basenji used Adam, so both appear in the published record for models you
+will read about in the atlas.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Momentum, with decay $\beta$ (commonly 0.9):
+
+$$v_t = \beta v_{t-1} + (1-\beta)\nabla L, \qquad \theta_t = \theta_{t-1} - \eta v_t$$
+
+Adam keeps first and second moments $m_t$ and $v_t$, corrects them for their
+initialization at zero, and divides:
+
+$$\theta_t = \theta_{t-1} - \eta \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon}$$
+
+Adam was introduced by Kingma and Ba, arXiv:1412.6980. It is a conference paper
+and is not indexed in PubMed.
+:::
+
+```{python}
+#| eval: false
+#| filename: the same four steps in PyTorch
+import torch
+
+x = torch.tensor([2., 4., 6., 8., 10.])
+y = torch.tensor([1.0, 1.8, 2.9, 3.4, 4.4])
+w = torch.zeros(1, requires_grad=True)
+b = torch.zeros(1, requires_grad=True)
+opt = torch.optim.SGD([w, b], lr=0.01)
+
+for step in range(4):
+    opt.zero_grad()
+    loss = ((y - (w * x + b)) ** 2).mean()
+    loss.backward()          # fills w.grad and b.grad
+    print(step, float(loss), float(w.grad), float(b.grad))
+    opt.step()
+```
+
+## Where this shows up
+
+- [Backpropagation](03-backprop.qmd) is how `loss.backward()` gets those gradients in a network with hidden layers.
+- [Training a model](05-training.qmd) turns one step into a training loop, and watches it overfit.
+- [Linear regression](../foundations/02-linear-regression.qmd) solves this same five-point fit in closed form, with no stepping at all.

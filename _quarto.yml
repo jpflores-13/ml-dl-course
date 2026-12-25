@@ -1,0 +1,194 @@
+project:
+  type: website
+  output-dir: _site
+  # computed figures and numbers -> _generated/; see README.md
+  pre-render: _scripts/generate.py
+  # Globs, not a fixed list: a part that is still being written renders as far as
+  # it has got, and `quarto render foundations/04-pwm.qmd` works on its own.
+  render:
+    - index.qmd
+    - glossary.qmd
+    - references.qmd
+    - about.qmd
+    - "foundations/*.qmd"
+    - "classical/*.qmd"
+    - "deep/*.qmd"
+    - "atlas/*.qmd"
+    - "reading/*.qmd"
+    - "!SPEC.md"
+    - "!README.md"
+    - "!_generated/"
+    - "!_scripts/"
+    - "!envs/"
+  resources:
+    - "_generated/*.svg"
+    - "_generated/*.png"
+    - "_generated/values.json"
+    - "CITATION.cff"
+    - "LICENSE"
+    - "LICENSE-code"
+    - "envs/guide.yml"
+
+execute:
+  freeze: auto
+  echo: true
+  warning: false
+
+lang: en-US
+
+website:
+  title: "ML and DL in genomics"
+  description: >-
+    An illustrated guide to machine learning and deep learning in genomics:
+    one idea per page, built from nothing, in genomics terms.
+  site-url: https://jpflores-13.github.io/ml-dl-course
+  repo-url: https://github.com/jpflores-13/ml-dl-course
+  repo-actions: [edit, issue]
+  page-navigation: true
+  bread-crumbs: true
+  back-to-top-navigation: true
+  reader-mode: true
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    background: light
+    collapse-below: lg
+    left:
+      - text: Start here
+        href: index.qmd
+      - text: Foundations
+        href: foundations/01-what-is-a-model.qmd
+      - text: Classical
+        href: classical/01-knn-naive-bayes.qmd
+      - text: Deep learning
+        href: deep/01-perceptron-mlp.qmd
+      - text: Atlas
+        href: atlas/index.qmd
+      - text: Reading critically
+        href: reading/01-leakage.qmd
+      - text: Glossary
+        href: glossary.qmd
+    right:
+      - icon: github
+        href: https://github.com/jpflores-13/ml-dl-course
+        aria-label: The guide's repository on GitHub
+
+  # One sidebar for the whole guide, so prev/next walks it front to back.
+  sidebar:
+    - id: guide
+      title: "The guide"
+      style: docked
+      collapse-level: 2
+      contents:
+        - text: "Start here"
+          href: index.qmd
+        - section: "Foundations"
+          contents:
+            - foundations/01-what-is-a-model.qmd
+            - foundations/02-linear-regression.qmd
+            - foundations/03-logistic-regression.qmd
+            - foundations/04-pwm.qmd
+            - foundations/05-regularization.qmd
+            - foundations/06-glms.qmd
+            - foundations/07-bias-variance.qmd
+            - foundations/08-cross-validation.qmd
+            - foundations/09-evaluation.qmd
+        - section: "The classical zoo"
+          contents:
+            - classical/01-knn-naive-bayes.qmd
+            - classical/02-trees-forests-boosting.qmd
+            - classical/03-svm-kernels.qmd
+            - classical/04-pca-svd-nmf.qmd
+            - classical/05-clustering.qmd
+            - classical/06-embeddings.qmd
+            - classical/07-mixtures-em.qmd
+            - classical/08-hmms.qmd
+            - classical/09-empirical-bayes.qmd
+        - section: "Deep learning"
+          contents:
+            - deep/01-perceptron-mlp.qmd
+            - deep/02-loss-and-gradient-descent.qmd
+            - deep/03-backprop.qmd
+            - deep/04-cnn.qmd
+            - deep/05-training.qmd
+            - deep/06-dilated-convolutions.qmd
+            - deep/07-attention.qmd
+            - deep/08-autoencoders-vae.qmd
+            - deep/09-transfer-learning.qmd
+        - section: "The model atlas"
+          contents:
+            - atlas/index.qmd
+            - atlas/chromhmm.qmd
+            - atlas/gkmsvm.qmd
+            - atlas/deepsea.qmd
+            - atlas/basset.qmd
+            - atlas/basenji.qmd
+            - atlas/enformer.qmd
+            - atlas/bpnet.qmd
+            - atlas/chrombpnet.qmd
+            - atlas/deeplift-modisco.qmd
+            - atlas/akita.qmd
+            - atlas/orca.qmd
+            - atlas/borzoi.qmd
+            - atlas/scbasset.qmd
+            - atlas/scvi.qmd
+            - atlas/foundation-models.qmd
+        - section: "Reading critically"
+          contents:
+            - reading/01-leakage.qmd
+            - reading/02-negative-sets.qmd
+            - reading/03-attribution-limits.qmd
+            - reading/04-failure-modes.qmd
+            - reading/05-referee-checklist.qmd
+        - section: "Reference"
+          contents:
+            - glossary.qmd
+            - references.qmd
+            - about.qmd
+
+  page-footer:
+    left: "By JP Flores. Text [CC BY 4.0](/about.qmd#license), code [MIT](/about.qmd#license)."
+    right:
+      - text: Glossary
+        href: glossary.qmd
+      - text: References
+        href: references.qmd
+      - text: Cite
+        href: about.qmd#how-to-cite
+
+crossref:
+  fig-title: "Figure"
+  fig-prefix: "Figure"
+  tbl-title: "Table"
+  tbl-prefix: "Table"
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles/theme.scss]
+      dark: [cosmo, styles/theme.scss, styles/theme-dark.scss]
+    respect-user-color-scheme: true
+    highlight-style:
+      light: github
+      dark: github-dark
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    code-annotations: below
+    code-block-bg: true
+    code-block-border-left: true
+    code-link: false
+    toc: true
+    toc-depth: 2
+    toc-title: "On this page"
+    # the page subtitles carry the numbering ("Foundations 4"), so Quarto adds none
+    number-sections: false
+    smooth-scroll: true
+    anchor-sections: true
+    link-external-icon: true
+    link-external-newwindow: true
+    callout-appearance: default
+    fig-responsive: true
+    # the guide is read, not presented: no slide or PDF variants
+    format-links: false

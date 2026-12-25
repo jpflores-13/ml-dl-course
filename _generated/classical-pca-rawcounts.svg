@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 350" width="100%" role="img" aria-label="PC1 of a PCA on untransformed counts plotted against the counts of RN7SL1, the single most variable gene. The thirteen points lie almost exactly on a line, correlation -0.989: this component is that one gene." font-family="system-ui, sans-serif">
+<title>PC1 of a PCA on untransformed counts plotted against the counts of RN7SL1, the single most variable gene. The thirteen points lie almost exactly on a line, correlation -0.989: this component is that one gene.</title>
+<defs></defs>
+<line x1="74" y1="300.00" x2="510" y2="300.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="74" y1="208.01" x2="510" y2="208.01" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="74" y1="116.03" x2="510" y2="116.03" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="74" y1="24.04" x2="510" y2="24.04" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="74" y1="300" x2="510" y2="300" stroke="currentColor" stroke-width="1.2" />
+<line x1="74" y1="24" x2="74" y2="300" stroke="currentColor" stroke-width="1.2" />
+<line x1="178.36" y1="300" x2="178.36" y2="304" stroke="currentColor" stroke-width="1" />
+<text x="178.36" y="317.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">-1M</text>
+<line x1="301.23" y1="300" x2="301.23" y2="304" stroke="currentColor" stroke-width="1" />
+<text x="301.23" y="317.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0M</text>
+<line x1="424.10" y1="300" x2="424.10" y2="304" stroke="currentColor" stroke-width="1" />
+<text x="424.10" y="317.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1M</text>
+<line x1="70" y1="300.00" x2="74" y2="300.00" stroke="currentColor" stroke-width="1" />
+<text x="66.00" y="304.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0</text>
+<line x1="70" y1="208.01" x2="74" y2="208.01" stroke="currentColor" stroke-width="1" />
+<text x="66.00" y="212.01" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1</text>
+<line x1="70" y1="116.03" x2="74" y2="116.03" stroke="currentColor" stroke-width="1" />
+<text x="66.00" y="120.03" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">2</text>
+<line x1="70" y1="24.04" x2="74" y2="24.04" stroke="currentColor" stroke-width="1" />
+<text x="66.00" y="28.04" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">3</text>
+<text x="292.00" y="342.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">PC1 score, PCA on untransformed counts</text>
+<text x="14" y="162.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 162.00)">RN7SL1 counts (millions)</text>
+<circle cx="225.04" cy="99.49" r="5.0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="260.89" cy="124.03" r="5.0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="210.01" cy="104.54" r="5.0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="319.55" y="168.78" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="346.31" y="182.23" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="409.05" y="223.14" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="384.64" y="207.47" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="307.07" y="166.60" width="8.90" height="8.90" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<polygon points="215.64,99.81 208.49,113.14 222.79,113.14" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.2" />
+<polygon points="317.56,165.77 310.41,179.10 324.71,179.10" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.2" />
+<polygon points="491.02,263.52 483.87,276.85 498.17,276.85" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.2" />
+<polygon points="312.32,163.19 318.82,169.69 312.32,176.19 305.82,169.69" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.2" />
+<path d="M 89.66,55.00 L 99.66,65.00 M 89.66,65.00 L 99.66,55.00" stroke="var(--ok-purple, #CC79A7)" stroke-width="1.8" fill="none" />
+<text x="518.00" y="50.00" text-anchor="start" font-size="13" font-weight="600" fill="currentColor" opacity="1.0">r = -0.989</text>
+<text x="518.00" y="72.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">RN7SL1 alone holds</text>
+<text x="518.00" y="88.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">39.4% of the total</text>
+<text x="518.00" y="104.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">variance in this matrix</text>
+</svg>

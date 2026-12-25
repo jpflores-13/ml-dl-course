@@ -1,0 +1,238 @@
+---
+title: "Backpropagation"
+subtitle: "Deep learning 3"
+description: "The chain rule, applied in the one order that avoids repeated work. Followed node by node on a five-parameter network, with the numbers checked against finite differences."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- A forward pass and a backward pass through a tiny network, every number shown.
+- Why the backward order is bookkeeping rather than a new idea.
+- A check that the gradients are right, done the dumb way, to see that nothing is hidden.
+- Vanishing gradients, computed: what twenty sigmoid layers do to a learning signal.
+:::
+
+## What has to happen
+
+[Gradient descent](02-loss-and-gradient-descent.qmd) needs
+$\partial L / \partial \theta$ for every parameter $\theta$. On the five-point
+line fit there were two parameters and a closed form. In a network, a parameter
+in the first layer affects the loss only through everything downstream of it, so
+the derivative is a product of several factors. The chain rule gives those
+factors. Backpropagation is the chain rule applied from the loss backward, which
+computes each shared factor once instead of once per parameter.
+
+## The network
+
+One candidate enhancer. Two features: the best CTCF PWM score in the region
+(2.0 bits) and its GC fraction (0.5). Two hidden ReLU units, one sigmoid output,
+label "accessible" = 1. Weights picked by hand so the arithmetic is readable.
+
+```{=html}
+<svg viewBox="0 0 540 210" role="img" aria-label="A network with two inputs, two hidden units and one output. Inputs are PWM score 2.0 and GC fraction 0.5. Each input connects to both hidden units, and both hidden units connect to the single output." style="max-width:540px;width:100%;height:auto;color:inherit">
+  <g fill="none" stroke="currentColor" stroke-width="1.3">
+    <line x1="112" y1="60" x2="232" y2="60"/><line x1="112" y1="60" x2="232" y2="150"/>
+    <line x1="112" y1="150" x2="232" y2="60"/><line x1="112" y1="150" x2="232" y2="150"/>
+    <line x1="268" y1="60" x2="390" y2="105"/><line x1="268" y1="150" x2="390" y2="105"/>
+    <circle cx="90" cy="60" r="22"/><circle cx="90" cy="150" r="22"/>
+    <circle cx="250" cy="60" r="18"/><circle cx="250" cy="150" r="18"/>
+    <circle cx="412" cy="105" r="22"/>
+  </g>
+  <g fill="currentColor" font-size="12" font-family="sans-serif" text-anchor="middle">
+    <text x="90" y="64">2.0</text><text x="90" y="154">0.5</text>
+    <text x="250" y="64">h&#8321;</text><text x="250" y="154">h&#8322;</text>
+    <text x="412" y="109">p</text>
+    <text x="90" y="24">PWM score</text><text x="90" y="192">GC fraction</text>
+    <text x="412" y="155">accessible?</text>
+  </g>
+  <g fill="var(--ok-blue, #0072B2)" font-size="11" font-family="sans-serif">
+    <text x="150" y="52">0.50</text><text x="146" y="96">-0.40</text>
+    <text x="150" y="124">0.30</text><text x="150" y="166">0.80</text>
+    <text x="320" y="70">0.70</text><text x="316" y="148">-0.60</text>
+  </g>
+</svg>
+```
+
+Written out: the first hidden unit has weights 0.50 on the PWM score and -0.40
+on GC, with bias 0.10. The second has 0.30 and 0.80, bias -0.20. The output has
+weights 0.70 and -0.60 on the two hidden units, bias 0.05.
+
+## Forward
+
+Hidden unit 1: $0.50 \times 2.0 + (-0.40) \times 0.5 + 0.10 = 1.0 - 0.2 + 0.1 =
+0.9$. Positive, so ReLU passes it: $a_1 = 0.9$.
+
+Hidden unit 2: $0.30 \times 2.0 + 0.80 \times 0.5 + (-0.20) = 0.6 + 0.4 - 0.2 =
+0.8$. Also positive: $a_2 = 0.8$.
+
+Output: $0.70 \times 0.9 + (-0.60) \times 0.8 + 0.05 = 0.63 - 0.48 + 0.05 =
+0.20$. Through the sigmoid, $p = 1/(1 + e^{-0.2}) = 0.5498$.
+
+The label is 1, so the cross-entropy loss is $-\log(0.5498) = 0.5981$. The model
+is barely better than a coin flip on this example.
+
+## Backward
+
+Start at the loss and work left. Each step asks the same question: if this
+quantity were slightly larger, how much larger would the loss be.
+
+**At the output.** Cross-entropy composed with a sigmoid has a derivative that
+collapses to a difference: $\partial L / \partial z_2 = p - y = 0.5498 - 1 =
+-0.4502$. Negative, which says the loss falls if $z_2$ rises, which is right,
+because the label is 1 and the prediction is low. This cancellation is the
+reason the two are always paired.
+
+**The output weights.** $z_2 = w_1 a_1 + w_2 a_2 + b_2$, so the derivative with
+respect to $w_1$ is $a_1$ times the derivative at $z_2$:
+
+$$\frac{\partial L}{\partial w_1} = -0.4502 \times 0.9 = -0.4051, \qquad
+\frac{\partial L}{\partial w_2} = -0.4502 \times 0.8 = -0.3601$$
+
+and the bias, whose input is a constant 1, gets $-0.4502$.
+
+**Back into the hidden layer.** The same $-0.4502$ now flows along the output
+weights to the hidden activations:
+
+$$\frac{\partial L}{\partial a_1} = -0.4502 \times 0.70 = -0.3151, \qquad
+\frac{\partial L}{\partial a_2} = -0.4502 \times (-0.60) = +0.2701$$
+
+The second hidden unit has a positive derivative, meaning the loss would rise if
+that unit's output rose. Its weight into the output is negative, so it is
+currently arguing against the label.
+
+**Through the ReLU.** The derivative of $\max(0, z)$ is 1 where $z > 0$ and 0
+where $z < 0$. Both pre-activations were positive, so both pass through
+unchanged: $\partial L / \partial z_1^{(1)} = -0.3151$ and
+$\partial L / \partial z_1^{(2)} = +0.2701$. Had either been negative, its
+gradient would be zero and that unit's weights would not move on this example.
+
+**The input weights.** Multiply each unit's incoming gradient by each input:
+
+| | $\partial L / \partial w$ for PWM score (2.0) | for GC fraction (0.5) | bias |
+|---|---|---|---|
+| hidden unit 1 | -0.6302 | -0.1576 | -0.3151 |
+| hidden unit 2 | +0.5402 | +0.1350 | +0.2701 |
+
+: Gradients for the first layer {.striped}
+
+Done. Five weights, three biases, one pass.
+
+```{=html}
+<svg viewBox="0 0 560 120" role="img" aria-label="A left to right arrow labeled forward pass carrying values, above a right to left arrow labeled backward pass carrying gradients, over the same four stages: inputs, hidden pre-activations, hidden activations, and loss." style="max-width:560px;width:100%;height:auto;color:inherit">
+  <g font-family="sans-serif" font-size="11" fill="currentColor" text-anchor="middle">
+    <text x="60" y="68">inputs</text><text x="200" y="68">z&#8321;, a&#8321;</text>
+    <text x="350" y="68">z&#8322;, p</text><text x="490" y="68">loss</text>
+  </g>
+  <g fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="1.6">
+    <path d="M30 40 L 520 40" marker-end="url(#fa)"/>
+  </g>
+  <g fill="none" stroke="var(--ok-vermillion, #D55E00)" stroke-width="1.6">
+    <path d="M520 95 L 30 95" marker-end="url(#ba)"/>
+  </g>
+  <defs>
+    <marker id="fa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="var(--ok-blue, #0072B2)"/></marker>
+    <marker id="ba" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="var(--ok-vermillion, #D55E00)"/></marker>
+  </defs>
+  <g font-family="sans-serif" font-size="11">
+    <text x="190" y="30" fill="var(--ok-blue, #0072B2)">forward: values</text>
+    <text x="330" y="114" fill="var(--ok-vermillion, #D55E00)">backward: gradients</text>
+  </g>
+</svg>
+```
+
+## Checking it the dumb way
+
+There is a way to get these numbers without any calculus at all. Nudge one
+weight up by $10^{-6}$, compute the loss. Nudge it down by $10^{-6}$, compute
+the loss. Divide the difference by $2 \times 10^{-6}$. That is the derivative,
+by definition.
+
+Doing that for all eight parameters gives the same table. The largest
+disagreement between the chain-rule gradients and the finite differences is
+$7 \times 10^{-11}$, which is rounding error in double precision
+(`_scripts/fig_deep_backprop.py`). Backpropagation is not a different quantity
+from the derivative; it is the derivative, computed in an order that reuses the
+shared parts. The finite-difference version needs two forward passes per
+parameter, so on a model with a million parameters it would need two million
+forward passes to do what one backward pass does.
+
+Take one gradient descent step at a learning rate of 0.5 and the prediction
+moves from 0.5498 to 0.8576, and the loss from 0.5981 to 0.1536. One example,
+one step.
+
+::: {.callout-note collapse="true"}
+## The math
+
+For a chain $x \to z_1 \to a_1 \to z_2 \to p \to L$, the chain rule gives
+
+$$\frac{\partial L}{\partial w^{(1)}} =
+\frac{\partial L}{\partial p}\frac{\partial p}{\partial z_2}
+\frac{\partial z_2}{\partial a_1}\frac{\partial a_1}{\partial z_1}
+\frac{\partial z_1}{\partial w^{(1)}}$$
+
+The cancellation at the output: with $L = -[y\log p + (1-y)\log(1-p)]$ and
+$p = \sigma(z_2)$,
+
+$$\frac{\partial L}{\partial p} = \frac{p - y}{p(1-p)}, \qquad
+\frac{\partial p}{\partial z_2} = p(1-p) \;\Rightarrow\;
+\frac{\partial L}{\partial z_2} = p - y$$
+
+Backpropagation keeps one $\partial L / \partial z$ per node. The gradient for a
+weight is that node's value times the incoming activation; the gradient passed
+further back is that value times the weight. Gradient checking compares this
+with the central difference $[L(\theta+\epsilon) - L(\theta-\epsilon)]/2\epsilon$.
+Backpropagation as applied to neural networks is usually credited to Rumelhart,
+Hinton and Williams, *Nature* 1986; that paper is not indexed in PubMed and the
+citation here is not verified against the record.
+:::
+
+## What held the field back
+
+Every factor in that product is a multiplication. If the factors are smaller
+than 1, the product shrinks geometrically with depth.
+
+The sigmoid's derivative is $\sigma(z)(1-\sigma(z))$, which is at most 0.25 and
+usually much less. Chain a stack of single sigmoid units together, weight 1 at
+each layer, and track the size of the gradient that reaches the input:
+
+| layers | sigmoid units | ReLU units |
+|---|---|---|
+| 1 | 2.35 &times; 10<sup>-1</sup> | 1 |
+| 5 | 6.08 &times; 10<sup>-4</sup> | 1 |
+| 10 | 3.48 &times; 10<sup>-7</sup> | 1 |
+| 20 | 1.14 &times; 10<sup>-13</sup> | 1 |
+
+: Size of the gradient reaching the input (`_scripts/fig_deep_backprop.py`) {.striped}
+
+![The gradient reaching the input shrinks by roughly four orders of magnitude every five sigmoid layers, while a chain of active ReLU units passes it through unchanged. Computed by `_scripts/fig_deep_backprop.py`.](../_generated/deep_vanishing_gradients.svg){#fig-vanishing}
+
+At twenty layers the first layer receives a learning signal of $10^{-13}$. In
+32-bit arithmetic, with a learning rate of 0.001, that layer does not move. For
+most of the 1990s this is what happened to anyone who tried to train a deep
+network: the early layers stayed at their initialization while the last layers
+fit the data, and the result was no better than a shallow model.
+
+ReLU is the first half of the fix, because its derivative is exactly 1 wherever
+the unit is active, so the product does not decay. Careful initialization,
+batch normalization and skip connections are the rest, and they appear in
+[Training a model](05-training.qmd). Nothing about the chain rule changed. The
+field learned to keep the factors near 1.
+
+```{python}
+#| eval: false
+#| filename: gradient checking, which is worth doing once on any custom layer
+import torch
+from torch.autograd import gradcheck
+
+x = torch.randn(4, 8, dtype=torch.double, requires_grad=True)
+gradcheck(my_custom_layer, (x,), eps=1e-6, atol=1e-8)
+```
+
+## Where this shows up
+
+- [Training a model](05-training.qmd) wraps forward and backward passes in a loop.
+- [Attention](07-attention.qmd) is another chain of differentiable steps, nothing more.
+- [Attribution methods](../reading/03-attribution-limits.qmd) run this backward pass with respect to the input instead of the weights, and that is where their limits come from.

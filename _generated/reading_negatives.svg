@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 355" role="img" width="100%">
+<style>text{font-family:system-ui,sans-serif;fill:currentColor}</style>
+<line x1="210.0" y1="44" x2="210.0" y2="319" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+<text x="210.0" y="335" font-size="12" text-anchor="middle" opacity="0.7">0.50</text>
+<line x1="425.0" y1="44" x2="425.0" y2="319" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+<text x="425.0" y="335" font-size="12" text-anchor="middle" opacity="0.7">0.75</text>
+<line x1="640.0" y1="44" x2="640.0" y2="319" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+<text x="640.0" y="335" font-size="12" text-anchor="middle" opacity="0.7">1.00</text>
+<rect x="210" y="14" width="16" height="11" fill="var(--ok-orange, #E69F00)" rx="2"/>
+<text x="232" y="24" font-size="12">GC fraction alone</text>
+<rect x="410" y="14" width="16" height="11" fill="var(--ok-blue, #0072B2)" rx="2"/>
+<text x="432" y="24" font-size="12">6-mer logistic regression</text>
+<text x="198" y="73" font-size="13" text-anchor="end">random genomic</text>
+<rect x="210" y="54" width="125.8" height="17" rx="2" fill="var(--ok-orange, #E69F00)"/>
+<text x="342.8" y="67" font-size="12" font-weight="600">0.646</text>
+<rect x="210" y="74" width="230.2" height="17" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="447.2" y="87" font-size="12" font-weight="600">0.768</text>
+<text x="198" y="130" font-size="13" text-anchor="end">flanking (+10 kb)</text>
+<rect x="210" y="111" width="78.5" height="17" rx="2" fill="var(--ok-orange, #E69F00)"/>
+<text x="295.5" y="124" font-size="12" font-weight="600">0.591</text>
+<rect x="210" y="131" width="213.1" height="17" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="430.1" y="144" font-size="12" font-weight="600">0.748</text>
+<text x="198" y="187" font-size="13" text-anchor="end">GC-matched</text>
+<rect x="210" y="168" width="0.3" height="17" rx="2" fill="var(--ok-orange, #E69F00)"/>
+<text x="217.3" y="181" font-size="12" font-weight="600">0.500</text>
+<rect x="210" y="188" width="211.6" height="17" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="428.6" y="201" font-size="12" font-weight="600">0.746</text>
+<text x="198" y="244" font-size="13" text-anchor="end">mononucleotide shuffle</text>
+<rect x="210" y="225" width="0.0" height="17" rx="2" fill="var(--ok-orange, #E69F00)"/>
+<text x="217.0" y="238" font-size="12" font-weight="600">0.500</text>
+<rect x="210" y="245" width="418.3" height="17" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="635.3" y="258" font-size="12" font-weight="600">0.986</text>
+<text x="198" y="301" font-size="13" text-anchor="end">dinucleotide shuffle</text>
+<rect x="210" y="282" width="0.0" height="17" rx="2" fill="var(--ok-orange, #E69F00)"/>
+<text x="217.0" y="295" font-size="12" font-weight="600">0.500</text>
+<rect x="210" y="302" width="290.1" height="17" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="507.1" y="315" font-size="12" font-weight="600">0.837</text>
+<text x="425.0" y="354" font-size="12" text-anchor="middle" opacity="0.7">auROC on held-out chr8 (axis starts at 0.50, the chance line)</text>
+</svg>

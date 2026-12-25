@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 274" role="img" width="100%">
+<defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='6' height='6' fill='var(--ok-vermil, #d55e00)'/><line x1='0' y1='0' x2='0' y2='6' stroke='currentColor' stroke-opacity='0.45' stroke-width='3'/></pattern></defs>
+<style>text{font-family:system-ui,sans-serif;fill:currentColor}</style>
+<line x1="250.0" y1="42" x2="250.0" y2="232" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+<text x="250.0" y="249" font-size="12" text-anchor="middle" opacity="0.7">0.50</text>
+<line x1="450.0" y1="42" x2="450.0" y2="232" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+<text x="450.0" y="249" font-size="12" text-anchor="middle" opacity="0.7">0.75</text>
+<line x1="650.0" y1="42" x2="650.0" y2="232" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="3 3"/>
+<text x="650.0" y="249" font-size="12" text-anchor="middle" opacity="0.7">1.00</text>
+<rect x="250" y="14" width="16" height="12" fill="var(--ok-blue, #0072B2)" rx="2"/>
+<text x="272" y="25" font-size="12">logistic regression</text>
+<rect x="430" y="14" width="16" height="12" fill="url(#hatch)" rx="2"/>
+<text x="452" y="25" font-size="12">1-nearest-neighbor</text>
+<text x="236" y="76" font-size="13" text-anchor="end">random split of tiles</text>
+<rect x="250" y="52" width="266.6" height="20" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="524.6" y="67" font-size="12.5" font-weight="600">0.833</text>
+<rect x="250" y="76" width="384.3" height="20" rx="2" fill="url(#hatch)"/>
+<text x="642.3" y="91" font-size="12.5" font-weight="600">0.980</text>
+<text x="236" y="144" font-size="13" text-anchor="end">split by peak, chromosomes mixed</text>
+<rect x="250" y="120" width="241.3" height="20" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="499.3" y="135" font-size="12.5" font-weight="600">0.802</text>
+<rect x="250" y="144" width="144.4" height="20" rx="2" fill="url(#hatch)"/>
+<text x="402.4" y="159" font-size="12.5" font-weight="600">0.681</text>
+<text x="236" y="212" font-size="13" text-anchor="end">chromosome held out</text>
+<rect x="250" y="188" width="244.6" height="20" rx="2" fill="var(--ok-blue, #0072B2)"/>
+<text x="502.6" y="203" font-size="12.5" font-weight="600">0.806</text>
+<rect x="250" y="212" width="96.3" height="20" rx="2" fill="url(#hatch)"/>
+<text x="354.3" y="227" font-size="12.5" font-weight="600">0.620</text>
+<text x="450.0" y="272" font-size="12" text-anchor="middle" opacity="0.7">auPRC on a balanced test set (axis starts at 0.50, the baseline)</text>
+</svg>

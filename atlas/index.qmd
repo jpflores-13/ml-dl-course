@@ -1,0 +1,159 @@
+---
+title: "The model atlas"
+subtitle: "Part 4"
+description: Every model in the atlas on one page, what goes in, what comes out, the one new idea, and how the field moved from hand-chosen features to pretrained models.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- One table you can scan to place any model you meet in a paper.
+- The order the ideas arrived in, and what problem each one was solving.
+- The two through-lines that connect every page in this guide.
+- Where to go for the critical half, which is not optional.
+:::
+
+Each page in this part is a card with the same eight headings: the question the
+model was built to answer, input and output as one diagram, the one
+architectural idea, a small worked example, what it got right with the numbers
+from the paper, what it cannot do with the critiques cited, how to use it today,
+and the verified citation. That uniformity is the point. Once you know the card,
+you can read any page in any order and compare across them.
+
+## Every model in the atlas
+
+| Model | Year | In | Out | The one new idea | Page |
+|:---|:--:|:---|:---|:---|:--:|
+| ChromHMM | 2012 | binarized histone marks in 200 bp bins | one chromatin state per bin | a multivariate HMM over mark combinations, with a transition matrix that makes domains | [card](chromhmm.qmd) |
+| gkm-SVM | 2014 | a few thousand peak sequences, ~300-1,000 bp | one score per sequence | gapped k-mers: span a long window while committing to few letters | [card](gkmsvm.qmd) |
+| DeepSEA | 2015 | 1,000 bp of sequence | 919 chromatin feature probabilities | let convolutions learn the motifs, and share them across all 919 tasks | [card](deepsea.qmd) |
+| Basset | 2016 | 600 bp of sequence | accessibility in 164 cell types | first-layer filters that turn out to be known motifs | [card](basset.qmd) |
+| Basenji | 2018 | 131,072 bp | 4,229 coverage tracks in 128 bp bins | dilated convolutions for a 32 kb receptive field, and quantitative output | [card](basenji.qmd) |
+| scVI | 2018 | a single-cell count matrix | a latent representation per cell | a variational autoencoder with a count likelihood and explicit batch terms | [card](scvi.qmd) |
+| Akita | 2020 | 2^20^ bp (~1 Mb) | a contact map over 2,048 bp bins | predict 3D folding itself, not a 1D track | [card](akita.qmd) |
+| BPNet | 2021 | sequence | base-resolution ChIP-nexus profiles | base resolution, and motif syntax read out of the model | [card](bpnet.qmd) |
+| Enformer | 2021 | 196,608 bp | 5,313 human tracks x 896 bins | transformer blocks in place of the dilated stack, reaching 100 kb | [card](enformer.qmd) |
+| Orca | 2022 | kilobase to whole-chromosome | multiscale contact maps | one model across scales, from TADs to compartments | [card](orca.qmd) |
+| scBasset | 2022 | peak sequence plus a per-cell embedding | accessibility per cell | put the sequence model inside the single-cell matrix factorization | [card](scbasset.qmd) |
+| Borzoi | 2025 | sequence | RNA-seq coverage | transcription, splicing and polyadenylation from one predicted profile | [card](borzoi.qmd) |
+| ChromBPNet | 2025 (preprint) | sequence | base-resolution accessibility | deconvolve the assay's enzyme bias from the regulatory signal | [card](chrombpnet.qmd) |
+| DeepLIFT and TF-MoDISco | see card | a trained model and its inputs | per-base attributions, then consolidated motifs | attribute first, then cluster the attributions into motifs | [card](deeplift-modisco.qmd) |
+| DNA language models | 2021 onward | unlabeled genome sequence | embeddings, then a task head | self-supervision: the label is the sequence | [card](foundation-models.qmd) |
+
+Two notes on that table. ChromBPNet's year is the date of the bioRxiv preprint,
+which is what PubMed indexes; check for a journal version before you cite it. The
+year cell for DeepLIFT and TF-MoDISco is deliberately empty, because the primary
+papers are conference and preprint work that PubMed does not index, and this
+guide does not state a date it has not checked against the record. The card
+carries the citations.
+
+## How the field moved
+
+Read the table top to bottom and you can see six moves, each one fixing a
+specific complaint about what came before.
+
+**Hand-chosen features.** ChromHMM takes no sequence at all; its features are
+the marks you measured. gkm-SVM takes sequence but you choose the feature class:
+k-mers of a length you pick, with a gap count you pick. Both work, and
+ChromHMM in particular is still the default for what it does. The limit is that
+somebody decided in advance what the model is allowed to notice.
+
+**Learned motifs.** DeepSEA and Basset arrived a year apart and made the same
+argument. A convolution filter on one-hot DNA is a position weight matrix, and
+sliding it is PWM scanning, so you can learn the matrices by gradient descent
+instead of counting them from an alignment. Basset is the page where this stops
+being an analogy: 45% of its 300 first-layer filters matched known motifs in a
+database that was never used in training. Multi-task output, hundreds or
+thousands of features predicted at once from a shared representation, came in at
+the same time and has stayed.
+
+**Longer context.** The first-wave models saw 600 to 1,000 bp, which is roughly
+one element and nothing about what it talks to. Basenji used dilated
+convolutions to grow the receptive field exponentially rather than linearly,
+reaching 32 kb from a 131 kb input, and switched the output from binary peak
+calls to quantitative coverage, which is what gene expression actually is.
+Enformer replaced part of the convolutional stack with attention, so any two
+positions connect in one step, taking the input to 197 kb and the reach to 100
+kb. The motivating number is blunt: about 47% of high-confidence enhancer-gene
+pairs sit within 20 kb, about 84% within 100 kb.
+
+**Base resolution and interpretation.** The other direction. Coverage in 128 bp
+bins is useless for a footprint, so BPNet trades reach for base resolution and
+predicts profiles at single nucleotides, with interpretation tools built to read
+motif syntax out of the trained model. ChromBPNet extends that to accessibility
+while explicitly deconvolving the enzyme's own sequence bias, which is the
+confound that makes footprints hard. DeepLIFT and TF-MoDISco are the general
+machinery: attribute the prediction to bases, then cluster the attributions
+across many sequences into motifs. This branch is where "the model learned a
+motif" became a claim you can check rather than a figure legend.
+
+**3D structure and RNA.** Akita asks for the contact map itself rather than a
+track along the genome, and finds that CTCF site orientation grammar is what the
+model relies on. Orca extends that across scales, from kilobases to whole
+chromosomes. Borzoi moves the output to RNA-seq coverage, which folds
+transcription, splicing and polyadenylation into one prediction. On the single
+cell side, scVI models the count matrix generatively with no sequence at all,
+and scBasset puts a sequence model inside the single-cell factorization.
+
+**Pretrained models.** DNABERT, Nucleotide Transformer, HyenaDNA and Evo drop
+the labels entirely and train on sequence with a masked or autoregressive
+objective, competing mainly on how much context they can hold. Whether that
+representation beats a well-tuned supervised CNN on a specific genomics task is
+an open and contested question, and the [card](foundation-models.qmd) gives the
+evidence on both sides rather than a verdict.
+
+Notice what did not change across those six moves. Every model from DeepSEA
+onward is, at the first layer, scanning learned matrices along a one-hot
+sequence. The arguments since have been about how far to reach, how finely to
+predict, and where the labels come from.
+
+## The two through-lines
+
+Everything in this guide hangs off two claims. They are worth stating plainly
+once, here, where the models are all in view.
+
+**A position weight matrix is already a convolutional filter.** You already know
+how to scan a PWM along a sequence and score it. Logistic regression is the same
+log-odds arithmetic. A convolutional network is a PWM scanner that learns its own
+matrices and stacks them, so the second layer scans for arrangements of the
+first layer's hits. Dilated convolutions and attention are both answers to one
+question, how to reach further along the sequence. Layer one is not new to you;
+see [position weight matrices](../foundations/04-pwm.qmd) and then
+[convolutional networks](../deep/04-cnn.qmd).
+
+**The model is easy, the evaluation is hard.** Chromosome-split leakage, the
+choice of negative set, auPRC rather than auROC when the positives are 1 in 100.
+A large share of published genomics machine learning looks good for one of those
+reasons rather than for a biological one. Teach yourself the skepticism alongside
+the method: [cross-validation](../foundations/08-cross-validation.qmd) and
+[evaluation](../foundations/09-evaluation.qmd) are where it starts.
+
+## The critical half
+
+Every card has a "what it cannot do" section, with the published critique cited
+where one exists. Those sections are not a disclaimer at the bottom of a sales
+page. They are half the content, and several of them point at the same few
+problems.
+
+[Part 5](../reading/01-leakage.qmd) is where those problems are treated
+properly: [leakage](../reading/01-leakage.qmd),
+[negative sets](../reading/02-negative-sets.qmd),
+[attribution limits](../reading/03-attribution-limits.qmd),
+[failure modes](../reading/04-failure-modes.qmd) and a
+[referee checklist](../reading/05-referee-checklist.qmd) to use on the next
+paper you are asked to review.
+
+If you only read one of them before working through the atlas, read
+[failure modes](../reading/04-failure-modes.qmd). It collects what the follow-up
+literature found when it pushed on these models, including the two independent
+evaluations that asked whether sequence models predict distal enhancer effects
+and personal-genome variation, and the two that asked whether pretrained DNA
+language models beat a supervised baseline.
+
+## Where this shows up
+
+- [Position weight matrices](../foundations/04-pwm.qmd), the first layer of
+  everything here.
+- [Convolutional networks](../deep/04-cnn.qmd), where the PWM becomes a filter.
+- [Failure modes](../reading/04-failure-modes.qmd), for the critical half.
+- [ChromHMM](chromhmm.qmd), if you want to start at the beginning.

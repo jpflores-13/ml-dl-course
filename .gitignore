@@ -1,0 +1,37 @@
+# Quarto build output (the site is built by CI; see .github/workflows/publish.yml)
+/_site/
+/.quarto/
+# Quarto's per-page support folders, only where they are build output
+/*_files/
+/foundations/*_files/
+/classical/*_files/
+/deep/*_files/
+/atlas/*_files/
+/reading/*_files/
+**/*.quarto_ipynb
+
+# keep: _freeze/ (frozen computations) and _generated/ (computed figures and
+# numbers the pages read). Both are committed on purpose.
+
+# Large inputs a figure script downloads for itself. The script's outputs under
+# _generated/ are committed; its raw downloads are not.
+/_generated/cache/
+/_generated/**/*.bigWig
+/_generated/**/*.bam
+/_generated/**/*.bam.bai
+/_generated/**/*.fa
+/_generated/**/*.fa.gz
+/_generated/**/*.2bit
+
+# Python and R
+__pycache__/
+*.pyc
+.Rproj.user/
+.Rhistory
+.RData
+.Rproj
+
+# editors and OS
+.DS_Store
+.vscode/
+*.swp

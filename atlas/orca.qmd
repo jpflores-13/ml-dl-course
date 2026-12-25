@@ -1,0 +1,260 @@
+---
+title: "Orca"
+subtitle: "Atlas: every scale at once"
+description: Contact maps from sequence across nine scales, from 4 kb bins at 1 Mb out to whole chromosomes.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What "multiscale" means here, concretely: nine resolutions, 4 kb to 1,024 kb.
+- How a cascading encoder-decoder predicts at several scales from one pass.
+- Why the compartment question needs more than a megabase of context.
+- Where it is better than [Akita](akita.qmd) and where Akita's smaller model is still the right tool.
+:::
+
+## The question it was built to answer
+
+[Akita](akita.qmd) stops at 1 Mb, and says so. Below that ceiling it predicts domains and
+corner peaks well. Above it, nothing: the A/B compartment checkerboard that organizes
+tens of megabases, the chromosome-scale arrangement, and the structural variants that are
+larger than the input window are all out of reach, because a model that cannot see past
+1 Mb cannot represent them.
+
+That is not a minor gap. Large structural variants are among the most consequential kinds
+of human genetic variation, and almost all of them are bigger than Akita's window. The
+compartment pattern is a distinct phenomenon with a distinct, probably non-extrusion
+mechanism, and no sub-megabase model can say anything about its sequence basis.
+
+Orca was built to cover the entire range of scales that Hi-C-type assays measure, from
+kilobases up to whole chromosomes, from sequence alone.
+
+## Input and output
+
+<figure>
+<svg viewBox="0 0 770 390" role="img" aria-label="Up to 256 megabases of sequence enters a hierarchical encoder producing representations at nine resolutions from 4 kilobases to 1,024 kilobases. A cascading decoder reads these from the coarsest level down, predicting a contact matrix at each of nine distance scales: 4 kilobase bins within 1 megabase, 8 kilobase bins within 2 megabases, and so on up to 512 kilobase bins at 128 megabases and beyond." xmlns="http://www.w3.org/2000/svg">
+  <title>Orca multiscale input and output</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="14" y="26" width="200" height="34" rx="4"/>
+  </g>
+  <text x="114" y="48" text-anchor="middle" fill="currentColor" font-size="12">sequence, up to 256 Mb</text>
+  <path d="M114 64 v24" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#orarr)"/>
+
+  <text x="14" y="108" fill="var(--ok-blue, #0072B2)" font-size="13" font-weight="600">hierarchical encoder</text>
+  <g fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4">
+    <rect x="14" y="120" width="200" height="22" rx="3"/>
+    <rect x="34" y="150" width="160" height="22" rx="3"/>
+    <rect x="54" y="180" width="120" height="22" rx="3"/>
+    <rect x="74" y="210" width="80" height="22" rx="3"/>
+  </g>
+  <g fill="var(--ok-blue, #0072B2)" font-size="11" font-family="inherit">
+    <text x="114" y="136" text-anchor="middle">4 kb resolution</text>
+    <text x="114" y="166" text-anchor="middle">8 kb</text>
+    <text x="114" y="196" text-anchor="middle">…</text>
+    <text x="114" y="226" text-anchor="middle">1,024 kb</text>
+  </g>
+  <text x="114" y="252" text-anchor="middle" fill="currentColor" font-size="11">nine resolutions, increasingly coarse</text>
+
+  <g stroke="currentColor" stroke-width="1.4" fill="none">
+    <path d="M220 131 h44" marker-end="url(#orarr)"/>
+    <path d="M200 161 h64" marker-end="url(#orarr)"/>
+    <path d="M180 191 h84" marker-end="url(#orarr)"/>
+    <path d="M160 221 h104" marker-end="url(#orarr)"/>
+  </g>
+
+  <text x="272" y="108" fill="var(--ok-green, #009E73)" font-size="13" font-weight="600">cascading decoder: one map per scale</text>
+  <g fill="none" stroke="var(--ok-green, #009E73)" stroke-width="1.4">
+    <rect x="272" y="120" width="230" height="22" rx="3"/>
+    <rect x="272" y="150" width="230" height="22" rx="3"/>
+    <rect x="272" y="180" width="230" height="22" rx="3"/>
+    <rect x="272" y="210" width="230" height="22" rx="3"/>
+  </g>
+  <g fill="var(--ok-green, #009E73)" font-size="11" font-family="inherit">
+    <text x="387" y="136" text-anchor="middle">4 kb bins, interactions within 1 Mb</text>
+    <text x="387" y="166" text-anchor="middle">8 kb bins, within 2 Mb</text>
+    <text x="387" y="196" text-anchor="middle">…</text>
+    <text x="387" y="226" text-anchor="middle">512 kb bins, within 128 Mb</text>
+  </g>
+  <text x="387" y="252" text-anchor="middle" fill="currentColor" font-size="11">values are log fold over the distance-based expected</text>
+
+  <g fill="none" stroke="currentColor" stroke-width="1">
+    <rect x="552" y="120" width="180" height="112"/>
+    <path d="M552 120 L664 232"/>
+  </g>
+  <rect x="552" y="120" width="56" height="56" fill="var(--ok-green, #009E73)" opacity="0.28"/>
+  <rect x="552" y="120" width="112" height="112" fill="none" stroke="var(--ok-green, #009E73)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="642" y="252" text-anchor="middle" fill="currentColor" font-size="11">zooming: each level refines a sub-window</text>
+
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="14" y="296" width="718" height="74" rx="4"/>
+  </g>
+  <text x="30" y="320" fill="currentColor" font-size="12">Three stackable modules, trained in three stages and usable separately:</text>
+  <text x="30" y="340" fill="currentColor" font-size="12">1 Mb (fast screening of many variants) · 1-32 Mb (the main model) · 32-256 Mb (chromosome-scale and between chromosomes)</text>
+  <text x="30" y="360" fill="currentColor" font-size="12">Trained on H1-ESC and HFF Micro-C, plus a cohesin-depleted HCT116 Hi-C model for the compartment analysis.</text>
+
+  <defs>
+    <marker id="orarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+</svg>
+<figcaption>Nine encoder resolutions feed nine decoder levels. Coarse levels cover long
+distances in big bins; fine levels cover short distances in small bins. The top level
+reaches 256 Mb, which is longer than the longest human chromosome.</figcaption>
+</figure>
+
+## The one architectural idea
+
+Predict at many resolutions at once, coarse first, and let each level zoom into the one
+above it.
+
+Hi-C data is naturally multi-resolution, and for a physical reason rather than a
+conventional one: long-range contacts are sampled by fewer reads, so they can only be
+measured in coarse bins. A model that predicts everything at one resolution is therefore
+fighting the data at one end or the other. Orca matches the data's structure instead.
+
+The encoder is hierarchical. It takes the sequence and produces a series of
+progressively coarser representations at nine resolutions, from 4 kb to 1,024 kb. The
+decoder is cascading: it predicts the longest-distance interactions at the coarsest
+resolution first, then works down, each level predicting a finer map over a smaller
+sub-window. The analogy the paper uses is zooming. The pairing is fixed: 4 kb bins for
+interactions within 1 Mb, 8 kb bins within 2 Mb, and so on out to 512 kb bins at 128 Mb.
+
+Two engineering details make this possible on real hardware. Training is staged: the
+4 kb encoder and its decoder are trained first on within-1-Mb interactions, with an
+auxiliary task of predicting chromatin profile labels at the same resolution; then the
+1-32 Mb module is trained with that encoder section frozen; then the 32-256 Mb module.
+And because the internal representation of a 256 Mb input is far larger than GPU memory,
+the author devised a horizontal checkpointing scheme to train at all.
+
+The result is three modules that can be used together or apart, which is unusual and
+practical. The 1 Mb module alone is for screening very many variants quickly. The
+1-32 Mb module is the one to reach for by default. The 32-256 Mb module is for
+chromosome-scale questions and, with multi-chromosome input, for contacts between
+chromosomes.
+
+Compare the pairwise step with Akita's. Akita forms its 2D map once, from a single
+1D representation, by averaging pairs of bins. Orca forms maps at nine scales from a
+hierarchy of representations, with the coarse prediction informing the fine one. That is
+the architectural difference, and the scale range is its consequence.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Predicted values at every level are $\log$ fold over a distance-based background: the
+average normalized contact score at the same genomic separation, which Hi-C analysis
+usually calls the *expected*. So a predicted value of 0 means "as much contact as is
+typical for two loci this far apart", positive means more, negative means less. This is
+the same target convention as [Akita](akita.qmd), which is why the two are comparable in
+kind even where their numbers are not.
+
+Targets are generated at 1 kb for the 1 Mb module, 4 kb for the 1-32 Mb module and 32 kb
+for the 32-256 Mb module, then downsampled to each decoder's resolution by averaging the
+entries that collapse into one, with missing values excluded rather than treated as
+zero. Missing entries are excluded from evaluation for the same reason.
+:::
+
+## Follow it with a small example
+
+The compartment result is the one that justifies the extra scales, because it is a
+question Akita could not have been asked.
+
+Orca makes a virtual screen possible: insert a sequence, predict the map, see what the
+compartment does. Doing that systematically produced a sequence-level account of
+compartments with two halves. At the scale of a few hundred base pairs, sequences at
+transcription start sites have activity for establishing the A compartment. At 6-12 kb
+and above, extended stretches of B-compartment sequence establish B, and so do randomly
+scrambled sequences of the same length. So A looks like the compartment that requires
+specific sequence patterns and B looks like the one that requires only the absence of A
+activity, at sufficient length.
+
+The length scale is the part worth noticing. Experiments have put the minimal genome
+fragment for maintaining compartment structure at around 6-10 kb, which is close to the
+6-12 kb the model needs to flip A to B. Two independent routes to the same number is the
+kind of agreement that makes a prediction worth taking seriously. The author is careful
+that "active" and "passive" here describe sequence dependency and not molecular
+mechanism, and that the hypothesis remains to be tested.
+
+At the other end of the range, the model reproduced the structural effects of
+experimentally characterized variants spanning 300 bp to 90 Mb, which is nearly six
+orders of magnitude in one benchmark.
+
+## What it got right
+
+On held-out test chromosomes, Pearson correlation with the measured Micro-C ran
+0.78-0.85 across all scales for H1-ESC and 0.73-0.79 for HFF. Contacts between
+chromosomes, predicted at the 64-256 Mb levels, correlated at 0.47-0.74.
+
+Those numbers are higher than Akita's 0.61 Pearson, and the comparison is not clean: the
+cell types differ, the data processing differs, the bin sizes differ, and Orca's figure
+is a range across nine scales of which the coarsest are the easiest to predict, since
+coarse bins average away the noise that makes fine bins hard. Read them as "both work",
+not as a ranking.
+
+At the submegabase end, virtual screens identified transcription factor motifs underlying
+cell-type-specific interactions, so the fine scales retain the kind of motif-level
+readout Akita demonstrated rather than trading it away for range.
+
+## What it cannot do
+
+The author lists the limitations plainly, and three of them generalize past this model:
+
+A machine-learning approach captures sequence patterns that recur across the genome.
+A mechanism that applies at one locus, or a handful, will not be learned, because there
+is nothing for the model to generalize from. If your question is about a unique locus,
+a sequence model is the wrong instrument.
+
+When a "passenger" sequence pattern is almost perfectly correlated with the real driver
+across the genome, the model may credit the wrong one. It can separate them when the
+correlation is less than perfect and the data are informative enough, but perfect
+confounding in the training genome is not something any amount of interpretation fixes.
+This is the sharpest statement of the attribution problem in any paper in this atlas;
+see [The limits of attribution](../reading/03-attribution-limits.qmd).
+
+Highly repetitive regions cannot be measured reliably by Hi-C, so predictions there could
+not be assessed. The model typically predicts B-compartment-like structure for them,
+which may or may not be right.
+
+And in some cases predictions still differ from observation by more than technical noise
+or alignment artifact accounts for, which the author reports rather than smoothing over.
+
+Like Akita, Orca is trained per cell type on Hi-C-type data, so new cell types need new
+data. The main models are two cell lines.
+
+## Using it today
+
+[github.com/jzhoulab/orca](https://github.com/jzhoulab/orca) exists, with API
+documentation and a separate repository for reproducing the manuscript analyses. Setup is
+a conda environment in two stages (Python 3.9, then PyTorch, then everything else) plus
+Selene from a specific branch, and then the model and resource files are downloaded
+separately. The resource files are the bulk of it.
+
+For one or a handful of variants there is a GPU-backed web server at
+[orca.zhoulab.io](https://orca.zhoulab.io), which is the right starting point before you
+install anything. Note that this is a third-party service: do not send it anything you
+would not put on a public web form.
+
+Local runs want a GPU, and the 32-256 Mb module wants a large one, since the
+checkpointing scheme exists precisely because the representations exceed ordinary GPU
+memory. If you only need local effects, the 1 Mb module is the cheap one and is the
+module designed for screening many variants.
+
+## The paper
+
+Zhou J. **Sequence-based modeling of three-dimensional genome architecture from kilobase
+to chromosome scale.** *Nature Genetics* 2022;54(5):725-734.
+PMID [35551308](https://pubmed.ncbi.nlm.nih.gov/35551308/).
+DOI [10.1038/s41588-022-01065-4](https://doi.org/10.1038/s41588-022-01065-4).
+
+Citation verified against PubMed. Single-author paper.
+
+## Where this shows up
+
+- [Akita](akita.qmd) is the model this extends, and the page where the learned-versus-
+  simulated argument is made.
+- [DeepSEA](deepsea.qmd), whose first author is the same, for predicting chromatin
+  profiles from sequence, which is the auxiliary task used here to pretrain the encoder.
+- [Transfer learning](../deep/09-transfer-learning.qmd) for the staged training with
+  frozen encoders.
+- [The limits of attribution](../reading/03-attribution-limits.qmd) for the driver and
+  passenger problem, stated here better than anywhere else.

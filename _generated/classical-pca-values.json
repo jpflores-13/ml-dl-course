@@ -1,0 +1,489 @@
+{
+  "cell_lines": [
+    "GM12878",
+    "K562",
+    "HepG2",
+    "HCT116",
+    "MCF-7"
+  ],
+  "distances_log_tpm": {
+    "mean_different_cell_line": 106.7,
+    "mean_same_cell_line_other_experiment": 75.3,
+    "mean_same_experiment": 33.0,
+    "n_pairs": [
+      4,
+      12,
+      62
+    ]
+  },
+  "genes_expressed_everywhere": 8685,
+  "genes_in_annotation": 58780,
+  "largest_single_loading_abs": 0.07892,
+  "library_size_total_counts": {
+    "ENCFF003XKT": 28959927.3,
+    "ENCFF084FUG": 28449564.5,
+    "ENCFF103FSL": 43082285.2,
+    "ENCFF345SHY": 24516055.1,
+    "ENCFF366SYN": 26697121.8,
+    "ENCFF421TJX": 34800569.0,
+    "ENCFF435PHM": 24959220.1,
+    "ENCFF692QVJ": 24925022.6,
+    "ENCFF713BHS": 23923490.5,
+    "ENCFF721BRA": 38124211.0,
+    "ENCFF863QWG": 34853023.4,
+    "ENCFF873VWU": 26123930.9,
+    "ENCFF928NYA": 33827623.7
+  },
+  "loading_vector_norm": 1.0,
+  "matrix_shape": [
+    8685,
+    13
+  ],
+  "n_files": 13,
+  "nmf": {
+    "component_specific_genes": [
+      [
+        "KRT18",
+        "KRT8",
+        "PARD6B",
+        "BCAS3",
+        "TRIM37",
+        "RPL13P12",
+        "TMEM64",
+        "LLGL2"
+      ],
+      [
+        "TF",
+        "C3",
+        "FN1",
+        "C4A",
+        "C4B",
+        "SLC16A3",
+        "MMD",
+        "ACADSB"
+      ],
+      [
+        "MT-ND4",
+        "MT-ATP6",
+        "MT-ND4L",
+        "MT-CO2",
+        "EGR1",
+        "MT-ATP8",
+        "MT-ND5",
+        "MT-CYB"
+      ],
+      [
+        "RNY1",
+        "SNORA52",
+        "AL360012.1",
+        "SNORA80B",
+        "SNORA68",
+        "SNORA38",
+        "RPL23AP42",
+        "SNORA80A"
+      ],
+      [
+        "CORO1A",
+        "TMSB4X",
+        "PTPN6",
+        "TIFA",
+        "LIMD2",
+        "SMARCA2",
+        "GADD45B",
+        "ACTB"
+      ]
+    ],
+    "input": "log2(TPM + 1)",
+    "k": 5,
+    "max_weight_per_component": {
+      "component 1": [
+        "MCF-7",
+        0.487
+      ],
+      "component 2": [
+        "HepG2",
+        0.481
+      ],
+      "component 3": [
+        "K562",
+        0.385
+      ],
+      "component 4": [
+        "K562",
+        0.544
+      ],
+      "component 5": [
+        "GM12878",
+        0.598
+      ]
+    },
+    "relative_frobenius_error": 0.0636,
+    "weights_per_sample": {
+      "ENCFF003XKT K562": [
+        0.12,
+        0.04,
+        0.366,
+        0.307,
+        0.167
+      ],
+      "ENCFF084FUG GM12878": [
+        0.026,
+        0.153,
+        0.161,
+        0.081,
+        0.579
+      ],
+      "ENCFF103FSL HepG2": [
+        0.231,
+        0.408,
+        0.06,
+        0.272,
+        0.029
+      ],
+      "ENCFF345SHY GM12878": [
+        0.02,
+        0.126,
+        0.159,
+        0.106,
+        0.589
+      ],
+      "ENCFF366SYN K562": [
+        0.19,
+        0.016,
+        0.145,
+        0.544,
+        0.105
+      ],
+      "ENCFF421TJX K562": [
+        0.131,
+        0.055,
+        0.385,
+        0.276,
+        0.154
+      ],
+      "ENCFF435PHM HCT116": [
+        0.263,
+        0.149,
+        0.302,
+        0.076,
+        0.211
+      ],
+      "ENCFF692QVJ HepG2": [
+        0.251,
+        0.42,
+        0.001,
+        0.263,
+        0.065
+      ],
+      "ENCFF713BHS K562": [
+        0.191,
+        0.022,
+        0.144,
+        0.54,
+        0.103
+      ],
+      "ENCFF721BRA MCF-7": [
+        0.487,
+        0.04,
+        0.29,
+        0.001,
+        0.183
+      ],
+      "ENCFF863QWG HepG2": [
+        0.14,
+        0.481,
+        0.345,
+        0.02,
+        0.014
+      ],
+      "ENCFF873VWU GM12878": [
+        0.018,
+        0.123,
+        0.147,
+        0.114,
+        0.598
+      ],
+      "ENCFF928NYA K562": [
+        0.119,
+        0.043,
+        0.377,
+        0.295,
+        0.167
+      ]
+    }
+  },
+  "raw_counts": {
+    "corr_pc1_with_library_size": -0.418,
+    "corr_pc1_with_top_variance_gene": -0.989,
+    "pc1_pct": 66.4,
+    "top10_variance_genes": [
+      "RN7SL1",
+      "RN7SL2",
+      "RN7SK",
+      "FN1",
+      "RPPH1",
+      "MALAT1",
+      "ACTB",
+      "MT-CO1",
+      "KRT8",
+      "EEF1A1"
+    ],
+    "top10_variance_genes_share_pct": 89.3,
+    "top_variance_gene": "RN7SL1",
+    "top_variance_gene_id": "ENSG00000276168.1",
+    "top_variance_gene_share_of_total_variance_pct": 39.4,
+    "variance_explained": [
+      0.6636,
+      0.1183,
+      0.0997,
+      0.0462,
+      0.0388,
+      0.0173,
+      0.007,
+      0.0052,
+      0.0033,
+      0.0004,
+      0.0001,
+      0.0,
+      0.0
+    ]
+  },
+  "samples": [
+    {
+      "accession": "ENCFF873VWU",
+      "biological_replicate": 1,
+      "cell_line": "GM12878",
+      "experiment": "ENCSR820PHH"
+    },
+    {
+      "accession": "ENCFF345SHY",
+      "biological_replicate": 2,
+      "cell_line": "GM12878",
+      "experiment": "ENCSR820PHH"
+    },
+    {
+      "accession": "ENCFF084FUG",
+      "biological_replicate": 1,
+      "cell_line": "GM12878",
+      "experiment": "ENCSR151NGC"
+    },
+    {
+      "accession": "ENCFF928NYA",
+      "biological_replicate": 1,
+      "cell_line": "K562",
+      "experiment": "ENCSR792OIJ"
+    },
+    {
+      "accession": "ENCFF003XKT",
+      "biological_replicate": 2,
+      "cell_line": "K562",
+      "experiment": "ENCSR792OIJ"
+    },
+    {
+      "accession": "ENCFF713BHS",
+      "biological_replicate": 1,
+      "cell_line": "K562",
+      "experiment": "ENCSR885DVH"
+    },
+    {
+      "accession": "ENCFF366SYN",
+      "biological_replicate": 2,
+      "cell_line": "K562",
+      "experiment": "ENCSR885DVH"
+    },
+    {
+      "accession": "ENCFF421TJX",
+      "biological_replicate": 1,
+      "cell_line": "K562",
+      "experiment": "ENCSR615EEK"
+    },
+    {
+      "accession": "ENCFF863QWG",
+      "biological_replicate": 1,
+      "cell_line": "HepG2",
+      "experiment": "ENCSR245ATJ"
+    },
+    {
+      "accession": "ENCFF103FSL",
+      "biological_replicate": 1,
+      "cell_line": "HepG2",
+      "experiment": "ENCSR181ZGR"
+    },
+    {
+      "accession": "ENCFF692QVJ",
+      "biological_replicate": 2,
+      "cell_line": "HepG2",
+      "experiment": "ENCSR181ZGR"
+    },
+    {
+      "accession": "ENCFF435PHM",
+      "biological_replicate": 1,
+      "cell_line": "HCT116",
+      "experiment": "ENCSR698RPL"
+    },
+    {
+      "accession": "ENCFF721BRA",
+      "biological_replicate": 1,
+      "cell_line": "MCF-7",
+      "experiment": "ENCSR355JZC"
+    }
+  ],
+  "singular_values_log_tpm": [
+    140.18,
+    125.42,
+    97.73,
+    86.19,
+    67.67,
+    50.38,
+    33.2,
+    27.36,
+    26.79,
+    10.97,
+    10.08,
+    9.68,
+    0.0
+  ],
+  "top_pc1_loadings": [
+    [
+      "RPL23AP42",
+      "ENSG00000234851.4",
+      0.07892
+    ],
+    [
+      "RNY1",
+      "ENSG00000201098.1",
+      0.07697
+    ],
+    [
+      "RPL41P2",
+      "ENSG00000256338.2",
+      0.07125
+    ],
+    [
+      "MT-CYB",
+      "ENSG00000198727.2",
+      -0.05971
+    ],
+    [
+      "APOE",
+      "ENSG00000130203.9",
+      0.05897
+    ],
+    [
+      "MT-ATP6",
+      "ENSG00000198899.2",
+      -0.05848
+    ],
+    [
+      "MT-ND4",
+      "ENSG00000198886.2",
+      -0.05803
+    ],
+    [
+      "TF",
+      "ENSG00000091513.15",
+      0.0533
+    ],
+    [
+      "MT-ND5",
+      "ENSG00000198786.2",
+      -0.05294
+    ],
+    [
+      "AL360012.1",
+      "ENSG00000270103.3",
+      0.05133
+    ],
+    [
+      "MT-CO2",
+      "ENSG00000198712.1",
+      -0.05076
+    ],
+    [
+      "TMSB4X",
+      "ENSG00000205542.10",
+      -0.05059
+    ]
+  ],
+  "top_pc2_loadings": [
+    [
+      "TF",
+      "ENSG00000091513.15",
+      0.09141
+    ],
+    [
+      "C3",
+      "ENSG00000125730.16",
+      0.07747
+    ],
+    [
+      "RHOB",
+      "ENSG00000143878.9",
+      0.06683
+    ],
+    [
+      "FN1",
+      "ENSG00000115414.18",
+      0.06652
+    ],
+    [
+      "SLC16A3",
+      "ENSG00000141526.16",
+      0.06308
+    ],
+    [
+      "RN7SL3",
+      "ENSG00000278771.1",
+      0.06134
+    ],
+    [
+      "TMSB4X",
+      "ENSG00000205542.10",
+      -0.05839
+    ],
+    [
+      "ATP1B1",
+      "ENSG00000143153.12",
+      0.05792
+    ],
+    [
+      "LGALS3BP",
+      "ENSG00000108679.12",
+      0.05549
+    ],
+    [
+      "UGDH",
+      "ENSG00000109814.11",
+      0.05213
+    ],
+    [
+      "PDE4DIP",
+      "ENSG00000178104.19",
+      -0.05165
+    ],
+    [
+      "HIST1H2BK",
+      "ENSG00000197903.7",
+      -0.04941
+    ]
+  ],
+  "variance_explained_log_tpm": [
+    0.3151,
+    0.2522,
+    0.1531,
+    0.1191,
+    0.0734,
+    0.0407,
+    0.0177,
+    0.012,
+    0.0115,
+    0.0019,
+    0.0016,
+    0.0015,
+    0.0
+  ],
+  "variance_explained_pc12_pct": 56.7,
+  "variance_explained_pc1_pct": 31.5,
+  "variance_explained_pc2_pct": 25.2,
+  "variance_explained_pc3_pct": 15.3
+}

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 430" width="100%" role="img" aria-label="First two principal components of the ENCODE log2 TPM matrix. The thirteen samples fall into five groups, one per cell line, with replicates of a line sitting together even when they come from different experiments." font-family="system-ui, sans-serif">
+<title>First two principal components of the ENCODE log2 TPM matrix. The thirteen samples fall into five groups, one per cell line, with replicates of a line sitting together even when they come from different experiments.</title>
+<defs></defs>
+<line x1="66" y1="319.61" x2="600" y2="319.61" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="200.00" x2="600" y2="200.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="66" y1="80.39" x2="600" y2="80.39" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="333.00" y1="20" x2="333.00" y2="380" stroke="currentColor" stroke-width="0.8" opacity="0.35" />
+<line x1="66" y1="200.00" x2="600" y2="200.00" stroke="currentColor" stroke-width="0.8" opacity="0.35" />
+<line x1="66" y1="380" x2="600" y2="380" stroke="currentColor" stroke-width="1.2" />
+<line x1="66" y1="20" x2="66" y2="380" stroke="currentColor" stroke-width="1.2" />
+<line x1="194.66" y1="380" x2="194.66" y2="384" stroke="currentColor" stroke-width="1" />
+<text x="194.66" y="397.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">-50</text>
+<line x1="333.00" y1="380" x2="333.00" y2="384" stroke="currentColor" stroke-width="1" />
+<text x="333.00" y="397.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0</text>
+<line x1="471.34" y1="380" x2="471.34" y2="384" stroke="currentColor" stroke-width="1" />
+<text x="471.34" y="397.00" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">50</text>
+<line x1="62" y1="319.61" x2="66" y2="319.61" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="323.61" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">-50</text>
+<line x1="62" y1="200.00" x2="66" y2="200.00" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="204.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0</text>
+<line x1="62" y1="80.39" x2="66" y2="80.39" stroke="currentColor" stroke-width="1" />
+<text x="58.00" y="84.39" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">50</text>
+<text x="333.00" y="422.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">PC1  (31.5% of variance)</text>
+<text x="14" y="200.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 200.00)">PC2  (25.2%)</text>
+<circle cx="219.35" cy="200.23" r="5.2" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="217.55" cy="197.66" r="5.2" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<circle cx="215.78" cy="180.55" r="5.2" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<rect x="316.09" y="278.62" width="9.26" height="9.26" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="321.73" y="280.27" width="9.26" height="9.26" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="456.36" y="301.37" width="9.26" height="9.26" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="452.14" y="304.42" width="9.26" height="9.26" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<rect x="313.06" y="269.73" width="9.26" height="9.26" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<polygon points="286.36,58.22 278.93,72.07 293.80,72.07" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.2" />
+<polygon points="471.48,99.53 464.04,113.39 478.91,113.39" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.2" />
+<polygon points="538.38,59.46 530.95,73.32 545.82,73.32" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.2" />
+<polygon points="266.06,159.02 272.82,165.78 266.06,172.54 259.30,165.78" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.2" />
+<path d="M 226.32,150.46 L 236.72,160.86 M 226.32,160.86 L 236.72,150.46" stroke="var(--ok-purple, #CC79A7)" stroke-width="1.8" fill="none" />
+<circle cx="82.00" cy="34.00" r="4.2" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<text x="93.00" y="38.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">GM12878</text>
+<rect x="78.26" y="47.26" width="7.48" height="7.48" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.2" />
+<text x="93.00" y="55.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">K562</text>
+<polygon points="82.00,61.17 75.99,72.37 88.01,72.37" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.2" />
+<text x="93.00" y="72.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">HepG2</text>
+<polygon points="82.00,79.54 87.46,85.00 82.00,90.46 76.54,85.00" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.2" />
+<text x="93.00" y="89.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">HCT116</text>
+<path d="M 77.80,97.80 L 86.20,106.20 M 77.80,106.20 L 86.20,97.80" stroke="var(--ok-purple, #CC79A7)" stroke-width="1.8" fill="none" />
+<text x="93.00" y="106.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">MCF-7</text>
+</svg>

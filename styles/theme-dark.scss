@@ -1,0 +1,50 @@
+/*-- scss:defaults --*/
+
+// Okabe-Ito, shifted for a dark background. The hue of each color is kept; the
+// three darkest (blue, vermillion, green) are lightened so they clear the
+// contrast floor against #1b1f24, and yellow is pulled down so it stops
+// glaring. Figures that draw with var(--ok-*) pick these up automatically.
+$ok-black:   #e8edf3;   // "ink" inverts to near-white
+$ok-orange:  #f0b84a;
+$ok-sky:     #7cc6ef;
+$ok-green:   #35c79a;
+$ok-yellow:  #ddd167;
+$ok-blue:    #56b4e9;
+$ok-vermil:  #f08a52;
+$ok-purple:  #dd9cc0;
+
+$primary:    $ok-blue;
+$link-color: $ok-blue;
+$body-bg:    #1b1f24;
+$body-color: #dde3ea;
+$navbar-bg:  #15191d;
+$navbar-fg:  #dde3ea;
+$navbar-hl:  $ok-blue;
+$code-block-bg: #23282e;
+
+/*-- scss:rules --*/
+
+// The figure palette, redefined. Every inline SVG written against var(--ok-*)
+// and currentColor inverts here without touching the figure.
+body.quarto-dark,
+.quarto-dark {
+  --ok-black:  #e8edf3;
+  --ok-orange: #f0b84a;
+  --ok-sky:    #7cc6ef;
+  --ok-green:  #35c79a;
+  --ok-yellow: #ddd167;
+  --ok-blue:   #56b4e9;
+  --ok-vermil: #f08a52;
+  --ok-purple: #dd9cc0;
+
+  --fig-rule:  rgba(255, 255, 255, 0.45);
+  --fig-panel: rgba(255, 255, 255, 0.07);
+  --fig-muted: rgba(255, 255, 255, 0.62);
+}
+
+.navbar { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+
+.spine-cards > div,
+.card-section { border-color: rgba(255, 255, 255, 0.16); }
+
+.computed-value-missing { background: rgba(240, 138, 82, 0.2); }

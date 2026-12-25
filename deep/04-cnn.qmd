@@ -1,0 +1,340 @@
+---
+title: "Convolutional networks"
+subtitle: "Deep learning 4"
+description: "A convolutional filter is a position weight matrix, a feature map is the track of scores you get by sliding it, and max pooling is taking the best hit. The only new idea is learning the matrix instead of counting it."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The PWM scan from Foundations 4, renamed in the vocabulary of convolutional networks.
+- A four-position filter slid along a twelve-base sequence, with all nine window scores computed.
+- What changes when the filter is learned from labels instead of counted from known sites, shown on a filter that recovers GATA from scratch.
+- What a second layer can see, how to compute a receptive field, and what padding, stride and channels mean.
+:::
+
+## You already wrote the first layer
+
+In [Foundations 4](../foundations/04-pwm.qmd) you built a position weight matrix
+and scanned it along a sequence. The loop was:
+
+1. one-hot encode the sequence, so it becomes a 4-by-L matrix of zeros and ones;
+2. line the 4-by-w matrix up at position 1;
+3. multiply the two matrices element by element and add up the products;
+4. write down the total;
+5. slide one base to the right and repeat.
+
+That loop is a convolution. Not an analogy to one. The same arithmetic, under a
+different name, in a different literature.
+
+| motif analysis | convolutional networks |
+|---|---|
+| position weight matrix | filter, or kernel |
+| matrix width (bp) | kernel size |
+| the track of scores along the sequence | feature map |
+| best hit in a window | max pooling |
+| score threshold for calling a hit | the ReLU and the bias |
+| a library of matrices (JASPAR) | the filters of the first convolutional layer |
+| scanning both strands | the filter and its reverse complement |
+
+: The same operations, two vocabularies {.striped}
+
+The Basset paper states it plainly: "The first convolution layer operates
+directly on the one hot coding of the input sequence, making the convolution
+filters akin to the common bioinformatics tool position weight matrices"
+(Kelley, Snoek and Rinn, *Genome Res* 2016,
+[PMID 27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/)).
+
+## One filter, one sequence, every number
+
+Take a four-position filter. To build it, here are ten aligned sites, invented
+as a teaching example in the style of a GATA factor's core:
+
+```
+GATA  GATA  GATA  GATA  GATA  GATA  AATA  GATC  GTTA  GATA
+```
+
+Count them into a frequency matrix, add a pseudocount of 0.25 per cell, divide
+by 11, take the log2 of the ratio to a uniform 0.25 background, and you have the
+log-odds matrix. The total information content is 5.088 bits
+(`_scripts/fig_deep_cnn.py`).
+
+| | pos 1 | pos 2 | pos 3 | pos 4 |
+|---|---|---|---|---|
+| A | -1.1375 | **+1.7500** | -3.4594 | **+1.7500** |
+| C | -3.4594 | -3.4594 | -3.4594 | -1.1375 |
+| G | **+1.7500** | -3.4594 | -3.4594 | -3.4594 |
+| T | -3.4594 | -1.1375 | **+1.8981** | -3.4594 |
+
+: The filter, in bits {.striped}
+
+Now slide it along `CTGGATACCAGT`. The filter is 4 wide and the sequence is 12
+long, so there are 12 - 4 + 1 = 9 windows. For each one, pick the matrix entry
+matching each base and add the four numbers. The first window, `CTGG`, is
+$-3.4594 - 1.1375 - 3.4594 - 3.4594 = -11.5158$.
+
+| window | bases | score (bits) | after ReLU |
+|---|---|---|---|
+| 1 | CTGG | -11.5158 | 0 |
+| 2 | TGGA | -8.6283 | 0 |
+| 3 | GGAT | -8.6283 | 0 |
+| 4 | **GATA** | **+7.1482** | **7.1482** |
+| 5 | ATAC | -6.8719 | 0 |
+| 6 | TACC | -6.3063 | 0 |
+| 7 | ACCA | -6.3063 | 0 |
+| 8 | CCAG | -13.8377 | 0 |
+| 9 | CAGT | -8.6283 | 0 |
+
+: The feature map {.striped}
+
+![A four-position filter slid along CTGGATACCAGT. The best window, GATA at position 4, scores +7.1482 bits; every other window scores negative. Computed by `_scripts/fig_deep_cnn.py`.](../_generated/deep_conv_scan.svg){#fig-conv-scan}
+
+Those nine numbers are the feature map. The ReLU column is the same thing with
+negatives set to zero, which is the convolutional network's version of a score
+threshold: windows that look nothing like the motif contribute nothing to what
+follows, rather than contributing a large negative number.
+
+**Max pooling** takes the largest value in each window of the feature map. With
+a pooling width of 3, the nine values become three: `0, 7.1482, 0`. Take the max
+over the whole map and you get a single number, 7.1482, which is exactly the
+"best hit in this region" score you would report from a FIMO scan. Pooling
+shortens the map, which reduces the work the next layer has to do, and it makes
+the answer insensitive to where in the window the hit was. A motif two bases to
+the left gives the same pooled value.
+
+```{=html}
+<svg viewBox="0 0 560 240" role="img" aria-label="A four by twelve one-hot matrix with a four by four filter box drawn over columns four to seven, an arrow to a row of nine feature map values with the fourth highlighted, and a second arrow to three pooled values." style="max-width:560px;width:100%;height:auto;color:inherit">
+  <g font-family="monospace" font-size="11" fill="currentColor">
+    <text x="4" y="30">A</text><text x="4" y="48">C</text><text x="4" y="66">G</text><text x="4" y="84">T</text>
+  </g>
+  <g font-family="monospace" font-size="11" fill="currentColor" text-anchor="middle">
+    <text x="30" y="16">C</text><text x="60" y="16">T</text><text x="90" y="16">G</text>
+    <text x="120" y="16">G</text><text x="150" y="16">A</text><text x="180" y="16">T</text>
+    <text x="210" y="16">A</text><text x="240" y="16">C</text><text x="270" y="16">C</text>
+    <text x="300" y="16">A</text><text x="330" y="16">G</text><text x="360" y="16">T</text>
+  </g>
+  <g font-family="monospace" font-size="10" fill="currentColor" opacity="0.65" text-anchor="middle">
+    <text x="30" y="48">1</text><text x="60" y="84">1</text><text x="90" y="66">1</text>
+    <text x="120" y="66">1</text><text x="150" y="30">1</text><text x="180" y="84">1</text>
+    <text x="210" y="30">1</text><text x="240" y="48">1</text><text x="270" y="48">1</text>
+    <text x="300" y="30">1</text><text x="330" y="66">1</text><text x="360" y="84">1</text>
+  </g>
+  <rect x="106" y="20" width="120" height="72" fill="none" stroke="var(--ok-vermillion, #D55E00)" stroke-width="2"/>
+  <text x="166" y="110" font-family="sans-serif" font-size="10" fill="var(--ok-vermillion, #D55E00)" text-anchor="middle">window 4</text>
+  <g font-family="sans-serif" font-size="10" fill="currentColor" text-anchor="middle">
+    <text x="60" y="150">-11.5</text><text x="105" y="150">-8.6</text><text x="150" y="150">-8.6</text>
+    <text x="195" y="150" fill="var(--ok-vermillion, #D55E00)" font-weight="bold">+7.1</text>
+    <text x="240" y="150">-6.9</text><text x="285" y="150">-6.3</text><text x="330" y="150">-6.3</text>
+    <text x="375" y="150">-13.8</text><text x="420" y="150">-8.6</text>
+    <text x="470" y="150" text-anchor="start">feature map</text>
+  </g>
+  <g font-family="sans-serif" font-size="10" fill="currentColor" text-anchor="middle">
+    <text x="105" y="205">0</text>
+    <text x="240" y="205" fill="var(--ok-vermillion, #D55E00)" font-weight="bold">7.1</text>
+    <text x="375" y="205">0</text>
+    <text x="470" y="205" text-anchor="start">after ReLU and max pooling (width 3)</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.6">
+    <line x1="200" y1="118" x2="200" y2="134"/>
+    <line x1="200" y1="162" x2="200" y2="190"/>
+  </g>
+</svg>
+```
+
+## The one thing that is new
+
+Everything so far is motif analysis. Here is the difference.
+
+A PWM is counted from sites you already know are bound. You need a set of
+aligned, validated binding sites before you can build the matrix, and the matrix
+can only ever describe what was in that set.
+
+A filter is fit to labels. You do not tell the model what the motif is. You give
+it sequences and a label for each one, and gradient descent moves the sixteen
+numbers in the filter in whatever direction reduces the loss.
+
+Here is that happening, as a teaching example. Six hundred 24-bp sequences drawn
+from a uniform background with a fixed seed; half have `GATA` inserted at a
+random position and are labeled 1. The model is one filter of width 4, a max
+over the feature map, and a sigmoid, trained by gradient descent on 400 of the
+sequences with 200 held out. The filter starts as small random numbers.
+
+After 400 passes, the largest weight in each column of the learned filter spells
+**GATA**. Its correlation with the counted filter above, after centering each
+column, is **0.92**. Held-out accuracy is **0.955**
+(`_scripts/fig_deep_cnn.py`).
+
+![The learned filter after training: its highest weight at each position is G, A, T, A, and the training and validation losses fall together. Computed by `_scripts/fig_deep_cnn.py`.](../_generated/deep_learned_filter.svg){#fig-learned}
+
+Nobody told it about GATA. It found a motif because finding one was the cheapest
+way to reduce the loss. That is the whole trick, and it is why people call these
+models motif discovery methods as well as prediction methods.
+
+This is not only true on toy examples. Basset trained 300 first-layer filters on
+accessibility in 164 cell types; comparing them against the CIS-BP database with
+TomTom, **45% of the filters matched a known protein motif** at a q-value
+threshold of 0.1. The model gave **12 separate filters** to CTCF's 19-bp
+recognition site, each covering overlapping parts of it, and four to the AP-1
+complex. Filters that matched nothing were not all noise: some had high
+information content, and others had learned plain sequence composition such as
+GC content and CpGs
+([PMID 27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/)). DeepBind made the
+same point a year earlier by visualizing its learned specificities as weighted
+ensembles of PWMs (Alipanahi, Delong, Weirauch and Frey, *Nat Biotechnol* 2015,
+[PMID 26213851](https://pubmed.ncbi.nlm.nih.gov/26213851/)).
+
+::: {.callout-note collapse="true"}
+## The math
+
+For a one-hot sequence $X \in \{0,1\}^{4 \times L}$ and a filter
+$F \in \mathbb{R}^{4 \times w}$ with bias $b$, the feature map is
+
+$$m_i = \text{ReLU}\left(\sum_{j=1}^{4}\sum_{k=1}^{w} F_{jk} X_{j,\,i+k-1} + b\right),
+\qquad i = 1 \dots L-w+1$$
+
+Strictly this is a cross-correlation; the convolution of signal processing flips
+the filter. Every deep learning framework calls the unflipped version a
+convolution, and since the filter is learned the distinction has no consequence.
+
+Max pooling with width $p$ and stride $p$: $\;\text{pool}_t = \max_{i \in
+[(t-1)p+1,\; tp]} m_i$.
+
+With $C$ input channels and $K$ filters, the filter tensor is $K \times C \times
+w$ and the layer maps $C$ channels to $K$ channels. For the first layer on DNA,
+$C = 4$.
+:::
+
+## What the second layer sees
+
+One layer finds motifs. The sequence code is not a list of motifs; it is motifs
+in particular arrangements, with particular spacings, in particular orders.
+
+The second convolutional layer does not see bases. It sees the pooled feature
+maps of the first layer: one track per filter, saying where each motif was
+found. A filter in the second layer is a pattern over those tracks, so it can
+respond to things like "a GATA hit and a TAL1 hit within 20 bp of each other" or
+"two copies of the same motif on the same strand, spaced one helical turn
+apart". Basset describes its later layers as capturing "the orientations and
+spatial distances between patterns recognized in the previous layer".
+
+That arrangement has a name. BPNet calls it motif syntax, and found that in
+mouse embryonic stem cells Nanog "preferentially binds with helical
+periodicity", a spacing preference its second-layer features could represent and
+a PWM scan could not (Avsec, Weilert, Shrikumar et al., *Nat Genet* 2021,
+[PMID 33603233](https://pubmed.ncbi.nlm.nih.gov/33603233/)).
+
+```{=html}
+<svg viewBox="0 0 540 210" role="img" aria-label="Three stacked rows. The bottom row is sequence. The middle row shows two feature maps, one with a hit from filter A and one with a hit from filter B. The top row shows a second layer unit that fires only when both hits occur a short distance apart." style="max-width:540px;width:100%;height:auto;color:inherit">
+  <g font-family="sans-serif" font-size="10" fill="currentColor">
+    <text x="0" y="190">sequence</text>
+    <text x="0" y="128">filter A map</text>
+    <text x="0" y="98">filter B map</text>
+    <text x="0" y="38">layer 2 unit</text>
+  </g>
+  <line x1="110" y1="185" x2="520" y2="185" stroke="currentColor" stroke-width="1.2"/>
+  <line x1="110" y1="123" x2="520" y2="123" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+  <line x1="110" y1="93" x2="520" y2="93" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+  <rect x="200" y="175" width="34" height="20" fill="var(--ok-blue, #0072B2)" opacity="0.75"/>
+  <rect x="300" y="175" width="34" height="20" fill="var(--ok-orange, #E69F00)" opacity="0.85"/>
+  <rect x="208" y="112" width="18" height="22" fill="var(--ok-blue, #0072B2)"/>
+  <rect x="308" y="82" width="18" height="22" fill="var(--ok-orange, #E69F00)"/>
+  <rect x="250" y="26" width="40" height="22" fill="var(--ok-vermillion, #D55E00)"/>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.6">
+    <path d="M217 110 L 262 50"/><path d="M317 80 L 280 50"/>
+  </g>
+  <g font-family="sans-serif" font-size="9" fill="currentColor" opacity="0.8">
+    <text x="196" y="210">motif A</text><text x="296" y="210">motif B</text>
+    <text x="236" y="152" text-anchor="middle">about 100 bp apart</text>
+  </g>
+</svg>
+```
+
+## Receptive field
+
+The receptive field of a unit is how many bases of the input it can possibly
+depend on. It is the number that tells you whether a model could in principle
+notice an enhancer 10 kb from a promoter, and it is computed from the
+architecture alone, with two running quantities: the receptive field $r$, and
+the jump $j$, which is how many input bases one step in the current feature map
+corresponds to.
+
+Start with $r = 1$ and $j = 1$. For each layer with kernel size $k$, stride $s$
+and dilation $d$:
+
+$$r \leftarrow r + (k-1)\,j\,d, \qquad j \leftarrow j \times s$$
+
+Worked on a small stack (`_scripts/fig_deep_receptive_field.py`):
+
+| layer | kernel | stride | jump after | receptive field |
+|---|---|---|---|---|
+| conv 1 | 8 | 1 | 1 | 8 bp |
+| max pool | 4 | 4 | 4 | 11 bp |
+| conv 2 | 8 | 1 | 4 | 39 bp |
+| max pool | 4 | 4 | 16 | 51 bp |
+| conv 3 | 8 | 1 | 16 | 163 bp |
+
+: Receptive field, layer by layer {.striped}
+
+Three convolutions and two poolings reach 163 bp. That is enough for a promoter
+and comfortably within Basset's 600-bp input window, and nowhere near enough for
+a distal enhancer. The pooling layers are what make the growth fast: each one
+multiplies the jump, so every later kernel step covers four times more sequence.
+Getting from 163 bp to 100 kb by adding more of the same layers is hopeless
+arithmetic, which is the subject of
+[dilated convolutions](06-dilated-convolutions.qmd).
+
+Three more pieces of vocabulary, quickly. **Padding** adds zeros at the ends of
+the sequence so the feature map keeps its length; without it each convolution
+shortens the map by $k-1$, and positions near the edges get scanned fewer times.
+**Stride** is how far the filter moves between windows: stride 1 is every
+position, stride 2 is every other, and striding is a cheaper alternative to
+pooling. **Channels** are the stack of feature maps: four at the input, one per
+nucleotide, and one per filter after that. A layer with 300 filters outputs 300
+channels, and the next layer's filters span all 300.
+
+## Why this beat the kernel methods
+
+The honest comparison is with gapped k-mer SVMs, which were the state of the art
+in 2015 and are covered in
+[Classical 3](../classical/03-svm-kernels.qmd). On the same 164 accessibility
+tasks, Basset reached a mean auROC of **0.895** against gkm-SVM's **0.780**, and
+a mean auPRC of **0.561** against **0.322**
+([PMID 27197224](https://pubmed.ncbi.nlm.nih.gov/27197224/)). The auPRC gap is
+the one to look at, for the reasons in
+[Foundations 9](../foundations/09-evaluation.qmd).
+
+Basset's own explanation for the gap is about position: kernel methods represent
+a sequence as a vector of k-mer counts and throw the arrangement away, while a
+convolutional network keeps it. The same paper is careful about what the
+accuracy means: at a false discovery rate of 20%, Basset recalls 20% to 35% of
+accessible sites, and the authors write that "no tool is presently accurate
+enough to annotate large genomes de novo".
+
+```{python}
+#| eval: false
+#| filename: the first layer of a genomics CNN
+import torch.nn as nn
+
+model = nn.Sequential(
+    # 4 input channels (A, C, G, T), 300 filters of width 19
+    nn.Conv1d(in_channels=4, out_channels=300, kernel_size=19, padding="same"),
+    nn.BatchNorm1d(300),
+    nn.ReLU(),
+    nn.MaxPool1d(kernel_size=3),      # 3 positions -> 1
+    # second layer sees 300 channels, not 4
+    nn.Conv1d(300, 200, kernel_size=11, padding="same"),
+    nn.BatchNorm1d(200),
+    nn.ReLU(),
+    nn.MaxPool1d(4),
+)
+```
+
+A filter of width 19 is not a coincidence: it is about the width of a long
+recognition site such as CTCF's.
+
+## Where this shows up
+
+- [Basset](../atlas/basset.qmd) is this architecture at full size, and the source of the filter-to-motif numbers above.
+- [BPNet](../atlas/bpnet.qmd) reads motif syntax out of the later layers at base resolution.
+- [Position weight matrices](../foundations/04-pwm.qmd) is the first layer, built by counting.
+- [Dilated convolutions](06-dilated-convolutions.qmd) is what happens when 163 bp is not enough.

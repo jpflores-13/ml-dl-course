@@ -1,0 +1,297 @@
+/*-- scss:defaults --*/
+
+// ---------------------------------------------------------------------------
+// Okabe-Ito, the color-blind-safe palette the whole guide draws in.
+// Available three ways:
+//   SCSS variables      $ok-blue           (for this stylesheet)
+//   CSS properties      var(--ok-blue)     (for inline SVG in the pages)
+//   utility classes     .fig-fill-blue     (see the rules section)
+// The CSS properties are redefined for dark mode in theme-dark.scss, so a
+// figure written against them inverts with the theme and needs no edit.
+// ---------------------------------------------------------------------------
+$ok-black:   #000000 !default;
+$ok-orange:  #e69f00 !default;
+$ok-sky:     #56b4e9 !default;
+$ok-green:   #009e73 !default;
+$ok-yellow:  #f0e442 !default;
+$ok-blue:    #0072b2 !default;
+$ok-vermil:  #d55e00 !default;
+$ok-purple:  #cc79a7 !default;
+
+// The lab blue of the Snakemake course is close to Okabe-Ito blue; use the
+// palette value so figures and furniture agree.
+$primary:    $ok-blue !default;
+$link-color: $ok-blue !default;
+
+$font-size-base: 0.97rem !default;
+$headings-font-weight: 600 !default;
+$font-family-sans-serif: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !default;
+$font-family-monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !default;
+$code-block-border-left: $ok-blue !default;
+$callout-border-width: 4px !default;
+$navbar-bg: #ffffff !default;
+$navbar-fg: #343a40 !default;
+$navbar-hl: $ok-blue !default;
+
+/*-- scss:rules --*/
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap");
+
+// ---------------------------------------------------------------------------
+// Palette as CSS custom properties, for inline SVG figures.
+// Light values here; theme-dark.scss redefines them under body.quarto-dark.
+// ---------------------------------------------------------------------------
+:root {
+  --ok-black:  #000000;
+  --ok-orange: #e69f00;
+  --ok-sky:    #56b4e9;
+  --ok-green:  #009e73;
+  --ok-yellow: #f0e442;
+  --ok-blue:   #0072b2;
+  --ok-vermil: #d55e00;
+  --ok-purple: #cc79a7;
+
+  // neutrals a figure needs: a hairline, a faint panel, a muted label
+  --fig-rule:  rgba(0, 0, 0, 0.45);
+  --fig-panel: rgba(0, 0, 0, 0.05);
+  --fig-muted: rgba(0, 0, 0, 0.55);
+}
+
+.navbar {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.quarto-title-block .quarto-title .title {
+  font-size: 2.2rem;
+}
+
+.callout {
+  border-radius: 6px;
+}
+
+pre.sourceCode, div.sourceCode {
+  border-radius: 6px;
+}
+
+// ---------------------------------------------------------------------------
+// Inline SVG figures: ::: {.fig-svg} ... :::
+// Centers the drawing, holds it to the text column, and makes every SVG inherit
+// the body font and the body text color, so unstyled strokes and labels invert
+// with the theme on their own.
+// ---------------------------------------------------------------------------
+.fig-svg {
+  margin: 1.4rem auto;
+  text-align: center;
+  max-width: 44rem;
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    color: inherit;
+    font-family: $font-family-sans-serif;
+    font-size: 13px;
+
+    // the default for anything the figure does not style itself
+    text { fill: currentColor; }
+    line, path, polyline, rect, circle, ellipse, polygon {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  // a trailing paragraph inside the div is the caption (Quarto numbers it when
+  // the div carries a #fig- id)
+  figcaption, p.caption, > p:last-child:not(:first-child) {
+    font-size: 0.88rem;
+    color: var(--fig-muted);
+    text-align: left;
+    margin: 0.5rem 0 0 0;
+  }
+}
+
+// Utility classes for SVG parts, so a figure rarely needs an inline style.
+.fig-stroke  { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.fig-rule    { fill: none; stroke: var(--fig-rule); stroke-width: 1; }
+.fig-panel   { fill: var(--fig-panel); stroke: none; }
+.fig-muted   { fill: var(--fig-muted); }
+.fig-dashed  { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+@each $name, $var in (
+  "black":  --ok-black,
+  "orange": --ok-orange,
+  "sky":    --ok-sky,
+  "green":  --ok-green,
+  "yellow": --ok-yellow,
+  "blue":   --ok-blue,
+  "vermil": --ok-vermil,
+  "purple": --ok-purple
+) {
+  .fig-fill-#{$name}   { fill: var(#{$var}); }
+  .fig-stroke-#{$name} { fill: none; stroke: var(#{$var}); stroke-width: 1.5; }
+  .fig-text-#{$name}   { fill: var(#{$var}); }
+}
+
+// ---------------------------------------------------------------------------
+// "The math": a collapsed aside that must read as skippable, not as a warning.
+// Quarto renders ::: {.callout-note collapse="true"} as .callout-note.callout-collapse.
+// ---------------------------------------------------------------------------
+.callout-note.callout-collapse,
+.callout-note.callout-style-default:has(.callout-header[data-bs-toggle="collapse"]) {
+  border-left-color: var(--fig-rule) !important;
+  border-left-width: 3px;
+  background: transparent;
+
+  > .callout-header {
+    background-color: var(--fig-panel) !important;
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: var(--fig-muted);
+  }
+
+  .callout-title-container { font-weight: 600; }
+
+  // the note icon reads as an alert here; the heading carries the meaning
+  .callout-icon::before { display: none; }
+  .callout-icon-container { display: none; }
+
+  > .callout-body-container {
+    font-size: 0.95rem;
+    padding-top: 0.6rem;
+  }
+}
+
+// A hint after the title, so nobody feels obliged to open it.
+.callout-note.callout-collapse > .callout-header .callout-title-container::after {
+  content: " — optional";
+  font-weight: 400;
+  font-style: italic;
+  opacity: 0.75;
+}
+
+// ---------------------------------------------------------------------------
+// "Where this shows up": the cross-link block that ends every page.
+// Written as ::: {.where-this-shows-up} with an H2 and a list.
+// ---------------------------------------------------------------------------
+.where-this-shows-up {
+  margin-top: 2.5rem;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--ok-green);
+
+  h2, h3 {
+    font-size: 1.05rem;
+    margin-top: 0.6rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--fig-muted);
+  }
+
+  ul { margin-bottom: 0.4rem; }
+  li { margin-bottom: 0.25rem; }
+  li > a { font-weight: 600; }
+}
+
+// ---------------------------------------------------------------------------
+// Atlas cards: one page per model, eight fixed sections. Each ## heading on an
+// atlas page becomes a card section through ::: {.card-section}.
+// ---------------------------------------------------------------------------
+.card-section {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-left: 4px solid var(--ok-blue);
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem 0.4rem 1.1rem;
+  margin: 1rem 0;
+
+  > h2, > h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.card-section.card-limits { border-left-color: var(--ok-vermil); }
+.card-section.card-results { border-left-color: var(--ok-green); }
+.card-section.card-paper  { border-left-color: var(--fig-rule); }
+
+// The lineage table on atlas/index.qmd
+table.lineage, .lineage table {
+  font-size: 0.9rem;
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  td code { white-space: nowrap; }
+}
+
+// The one-line summary under an atlas page title
+.model-tagline {
+  font-size: 1.1rem;
+  color: var(--fig-muted);
+  margin-bottom: 1.2rem;
+}
+
+// ---------------------------------------------------------------------------
+// {{< val >}}: a number computed by _scripts/generate.py, shown in the text.
+// ---------------------------------------------------------------------------
+.computed-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.computed-value-missing {
+  background: rgba(213, 94, 0, 0.14);
+  border-bottom: 2px dotted var(--ok-vermil);
+  padding: 0 0.15em;
+  font-family: $font-family-monospace;
+  font-size: 0.85em;
+}
+
+// ---------------------------------------------------------------------------
+// Glossary
+// ---------------------------------------------------------------------------
+.glossary {
+  dl { margin-top: 1rem; }
+  dt {
+    font-weight: 600;
+    margin-top: 0.9rem;
+    scroll-margin-top: 4rem;
+  }
+  dd { margin-bottom: 0.3rem; }
+  dd a { font-weight: 600; }
+}
+
+// ---------------------------------------------------------------------------
+// Landing page
+// ---------------------------------------------------------------------------
+.lead-in {
+  font-size: 1.18rem;
+  max-width: 44rem;
+  margin-bottom: 1.4rem;
+}
+
+.spine-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 1.6rem 0;
+
+  > div {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-top: 4px solid var(--ok-blue);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+
+    p:last-child { margin-bottom: 0; }
+    .spine-number {
+      display: block;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fig-muted);
+      margin-bottom: 0.3rem;
+    }
+  }
+
+  > div:nth-child(2) { border-top-color: var(--ok-vermil); }
+}
+
+.part-list {
+  td:first-child, th:first-child { white-space: nowrap; }
+  td:first-child { font-weight: 600; }
+}

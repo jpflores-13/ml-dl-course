@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="100%" role="img" aria-label="Non-negative matrix factorization with 5 components on the same TPM matrix. Each bar is one sample, split into the share each component contributes; samples from the same cell line get the same mixture, and no component is subtracted from another." font-family="system-ui, sans-serif">
+<title>Non-negative matrix factorization with 5 components on the same TPM matrix. Each bar is one sample, split into the share each component contributes; samples from the same cell line get the same mixture, and no component is subtracted from another.</title>
+<defs></defs>
+<line x1="70" y1="284.00" x2="560" y2="284.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="70" y1="218.50" x2="560" y2="218.50" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="70" y1="153.00" x2="560" y2="153.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="70" y1="87.50" x2="560" y2="87.50" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="70" y1="22.00" x2="560" y2="22.00" stroke="currentColor" stroke-width="0.6" opacity="0.18" />
+<line x1="70" y1="284" x2="560" y2="284" stroke="currentColor" stroke-width="1.2" />
+<line x1="70" y1="22" x2="70" y2="284" stroke="currentColor" stroke-width="1.2" />
+<line x1="66" y1="284.00" x2="70" y2="284.00" stroke="currentColor" stroke-width="1" />
+<text x="62.00" y="288.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.00</text>
+<line x1="66" y1="218.50" x2="70" y2="218.50" stroke="currentColor" stroke-width="1" />
+<text x="62.00" y="222.50" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.25</text>
+<line x1="66" y1="153.00" x2="70" y2="153.00" stroke="currentColor" stroke-width="1" />
+<text x="62.00" y="157.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.50</text>
+<line x1="66" y1="87.50" x2="70" y2="87.50" stroke="currentColor" stroke-width="1" />
+<text x="62.00" y="91.50" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.75</text>
+<line x1="66" y1="22.00" x2="70" y2="22.00" stroke="currentColor" stroke-width="1" />
+<text x="62.00" y="26.00" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1.00</text>
+<text x="14" y="153.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 153.00)">share of the sample's reconstruction</text>
+<rect x="75.28" y="279.29" width="27.14" height="4.71" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="75.28" y="247.05" width="27.14" height="32.24" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="75.28" y="208.53" width="27.14" height="38.52" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="75.28" y="178.75" width="27.14" height="29.78" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="75.28" y="22.00" width="27.14" height="156.75" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="88.85" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 88.85 294.00)">GM12878 3VWU</text>
+<rect x="112.97" y="278.69" width="27.14" height="5.31" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="112.97" y="245.74" width="27.14" height="32.94" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="112.97" y="204.11" width="27.14" height="41.63" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="112.97" y="176.32" width="27.14" height="27.79" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="112.97" y="22.00" width="27.14" height="154.32" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="126.54" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 126.54 294.00)">GM12878 5SHY</text>
+<rect x="150.66" y="277.22" width="27.14" height="6.78" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="150.66" y="237.04" width="27.14" height="40.17" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="150.66" y="194.94" width="27.14" height="42.10" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="150.66" y="173.60" width="27.14" height="21.34" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="150.66" y="22.00" width="27.14" height="151.60" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="164.23" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 164.23 294.00)">GM12878 4FUG</text>
+<rect x="188.35" y="252.87" width="27.14" height="31.13" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="188.35" y="241.68" width="27.14" height="11.19" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="188.35" y="143.02" width="27.14" height="98.66" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="188.35" y="65.66" width="27.14" height="77.36" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="188.35" y="22.00" width="27.14" height="43.66" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="201.92" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 201.92 294.00)">K562 8NYA</text>
+<rect x="226.05" y="252.61" width="27.14" height="31.39" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="226.05" y="242.07" width="27.14" height="10.54" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="226.05" y="146.18" width="27.14" height="95.89" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="226.05" y="65.75" width="27.14" height="80.43" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="226.05" y="22.00" width="27.14" height="43.75" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="239.62" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 239.62 294.00)">K562 3XKT</text>
+<rect x="263.74" y="233.92" width="27.14" height="50.08" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="263.74" y="228.23" width="27.14" height="5.68" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="263.74" y="190.56" width="27.14" height="37.67" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="263.74" y="49.10" width="27.14" height="141.46" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="263.74" y="22.00" width="27.14" height="27.10" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="277.31" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 277.31 294.00)">K562 3BHS</text>
+<rect x="301.43" y="234.14" width="27.14" height="49.86" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="301.43" y="229.84" width="27.14" height="4.29" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="301.43" y="191.87" width="27.14" height="37.98" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="301.43" y="49.44" width="27.14" height="142.43" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="301.43" y="22.00" width="27.14" height="27.44" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="315.00" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 315.00 294.00)">K562 6SYN</text>
+<rect x="339.12" y="249.77" width="27.14" height="34.23" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="339.12" y="235.35" width="27.14" height="14.42" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="339.12" y="134.48" width="27.14" height="100.87" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="339.12" y="62.27" width="27.14" height="72.20" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="339.12" y="22.00" width="27.14" height="40.27" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="352.69" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 352.69 294.00)">K562 1TJX</text>
+<rect x="376.82" y="247.27" width="27.14" height="36.73" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="376.82" y="121.31" width="27.14" height="125.96" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="376.82" y="30.91" width="27.14" height="90.41" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="376.82" y="25.77" width="27.14" height="5.14" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="376.82" y="22.00" width="27.14" height="3.77" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="390.38" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 390.38 294.00)">HepG2 3QWG</text>
+<rect x="414.51" y="223.36" width="27.14" height="60.64" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="414.51" y="116.55" width="27.14" height="106.81" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="414.51" y="100.93" width="27.14" height="15.62" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="414.51" y="29.67" width="27.14" height="71.25" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="414.51" y="22.00" width="27.14" height="7.67" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="428.08" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 428.08 294.00)">HepG2 3FSL</text>
+<rect x="452.20" y="218.25" width="27.14" height="65.75" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="452.20" y="108.21" width="27.14" height="110.04" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="452.20" y="107.96" width="27.14" height="0.25" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="452.20" y="39.12" width="27.14" height="68.84" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="452.20" y="22.00" width="27.14" height="17.12" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="465.77" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 465.77 294.00)">HepG2 2QVJ</text>
+<rect x="489.89" y="215.15" width="27.14" height="68.85" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="489.89" y="176.22" width="27.14" height="38.93" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="489.89" y="97.14" width="27.14" height="79.09" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="489.89" y="77.17" width="27.14" height="19.97" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="489.89" y="22.00" width="27.14" height="55.17" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="503.46" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 503.46 294.00)">HCT116 5PHM</text>
+<rect x="527.58" y="156.33" width="27.14" height="127.67" rx="0" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="527.58" y="145.97" width="27.14" height="10.36" rx="0" fill="var(--ok-vermillion, #D55E00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="527.58" y="70.04" width="27.14" height="75.93" rx="0" fill="var(--ok-green, #009E73)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="527.58" y="69.90" width="27.14" height="0.13" rx="0" fill="var(--ok-orange, #E69F00)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<rect x="527.58" y="22.00" width="27.14" height="47.90" rx="0" fill="var(--ok-purple, #CC79A7)" stroke="none" stroke-width="1.0" opacity="0.9" />
+<text x="541.15" y="294.00" text-anchor="end" font-size="10.5" fill="currentColor" transform="rotate(-40 541.15 294.00)">MCF-7 1BRA</text>
+<rect x="563" y="33" width="10" height="10" fill="var(--ok-blue, #0072B2)" />
+<text x="579.00" y="42.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">component 1</text>
+<rect x="563" y="50" width="10" height="10" fill="var(--ok-vermillion, #D55E00)" />
+<text x="579.00" y="59.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">component 2</text>
+<rect x="563" y="67" width="10" height="10" fill="var(--ok-green, #009E73)" />
+<text x="579.00" y="76.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">component 3</text>
+<rect x="563" y="84" width="10" height="10" fill="var(--ok-orange, #E69F00)" />
+<text x="579.00" y="93.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">component 4</text>
+<rect x="563" y="101" width="10" height="10" fill="var(--ok-purple, #CC79A7)" />
+<text x="579.00" y="110.00" text-anchor="start" font-size="11.5" font-weight="normal" fill="currentColor" opacity="1.0">component 5</text>
+</svg>

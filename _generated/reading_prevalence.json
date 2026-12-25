@@ -1,0 +1,13 @@
+{
+  "peak_file": "ENCFF072BUT",
+  "n_peaks_total": 49313,
+  "n_peaks_primary_chromosomes": 49313,
+  "n_primary_chromosomes": 24,
+  "hg38_primary_bp": 3088269832,
+  "hg38_primary_gb": 3.09,
+  "hg38_all_sequences_bp": 3209286105,
+  "window_bp": 200,
+  "n_windows": 15441349,
+  "one_positive_per": 313,
+  "prevalence": 0.0031935681267226067
+}

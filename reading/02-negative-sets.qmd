@@ -1,0 +1,258 @@
+---
+title: "The negative set decides the result"
+subtitle: "Reading critically 2"
+description: Five ways to draw negatives for the same CTCF peaks, the five different tasks they create, and how to spot a model that learned GC content.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why a classification result is a statement about the negatives as much as the positives.
+- What each standard negative set turns the task into: random background, shuffles, GC-matched, accessibility-matched, flanking.
+- A measurement on real CTCF peaks: the same positives and the same model, from 0.99 to 0.75 auROC, purely by changing the negatives.
+- The signs in a figure that a model learned base composition rather than regulatory grammar.
+:::
+
+## The positives are the easy half
+
+Say a paper reports 0.97 auROC for predicting CTCF binding from sequence. You now
+know one thing for certain: the model can tell CTCF peaks from whatever the
+authors used as non-peaks. You do not yet know what that second thing was, and
+until you do, the number has no interpretation.
+
+This is not a technicality. A classifier learns whatever separates the two piles.
+If the piles differ in GC content, the model will learn GC content, because GC
+content is easier to learn than a motif. If they differ in repeat content, it will
+learn repeat content. The motif is a last resort.
+
+## The five standard choices
+
+```{=html}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" role="img" width="100%" aria-hidden="true">
+  <style>
+    .t { font-family: system-ui, sans-serif; font-size: 12.5px; fill: currentColor; }
+    .tt { font-family: system-ui, sans-serif; font-size: 11.5px; fill: currentColor; opacity: 0.72; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: currentColor; }
+  </style>
+  <!-- chromosome line -->
+  <line x1="30" y1="46" x2="670" y2="46" stroke="currentColor" stroke-width="2"/>
+  <text x="30" y="30" class="tt">a chromosome</text>
+  <rect x="150" y="38" width="38" height="16" rx="2" fill="var(--ok-green, #009e73)"/>
+  <text x="169" y="72" class="tt" text-anchor="middle">peak</text>
+  <rect x="470" y="38" width="38" height="16" rx="2" fill="var(--ok-green, #009e73)"/>
+
+  <!-- flanking -->
+  <rect x="246" y="38" width="38" height="16" rx="2" fill="var(--ok-vermil, #d55e00)"/>
+  <text x="265" y="24" class="tt" text-anchor="middle">flank</text>
+  <!-- random -->
+  <rect x="360" y="38" width="38" height="16" rx="2" fill="var(--ok-orange, #E69F00)"/>
+  <rect x="600" y="38" width="38" height="16" rx="2" fill="var(--ok-orange, #E69F00)"/>
+  <text x="399" y="24" class="tt">random genomic</text>
+
+  <!-- shuffles -->
+  <text x="30" y="118" class="t">shuffles keep the composition of the peak itself</text>
+  <text x="30" y="146" class="mono">peak      ACCACCAGGGGGCGCTAGCC</text>
+  <text x="30" y="168" class="mono">mono      CGGACCCGAGCGCACGTAGC</text>
+  <text x="330" y="168" class="tt">same base counts, dinucleotides destroyed</text>
+  <text x="30" y="190" class="mono">dinuc     ACCAGGGCGCTAGCCACCGG</text>
+  <text x="330" y="190" class="tt">same dinucleotide counts, motif destroyed</text>
+
+  <!-- matched -->
+  <text x="30" y="232" class="t">matching picks background windows to look like the peaks on one axis</text>
+  <rect x="30" y="246" width="150" height="18" rx="3" fill="var(--ok-orange, #E69F00)" fill-opacity="0.5"/>
+  <text x="105" y="259" class="tt" text-anchor="middle">GC fraction</text>
+  <rect x="195" y="246" width="150" height="18" rx="3" fill="var(--ok-orange, #E69F00)" fill-opacity="0.5"/>
+  <text x="270" y="259" class="tt" text-anchor="middle">repeat fraction</text>
+  <rect x="360" y="246" width="170" height="18" rx="3" fill="var(--ok-orange, #E69F00)" fill-opacity="0.5"/>
+  <text x="445" y="259" class="tt" text-anchor="middle">accessibility, mappability</text>
+  <text x="30" y="286" class="tt">Each axis you match on is a confounder you have removed, and a question you can no longer answer.</text>
+</svg>
+```
+
+**Random genomic background.** Draw 200 bp windows uniformly from the genome,
+excluding peaks. Easy to generate, and the default in a great deal of published
+work. The task becomes: tell a regulatory region from an arbitrary stretch of DNA.
+Peaks are GC-richer and less repetitive than the genomic average, so most of that
+task is composition.
+
+**Shuffled sequence.** Shuffle each positive's own bases. Composition is now
+identical by construction, which sounds like the fix. It is not, because shuffling
+also destroys everything else about real DNA: dinucleotide bias, repeat structure,
+CpG depletion. The task becomes: tell real genomic sequence from a string.
+
+**Dinucleotide-preserving shuffles.** Shuffle so that every dinucleotide count is
+preserved, which keeps CpG depletion and most low-order composition. Better, and
+standard in the motif-discovery literature for good reason. Still removes repeats
+entirely, and still gives the model the easier task of detecting real DNA.
+
+**GC-matched genomic background.** Sample real genomic windows so their GC
+distribution matches the positives'. This is what gkm-SVM's `genNullSeqs` does,
+matching GC fraction, repeat fraction and length together; Ghandi and colleagues
+built it into the method rather than leaving it to the user, which is one reason
+gkm-SVM results from that era are comparatively trustworthy. The task becomes:
+among sequences of the same composition, which ones bind.
+
+**Accessibility-matched or flanking regions.** Draw negatives from open chromatin
+in the same cell type, or from a fixed distance along the same locus. The hardest
+negatives, and the ones that correspond to the question most people actually mean:
+given that this region is open, does this factor bind it. Also the ones that give
+the lowest numbers, which is why they are the least popular.
+
+## The measurement
+
+Same positives throughout: 200 bp windows on ENCODE HCT116 CTCF IDR peak summits,
+{{< val reading_negatives.setup.n_positives_train >}} of them on chr1 for training
+and {{< val reading_negatives.setup.n_positives_test >}} on chr8 for scoring. Same
+model throughout: L2 logistic regression on
+{{< val reading_negatives.setup.n_features >}} reverse-complement collapsed 6-mer
+frequencies. Only the negative set changes.
+
+![Ten bars. For each of five negative sets, the auROC of a GC-only classifier and of the 6-mer logistic regression. Mononucleotide shuffle gives 0.986, dinucleotide shuffle 0.837, random genomic 0.768, flanking 0.748, GC-matched 0.746. GC alone reaches 0.646 against random genomic and 0.500 against the shuffles and the GC-matched set.](../_generated/reading_negatives.svg){fig-alt="Grouped horizontal bar chart of auROC on held-out chr8 for five negative sets, with a GC-only baseline beside each model result. Performance falls steeply from shuffled negatives to matched genomic negatives."}
+
+| negative set | GC alone | 6-mer model | auPRC at 1:1000 |
+|---|---|---|---|
+| mononucleotide shuffle | {{< val reading_negatives.mono_shuffle.gc_only.auroc fmt="%.3f" >}} | {{< val reading_negatives.mono_shuffle.kmer.auroc fmt="%.3f" >}} | {{< val reading_negatives.mono_shuffle.kmer_at_imbalance.auprc fmt="%.3f" >}} |
+| dinucleotide shuffle | {{< val reading_negatives.dinuc_shuffle.gc_only.auroc fmt="%.3f" >}} | {{< val reading_negatives.dinuc_shuffle.kmer.auroc fmt="%.3f" >}} | {{< val reading_negatives.dinuc_shuffle.kmer_at_imbalance.auprc fmt="%.3f" >}} |
+| random genomic | {{< val reading_negatives.random_genomic.gc_only.auroc fmt="%.3f" >}} | {{< val reading_negatives.random_genomic.kmer.auroc fmt="%.3f" >}} | {{< val reading_negatives.random_genomic.kmer_at_imbalance.auprc fmt="%.3f" >}} |
+| flanking, +10 kb | {{< val reading_negatives.flanking.gc_only.auroc fmt="%.3f" >}} | {{< val reading_negatives.flanking.kmer.auroc fmt="%.3f" >}} | {{< val reading_negatives.flanking.kmer_at_imbalance.auprc fmt="%.3f" >}} |
+| GC-matched genomic | {{< val reading_negatives.gc_matched.gc_only.auroc fmt="%.3f" >}} | {{< val reading_negatives.gc_matched.kmer.auroc fmt="%.3f" >}} | {{< val reading_negatives.gc_matched.kmer_at_imbalance.auprc fmt="%.3f" >}} |
+
+: The same positives and the same model, five negative sets. auROC on held-out chr8. {tbl-colwidths="[30,18,18,22]"}
+
+The spread is {{< val reading_negatives.mono_shuffle.kmer.auroc fmt="%.3f" >}} down
+to {{< val reading_negatives.gc_matched.kmer.auroc fmt="%.3f" >}}, which is wider
+than the gap between most competing methods in most published comparisons. The
+model never changed. Only the question did.
+
+Look at what makes the shuffle numbers high. Mononucleotide and dinucleotide
+shuffles have, by construction, a repeat fraction of zero, because shuffling
+destroys the soft-masked repeat structure. The positives average
+{{< val reading_negatives.mono_shuffle.repeat_mean_positive fmt="%.3f" >}} of
+their bases soft-masked. A model can score well on shuffled negatives by learning
+"does this look like real human DNA," and that is most of what the
+{{< val reading_negatives.mono_shuffle.kmer.auroc fmt="%.3f" >}} is.
+
+And look at the two numbers GC alone produces. Against random genomic background
+it reaches {{< val reading_negatives.random_genomic.gc_only.auroc fmt="%.3f" >}}:
+the positives average
+{{< val reading_negatives.random_genomic.gc_mean_positive fmt="%.3f" >}} GC against
+{{< val reading_negatives.random_genomic.gc_mean_negative fmt="%.3f" >}} for the
+background, and one number per window gets you most of the way. Against the
+GC-matched set it is {{< val reading_negatives.gc_matched.gc_only.auroc fmt="%.3f" >}},
+which is the definition of matched. The full model keeps most of its performance
+when GC is removed as a cue, which is the result you want to see and which the
+paper should be showing you.
+
+## The 1:1000 problem
+
+The fourth column of the table is the same scores read at a realistic class ratio.
+ENCFF072BUT holds 49,313 peaks genome-wide. Tile hg38's roughly 3.1 Gb in
+non-overlapping 200 bp windows and you get about 15.5 million of them, so the real
+prevalence of a CTCF peak window is about one in 300 — and lower still for a factor
+with fewer sites. A balanced test set is a presentation choice, and it is a
+choice that changes what the numbers mean, not only their size.
+
+auROC does not move with prevalence. auPRC does. The fourth column takes the same
+chr8 ROC curves and reads off precision at a prevalence of
+{{< val reading_negatives.setup.imbalance_ratio >}}:1, which is exact rather than
+resampled. Against GC-matched negatives, a model reading
+{{< val reading_negatives.gc_matched.kmer.auroc fmt="%.3f" >}} auROC has
+{{< val reading_negatives.gc_matched.kmer_at_imbalance.auprc fmt="%.3f" >}} auPRC
+once the classes are 1:1000, against a baseline of
+{{< val reading_negatives.gc_matched.kmer_at_imbalance.baseline_auprc fmt="%.3f" >}}.
+Better than chance by a factor of eight. Not a usable genome-wide screen.
+
+[Evaluation](../foundations/09-evaluation.qmd) has the drawn version of why those
+two metrics part company. The point to carry here is that a paper reporting auROC
+on a balanced set has told you almost nothing about whether the model can be run
+genome-wide, and that is usually what the paper's abstract implies.
+
+::: {.callout-note collapse="true"}
+## The math
+
+With $\pi$ the prevalence of positives, a threshold giving true positive rate
+$\mathrm{TPR}$ and false positive rate $\mathrm{FPR}$ has precision
+
+$$\mathrm{PPV} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1-\pi)\,\mathrm{FPR}}.$$
+
+$\mathrm{TPR}$ and $\mathrm{FPR}$ are each computed within one class, so neither
+depends on $\pi$: that is why the ROC curve, and auROC with it, is invariant to the
+class ratio. Precision mixes the two classes, so it is not. Setting $\pi = 1/1001$
+in the expression above is all the fourth column of the table does, which is why it
+needs no resampling and loses no data.
+
+The negative-set choice enters the same expression through $\mathrm{FPR}$. Changing
+the negatives changes the distribution the false positives are drawn from, so it
+changes $\mathrm{FPR}$ at every threshold while leaving $\mathrm{TPR}$ untouched.
+A classification result is a statement about one conditional distribution per class,
+and the paper usually only tells you about one of them.
+:::
+
+## Reading a figure for composition
+
+You will rarely be given the negative set in a form you can inspect. These are the
+things visible in a figure that tell you anyway.
+
+A GC-only or composition-only baseline is absent. If the paper does not report one,
+you cannot rule out that it explains the result, and the authors could have ruled it
+out in an afternoon.
+
+Performance is not stratified by GC. A model that has learned grammar performs
+about equally in each GC bin. A model that has learned composition performs well
+across bins and badly within them. The within-bin number is the one that matters
+and is almost never shown.
+
+The negatives are shuffles and the headline is a near-perfect auROC. Above about
+0.95 on a sequence classification task, composition or realness is the first
+hypothesis, not the motif.
+
+Attribution maps show runs of G or C rather than a spaced motif. A real motif has
+structure: informative positions with specific bases, flanked by uninformative
+ones. A GC artifact looks like a block.
+
+The reported improvement over a PWM baseline is large on shuffled negatives and
+small on matched ones, or the matched comparison is not shown. A PWM already
+captures the motif. If a deep model beats it by a lot, the margin is coming from
+something other than the motif, and composition is the leading candidate.
+
+## What to ask for
+
+One question covers most of it: what happens with GC-matched and repeat-matched
+negatives from the same cell type's accessible chromatin? If the authors have it,
+it is one supplementary panel. If they do not, the honest version of their claim is
+narrower than the one in the abstract, and saying so is a fair review comment
+rather than a demand for new experiments.
+
+## The papers behind this page
+
+Ghandi M, Lee D, Mohammad-Noori M, Beer MA. **Enhanced regulatory sequence
+prediction using gapped k-mer features.** *PLoS Computational Biology*
+2014;10(7):e1003711.
+PMID [25033408](https://pubmed.ncbi.nlm.nih.gov/25033408/).
+DOI [10.1371/journal.pcbi.1003711](https://doi.org/10.1371/journal.pcbi.1003711).
+The gkm-SVM paper; the matched-background generator ships with the method.
+
+Whalen S, Schreiber J, Noble WS, Pollard KS. **Navigating the pitfalls of applying
+machine learning in genomics.** *Nature Reviews Genetics* 2022;23(3):169-181.
+PMID [34837041](https://pubmed.ncbi.nlm.nih.gov/34837041/).
+DOI [10.1038/s41576-021-00434-9](https://doi.org/10.1038/s41576-021-00434-9).
+
+Citations verified against PubMed.
+
+## Where this shows up
+
+- [Evaluation](../foundations/09-evaluation.qmd) for auROC against auPRC, drawn.
+- [Leakage](01-leakage.qmd), the other half of what makes a reported number mean something.
+- [gkm-SVM](../atlas/gkmsvm.qmd), where matched backgrounds became part of a method.
+- [The referee's checklist](05-referee-checklist.qmd).
+
+::: {.callout-tip collapse="true"}
+## How the numbers on this page were computed
+
+`_scripts/fig_reading_negatives.py`. It builds the five negative sets from
+ENCFF072BUT and hg38 chr1 and chr8, trains on chr1, scores on chr8, and reads the
+chr8 ROC curves off at a 1:1000 prevalence. The dinucleotide shuffle is an
+Altschul-Erikson Eulerian-path shuffle, checked to preserve every dinucleotide
+count. Outputs: `_generated/reading_negatives.json` and
+`_generated/reading_negatives.svg`.
+:::

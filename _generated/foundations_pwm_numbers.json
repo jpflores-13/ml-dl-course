@@ -1,0 +1,183 @@
+{
+ "teaching": {
+  "sites": [
+   "TGACGT",
+   "TGACGT",
+   "AGACGT",
+   "CGACGT",
+   "GGACGT",
+   "TAACGT",
+   "TGAAGT",
+   "TGACGA"
+  ],
+  "n_sites": 8,
+  "width": 6,
+  "pseudocount": 0.25,
+  "background": 0.25,
+  "consensus": "TGACGT",
+  "ic_per_position": [
+   0.36,
+   1.07,
+   1.45,
+   1.07,
+   1.45,
+   1.07
+  ],
+  "ic_total": 6.47,
+  "score_consensus": 10.04,
+  "score_max_possible": 10.04,
+  "score_min_possible": -16.7,
+  "target": "GGTGACGTCAGG",
+  "best_start": 3,
+  "best_strand": "+",
+  "best_score": 10.04,
+  "n_windows": 7,
+  "pfm": [
+   [
+    1.0,
+    1.0,
+    8.0,
+    1.0,
+    0.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    7.0,
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    7.0,
+    0.0,
+    0.0,
+    8.0,
+    0.0
+   ],
+   [
+    5.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    7.0
+   ]
+  ],
+  "ppm": [
+   [
+    0.139,
+    0.139,
+    0.917,
+    0.139,
+    0.028,
+    0.139
+   ],
+   [
+    0.139,
+    0.028,
+    0.028,
+    0.806,
+    0.028,
+    0.028
+   ],
+   [
+    0.139,
+    0.806,
+    0.028,
+    0.028,
+    0.917,
+    0.028
+   ],
+   [
+    0.583,
+    0.028,
+    0.028,
+    0.028,
+    0.028,
+    0.806
+   ]
+  ],
+  "pwm": [
+   [
+    -0.85,
+    -0.85,
+    1.87,
+    -0.85,
+    -3.17,
+    -0.85
+   ],
+   [
+    -0.85,
+    -3.17,
+    -3.17,
+    1.69,
+    -3.17,
+    -3.17
+   ],
+   [
+    -0.85,
+    1.69,
+    -3.17,
+    -3.17,
+    1.87,
+    -3.17
+   ],
+   [
+    1.22,
+    -3.17,
+    -3.17,
+    -3.17,
+    -3.17,
+    1.69
+   ]
+  ]
+ },
+ "ma0139_1": {
+  "matrix_id": "MA0139.1",
+  "name": "CTCF",
+  "collection": "CORE",
+  "species": [
+   "Homo sapiens"
+  ],
+  "class": [
+   "C2H2 zinc finger factors"
+  ],
+  "family": [
+   "More than 3 adjacent zinc fingers"
+  ],
+  "width": 19,
+  "counts_per_column_min": 908.0,
+  "counts_per_column_max": 913.0,
+  "counts_per_column_mean": 911.1,
+  "consensus": "TGGCCACCAGGGGGCGCTA",
+  "ic_per_position": [
+   0.35,
+   0.14,
+   0.34,
+   1.27,
+   1.9,
+   1.07,
+   0.74,
+   0.37,
+   1.54,
+   1.91,
+   0.95,
+   0.67,
+   1.82,
+   1.2,
+   1.07,
+   0.81,
+   0.48,
+   0.27,
+   0.24
+  ],
+  "ic_total": 17.15,
+  "most_informative_position": 10,
+  "most_informative_bits": 1.91,
+  "least_informative_position": 2,
+  "least_informative_bits": 0.14
+ }
+}

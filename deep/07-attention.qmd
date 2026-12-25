@@ -1,0 +1,210 @@
+---
+title: "Attention"
+subtitle: "Deep learning 7"
+description: "For each position, how much should I read from every other position, and let the sequence decide. A six-position attention matrix worked out in full."
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The problem dilation leaves open: which distal element matters here, not in general.
+- Queries, keys and values as a question, a label and a payload.
+- A full 6 by 6 attention matrix computed on a toy locus, softmax and all.
+- Multiple heads, positional encoding, and the quadratic cost that sets the context limit.
+:::
+
+## What a fixed pattern cannot say
+
+A [dilated stack](06-dilated-convolutions.qmd) reaches 32 kb, and it reaches it
+the same way everywhere. Each unit reads a fixed set of offsets with fixed
+weights. The model can learn that "something 16 kb upstream matters on average"
+but cannot learn "for this promoter, the thing that matters is the element 18 kb
+upstream, and for that promoter it is the one 3 kb downstream".
+
+Which element matters where is exactly the question in regulatory genomics, and
+the answer depends on the sequence itself. Attention is a way to let the
+sequence choose what to read.
+
+## Queries, keys and values
+
+For every position, three vectors are computed from that position's current
+representation, by three learned matrices.
+
+- The **query** is the question that position is asking: "I am a promoter, where
+  are my enhancers".
+- The **key** is the label a position advertises: "I am an enhancer".
+- The **value** is the content a position hands over when it is read.
+
+The weight that position $i$ puts on position $j$ is the dot product of $i$'s
+query with $j$'s key. High dot product means the question and the label match.
+Those scores go through a softmax, so each position's weights across all
+positions are positive and sum to 1, and the output for position $i$ is the
+weighted average of all the values.
+
+Every position does this for every other position, in one matrix multiplication.
+The result is a square matrix: rows are the positions doing the reading, columns
+are the positions being read.
+
+## Six positions, in full
+
+Teaching example. Six bins along a locus: a promoter, an enhancer, a CTCF site,
+and three bins with nothing in them. Each position carries a three-element
+feature vector saying which of those it is, with zeros for the empty bins. The
+three matrices below are small integers chosen by hand so the arithmetic stays
+readable; in a real model they are learned.
+
+$$W_Q = \begin{pmatrix} 2 & 0 \\ 0 & 1 \\ 0 & 1 \end{pmatrix}, \quad
+W_K = \begin{pmatrix} 0 & 0 \\ 2 & 0 \\ 0 & 2 \end{pmatrix}, \quad
+W_V = \begin{pmatrix} 1 & 0 \\ 0 & 3 \\ 0 & 1 \end{pmatrix}$$
+
+The rows are the three features in the order promoter, enhancer, CTCF site. So
+the promoter's query is $(2, 0)$, the enhancer's key is $(2, 0)$, and the CTCF
+site's key is $(0, 2)$. The promoter is asking a question that the enhancer's
+label answers.
+
+The raw score between the promoter and the enhancer is their dot product divided
+by $\sqrt{d_k} = \sqrt{2}$:
+
+$$\frac{(2, 0) \cdot (2, 0)}{\sqrt{2}} = \frac{4}{1.4142} = 2.8284$$
+
+Every score involving an empty bin is 0, because empty bins have key $(0,0)$.
+Softmax the promoter's row of six scores, which is one 2.8284 and five zeros:
+
+$$\frac{e^{2.8284}}{e^{2.8284} + 5e^{0}} = \frac{16.9}{16.9 + 5} = 0.7719$$
+
+and each of the other five positions gets $1/21.9 = 0.0456$. The full matrix,
+computed by `_scripts/fig_deep_attention.py`:
+
+![The six by six attention matrix. The promoter row puts 0.77 of its weight on the enhancer and 0.046 on each of the other five positions; the empty rows are flat at 0.167. Computed by `_scripts/fig_deep_attention.py`.](../_generated/deep_attention_matrix.svg){#fig-attention}
+
+Read the rows. The promoter row says: 77% of what I read comes from the
+enhancer. The two rows for the enhancer and the CTCF site each put 0.4513 on the
+CTCF site, because their queries are $(0,1)$ and the CTCF key is $(0,2)$, a
+smaller match than the promoter's. The three empty rows are flat at 1/6: a
+position with no question gets a uniform average of everything, which is the
+softmax's way of saying "no opinion".
+
+Multiply the weights by the values and the promoter's output is
+$(0.0456,\, 2.3613)$, which is mostly the enhancer's value $(0, 3)$ scaled by
+0.77. The promoter's representation now contains the enhancer's content. That is
+the whole mechanism: a learned, content-dependent average.
+
+Compare it with what a convolution does at the same spot. A convolution with the
+right dilation can also pull from 100 bins away, but it pulls with a fixed
+weight, from a fixed offset, whatever is there. Attention pulled from the
+enhancer because the enhancer said it was an enhancer.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Scaled dot-product attention, for queries $Q$, keys $K$ and values $V$ with
+$Q, K \in \mathbb{R}^{L \times d_k}$:
+
+$$\text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right) V$$
+
+The $\sqrt{d_k}$ keeps the dot products from growing with the dimension and
+pushing the softmax into saturation, where its gradient would vanish for the
+reasons in [Deep learning 3](03-backprop.qmd).
+
+Self-attention is the case where $Q$, $K$ and $V$ are all computed from the same
+sequence: $Q = XW_Q$, $K = XW_K$, $V = XW_V$. A transformer block is
+multi-head self-attention, a residual connection, a layer normalization and a
+position-wise feed-forward network, stacked.
+
+Attention in this form comes from Vaswani et al., arXiv:1706.03762. It is a
+conference paper and is not indexed in PubMed.
+:::
+
+## Heads
+
+One attention matrix can express one kind of relationship. A promoter might
+want to read its enhancers, and also read the nearest CTCF boundaries, and also
+read whether it is inside a repeat. One softmax that has to sum to 1 across all
+positions makes those compete.
+
+Multi-head attention runs several of these in parallel, each with its own $W_Q$,
+$W_K$ and $W_V$ on a lower-dimensional slice, and concatenates the outputs. Each
+head can specialize. Enformer's description is exactly this: "the multiple heads
+compute with independent parameters, and we concatenate the outputs from each
+head to form the final layer output followed by a linear layer to combine them"
+(Avsec et al., *Nat Methods* 2021,
+[PMID 34608324](https://pubmed.ncbi.nlm.nih.gov/34608324/)).
+
+## Position
+
+Attention as written has no idea where anything is. Shuffle the positions of the
+input and the output positions shuffle with them, unchanged. For language that
+is bad; for regulatory genomics it would be fatal, because distance is most of
+the signal. An enhancer 1 kb away and one 90 kb away are not interchangeable.
+
+The fix is to add position information to the representations, as a positional
+encoding. Enformer uses relative positional encodings rather than absolute ones,
+which fits the biology: what matters is how far the element is from the
+promoter, and in which direction, not its coordinate on the chromosome. The
+paper says it "uses custom relative positional basis functions in the
+transformer layers to more easily distinguish between proximal and distal
+regulatory elements, and to distinguish positions upstream and downstream of the
+TSS" ([PMID 34608324](https://pubmed.ncbi.nlm.nih.gov/34608324/)).
+
+## The cost, and where the context limit comes from
+
+The attention matrix has one entry per pair of positions. For $L$ positions that
+is $L^2$ entries, in memory, for every head, in every layer. Doubling the
+context quadruples the cost.
+
+| positions | pairs |
+|---|---|
+| 6 (this example) | 36 |
+| 1,536 (Enformer's bins) | 2,359,296 |
+| 196,608 (Enformer's input, at base resolution) | 38,654,705,664 |
+
+: Why nobody runs attention on bases (`_scripts/fig_deep_attention.py`) {.striped}
+
+That table is the reason Enformer is built the way it is. Its input is 196,608
+bp, but seven convolutional blocks with pooling first reduce that to **1,536**
+positions, each standing for 128 bp, and only then do **11 transformer blocks**
+run over those positions. Convolutions do the local work cheaply and compress;
+attention does the long-range work on the compressed representation. Running
+attention at base resolution over the same input would mean 16,384 times as many
+pairs.
+
+The outputs are 5,313 human tracks and 1,643 mouse tracks, each of length 896
+bins, covering 114,688 bp of the 196,608-bp input; the rest is cropped because
+the edge positions have less context
+([PMID 34608324](https://pubmed.ncbi.nlm.nih.gov/34608324/)).
+
+And the payoff, in the paper's own terms: attention gave "a five times larger
+receptive field able to detect sequence elements 100 kb away, compared with 20
+kb for Basenji2", and restricting Enformer's receptive field back to Basenji2's
+by replacing global attention with local attention produced a large drop in
+performance.
+
+One honest caveat before you believe the 100 kb. Karollus, Mauermeier and
+Gagneur confronted these models with perturbation data and found that Enformer
+"by and large, captures causal determinants of human promoters" but that the
+models "fail to capture the causal effects of enhancers on expression, notably
+in medium to long distances", concluding that "the ability to correctly
+integrate long-range information is significantly more limited than the
+receptive fields of the models suggest" (*Genome Biol* 2023,
+[PMID 36973806](https://pubmed.ncbi.nlm.nih.gov/36973806/)). A receptive field
+is an upper bound on what a model could use, not evidence that it uses it.
+
+```{python}
+#| eval: false
+#| filename: self-attention, written out once so it is not mysterious
+import torch
+import torch.nn.functional as F
+
+def self_attention(x, Wq, Wk, Wv):
+    q, k, v = x @ Wq, x @ Wk, x @ Wv          # (L, d_k)
+    scores = q @ k.T / (k.shape[-1] ** 0.5)   # (L, L)  <- the quadratic part
+    weights = F.softmax(scores, dim=-1)
+    return weights @ v, weights
+```
+
+## Where this shows up
+
+- [Enformer](../atlas/enformer.qmd) is this page at full size.
+- [Dilated convolutions](06-dilated-convolutions.qmd) is the fixed-pattern alternative, and still the cheaper one.
+- [Foundation models](../atlas/foundation-models.qmd) are transformers trained without labels.
+- [The limits of attribution](../reading/03-attribution-limits.qmd) covers what an attention weight is and is not evidence of.

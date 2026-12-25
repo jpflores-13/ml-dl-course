@@ -1,0 +1,210 @@
+---
+title: "Regularization"
+subtitle: "Foundations 5"
+description: Ridge, lasso and elastic net, why the lasso sets coefficients to exactly zero, and how that picks a handful of features out of thousands.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What overfitting looks like in a coefficient table, as well as in a curve.
+- Ridge and lasso as the same idea with a different shape of budget.
+- Why the lasso's budget produces exact zeros and ridge's does not, drawn.
+- The genomics job this does: twelve features in, three features out.
+:::
+
+## Twelve features, three of them real
+
+Twenty-four promoters. Twelve measured features per promoter. The response is built from three of
+those features and nothing else, with a small wobble added.
+
+This is a teaching example: the features and the response are generated from fixed arithmetic, not
+measured, so that you know the right answer before you fit anything. Features 1, 2 and 3 enter the
+response with coefficients +2.0, -1.5 and +1.0. Features 4 through 12 enter with coefficient zero.
+
+Fit ordinary least squares and read the coefficients back:
+
+| feature | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| true | 2.0 | -1.5 | 1.0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| least squares | 2.01 | -1.57 | 0.98 | -0.12 | 1.01 | -7.09 | 24.23 | -35.34 | -20.52 | 110.31 | -107.33 | 35.42 |
+
+The first three are nearly right. The rest are nonsense of a specific kind: feature 10 gets a
+coefficient of +110 and feature 11 gets -107, two enormous effects that very nearly cancel. The fit
+is excellent, with a training mean squared error of 0.068, and almost all of it is bookkeeping between
+features that resemble each other.
+
+This is overfitting written out as a table. The usual picture of overfitting is a wiggly curve, and
+you will see that picture on [the next page](07-bias-variance.qmd). In a linear model with correlated
+features the same failure looks like huge coefficients with opposite signs. The model has not learned
+anything false about the data it trained on. It has learned something that will not transfer, because
+the exact cancellation depends on the particular twenty-four rows it saw.
+
+## The fix: charge the model for its coefficients
+
+Least squares minimizes one thing: squared error. Add a second term that grows with the size of the
+coefficients, and the fit has to pay for them.
+
+$$\text{minimize}\quad \underbrace{\sum_i (y_i - \hat{y}_i)^2}_{\text{fit the data}} \;+\; \lambda \cdot \underbrace{\text{(size of the coefficients)}}_{\text{penalty}}$$
+
+The penalty's strength is $\lambda$. At $\lambda = 0$ you are back to least squares. As $\lambda$ grows,
+coefficients shrink toward zero, the training error rises, and, if you chose $\lambda$ well, the
+held-out error falls. There is exactly one new decision, and it is chosen by cross-validation
+([page 8](08-cross-validation.qmd)), never by looking at the training error.
+
+What changes between methods is how you measure the size of the coefficients.
+
+**Ridge** charges the sum of squares, $\sum_j \beta_j^2$. Large coefficients are expensive, so a pair of
+coefficients at +110 and -107 is ruinous; two coefficients at +1.5 each cost far less than one at 3.
+Ridge therefore spreads an effect across correlated features and shrinks everything a little.
+
+**Lasso** charges the sum of absolute values, $\sum_j |\beta_j|$. The cost of a coefficient is
+proportional to its size all the way down to zero, so there is always something to be saved by pushing
+a small coefficient the last step to exactly zero. Lasso picks one of a set of correlated features and
+drops the rest.
+
+**Elastic net** charges a mix of the two, controlled by a ratio. It keeps the lasso's ability to zero
+things out while handling correlated groups more gracefully than the lasso alone, which is why it is
+the usual default in genomics, where features come in correlated blocks.
+
+The same twenty-four rows, fitted three ways:
+
+| | features kept | feature 1 | feature 2 | feature 3 | largest other | training error |
+|---|---|---|---|---|---|---|
+| least squares | 12 | 2.01 | -1.57 | 0.98 | 110.31 | 0.068 |
+| ridge, $\lambda=1$ | 12 | 1.92 | -1.48 | 0.94 | 0.031 | 0.087 |
+| lasso, $\lambda=0.1$ | 3 | 1.90 | -1.42 | 0.87 | 0.0 | 0.110 |
+| elastic net, $\lambda=0.1$ | 3 | 1.85 | -1.40 | 0.88 | 0.0 | 0.126 |
+
+Ridge did not remove a single feature: all twelve coefficients are non-zero, but the nine junk ones
+are down at 0.03 or less. The lasso removed nine features outright, and the three it kept are the three
+that were real. Both found the signal. Only one of them handed you a short list.
+
+Notice also that the training error gets worse, from 0.068 to 0.110, in exchange. That is the trade
+being made on purpose.
+
+![Coefficient paths for the twelve features against penalty strength, lasso on the left and ridge on the right. In the lasso panel the nine irrelevant coefficients reach exactly zero and stay there as the penalty grows, while the three real ones persist. In the ridge panel all twelve shrink smoothly toward zero without any of them arriving.](../_generated/foundations_reg_paths.svg){fig-alt="Two panels of coefficient paths against penalty strength on a log axis. Lasso paths hit exactly zero at finite penalty; ridge paths approach zero asymptotically. Three real features drawn as solid lines stay largest in both."}
+
+![The number of features with a non-zero lasso coefficient as the penalty grows, falling from twelve to three and then to zero, in steps.](../_generated/foundations_reg_nonzero.svg){fig-alt="Step plot of the count of non-zero lasso coefficients against penalty strength, falling from twelve toward zero, with a reference line at three."}
+
+## Why the lasso zeros and ridge does not
+
+The two penalties describe two different budgets. Picture the two-feature case, with coefficients
+$\beta_1$ and $\beta_2$ on a plane.
+
+The squared-error term, as a function of the coefficients, makes a bowl. Its contours are ellipses
+centered on the least squares solution: every point on one ellipse gives the same training error. The
+penalty says the coefficients must stay inside a region around the origin, and the penalized solution
+is the point where the smallest ellipse first touches that region.
+
+Ridge's region is a circle. Lasso's region is a diamond, with corners on the axes.
+
+<svg viewBox="0 0 700 300" role="img" aria-label="Two panels. In both, elliptical contours of the squared-error surface spread out from a point up and to the right. On the left the constraint region is a circle and the ellipse touches it on its smooth edge, where both coefficients are non-zero. On the right the constraint region is a diamond with corners on the axes and the ellipse touches it exactly at the top corner, where the horizontal coefficient is zero." xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ax { stroke: currentColor; stroke-width: 1; }
+    .el { fill: none; stroke: var(--ok-orange, #E69F00); stroke-width: 1.4; }
+    .rg { fill: none; stroke: var(--ok-blue, #0072B2); stroke-width: 2; }
+    .tx { font: 12px sans-serif; fill: currentColor; }
+    .pt { fill: var(--ok-vermillion, #D55E00); }
+  </style>
+  <g transform="translate(20,20)">
+    <line class="ax" x1="20" y1="200" x2="300" y2="200"/>
+    <line class="ax" x1="120" y1="20" x2="120" y2="260"/>
+    <text class="tx" x="285" y="218">b1</text>
+    <text class="tx" x="128" y="30">b2</text>
+    <circle class="rg" cx="120" cy="200" r="55"/>
+    <g class="el" transform="translate(230,105)">
+      <ellipse rx="95" ry="52" transform="rotate(-25)"/>
+      <ellipse rx="70" ry="38" transform="rotate(-25)"/>
+      <ellipse rx="45" ry="24" transform="rotate(-25)"/>
+    </g>
+    <circle class="pt" cx="230" cy="105" r="4"/>
+    <text class="tx" x="238" y="100">least squares</text>
+    <circle class="pt" cx="166" cy="166" r="4"/>
+    <text class="tx" x="20" y="285">ridge: the circle is touched off-axis, so both coefficients survive</text>
+  </g>
+  <g transform="translate(370,20)">
+    <line class="ax" x1="20" y1="200" x2="300" y2="200"/>
+    <line class="ax" x1="120" y1="20" x2="120" y2="260"/>
+    <text class="tx" x="285" y="218">b1</text>
+    <text class="tx" x="128" y="30">b2</text>
+    <polygon class="rg" points="120,145 175,200 120,255 65,200"/>
+    <g class="el" transform="translate(230,105)">
+      <ellipse rx="95" ry="52" transform="rotate(-25)"/>
+      <ellipse rx="70" ry="38" transform="rotate(-25)"/>
+      <ellipse rx="52" ry="28" transform="rotate(-25)"/>
+    </g>
+    <circle class="pt" cx="230" cy="105" r="4"/>
+    <text class="tx" x="238" y="100">least squares</text>
+    <circle class="pt" cx="120" cy="145" r="5"/>
+    <text class="tx" x="20" y="285">lasso: the diamond is touched at a corner, so b1 is exactly zero</text>
+  </g>
+</svg>
+
+An ellipse approaching a circle from an angle almost always touches it at a smooth point, where
+neither coordinate is zero. An ellipse approaching a diamond tends to meet it at a corner, because
+the corners stick out, and a corner is a point where one coefficient is exactly zero. That is the
+whole explanation. The lasso selects because its budget has corners.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Ridge, lasso and elastic net, as penalized least squares:
+
+$$\hat{\beta}^{\text{ridge}} = \arg\min_\beta \|y - X\beta\|_2^2 + \lambda\|\beta\|_2^2$$
+$$\hat{\beta}^{\text{lasso}} = \arg\min_\beta \|y - X\beta\|_2^2 + \lambda\|\beta\|_1$$
+$$\hat{\beta}^{\text{enet}} = \arg\min_\beta \|y - X\beta\|_2^2 + \lambda\left(\alpha\|\beta\|_1 + \tfrac{1}{2}(1-\alpha)\|\beta\|_2^2\right)$$
+
+Ridge has a closed form, $\hat{\beta} = (X^\top X + \lambda I)^{-1}X^\top y$, and the added $\lambda I$ is
+precisely what rescues the inverse that [page 2](02-linear-regression.qmd) warned about. The lasso has
+no closed form; its solution comes from coordinate descent, and the exact zeros arise because the
+absolute value is not differentiable at zero.
+
+Both penalties treat coefficients as comparable in size, so features must be standardized first, or a
+feature measured in kilobases will be penalized differently from the same feature measured in bases.
+The intercept is never penalized.
+:::
+
+## What this is for in genomics
+
+The shape of the problem is the same every time: many more features than samples, most features
+irrelevant, and you want a short list you can take to the bench.
+
+Expression signatures from a counts matrix: twenty thousand genes, a few hundred patients, and you
+want the handful of genes that predict the outcome. Penalized logistic regression is the standard
+first pass, and the number of genes the lasso keeps is set by the penalty, so report how you chose it.
+
+Predicting expression from chromatin features: dozens of correlated marks, where ridge and elastic net
+give stable coefficients and plain least squares does not, for the same reason feature 10 and feature
+11 went to +110 and -107 above.
+
+Motif selection: thousands of matrices scored across peaks, where you want the few factors that
+explain accessibility. The threshold-free motif enrichment methods on [page 4](04-pwm.qmd) are doing a
+version of this, which is part of why enrichment results depend on the motif database you scanned with.
+
+One warning that this teaching example makes easy to see. The three features the lasso kept were the
+right ones, and the lasso had no way to tell you that. With correlated features it keeps one of the
+group and drops its neighbors, and which one it keeps can change if you refit on slightly different
+rows. Selected is not the same as causal, and stability across resamples is worth checking before the
+list leaves your screen.
+
+```r
+#| eval: false
+library(glmnet)
+
+# x: samples x features, standardized. y: the response.
+cvfit <- cv.glmnet(x, y, alpha = 1)        # alpha = 1 is lasso, 0 is ridge, 0.5 elastic net
+plot(cvfit)                                 # held-out error against log(lambda)
+coef(cvfit, s = "lambda.1se") |> as.matrix() |> (\(m) m[m != 0, , drop = FALSE])()
+```
+
+`lambda.1se` is the largest penalty whose cross-validated error is within one standard error of the
+best. It gives a shorter list than `lambda.min`, and it is the more honest default when the list is
+the point.
+
+## Where this shows up
+
+- [Bias and variance](07-bias-variance.qmd), the same trade with a dial instead of a budget.
+- [Cross-validation](08-cross-validation.qmd), which is how the penalty gets chosen.
+- [Training a network](../deep/05-training.qmd), where weight decay is ridge under another name.
+- [Empirical Bayes](../classical/09-empirical-bayes.qmd), which shrinks estimates toward a common value for related reasons.

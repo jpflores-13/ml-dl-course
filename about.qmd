@@ -1,0 +1,121 @@
+---
+title: "About"
+subtitle: "Appendix C"
+description: >-
+  Who wrote the guide, how it is licensed, how to cite it, how to contribute,
+  and what it does not do.
+---
+
+*An illustrated guide to machine learning and deep learning in genomics* is
+written by **JP Flores**. It grew out of reading methods papers in a chromatin
+lab and noticing that the hard part was never the biology and never quite the
+code: it was that nobody had been taught what the models actually compute.
+
+The teaching method is the one from the better explainer channels: one idea per
+page, built from nothing, with a worked example small enough to check by hand
+and a single picture per concept. The voice, the examples and the choices are
+the lab's own.
+
+It is the sibling of
+[Snakemake for genomics](https://jpflores-13.github.io/snakemake-course), the
+lab's hands-on course on writing pipelines. That one you run; this one you read.
+
+## What this guide does not do {#scope}
+
+Worth being plain about, because the title could promise more.
+
+This guide **teaches models it does not retrain**. Every architecture in the
+atlas is described from its paper and from published benchmarks, not from a
+training run done here. There is no GPU behind these pages, no reproduction of
+anyone's results, and no claim that the numbers quoted from a paper would come
+out the same on a rerun. Where a figure shows a real computation, it is a small
+one: a matrix scanned, a logistic regression fitted to a handful of points, an
+auROC and an auPRC computed on a deliberately imbalanced example. Those run at
+render time from scripts in `_scripts/`, and the output is committed in
+`_generated/`, so the number in the text and the number in the figure always
+come from the same run.
+
+It is also not a lab. Nothing here needs installing, there is no dataset to
+fetch, and there are no exercises with answer keys. The code snippets are
+illustrative; most are marked so they do not execute. If you want to build the
+pipeline that produces the data these models consume, that is the other site.
+
+Finally, the atlas is a snapshot. Sequence models are moving quickly, and a page
+written today will describe the state of a model at the time it was written. The
+page says which version it describes and which paper it came from, so you can
+tell what has aged.
+
+## License {#license}
+
+| What | License | File |
+|:--|:--|:--|
+| Text, figures and explanations | [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) | [`LICENSE`](LICENSE) |
+| Code: the figure scripts, the site extensions, the themes | [MIT](https://opensource.org/license/mit) | [`LICENSE-code`](LICENSE-code) |
+| The JASPAR matrices and ENCODE files the figures read | their own terms, from the source projects | |
+
+Under CC BY 4.0 you may copy these pages, adapt them and teach from them,
+including in a paid course, as long as you credit the original and link to the
+license. A line like this is enough:
+
+> Adapted from *An illustrated guide to machine learning and deep learning in
+> genomics* by JP Flores,
+> <https://jpflores-13.github.io/ml-dl-course>, CC BY 4.0.
+
+If you redraw one of the figures, the figure is covered by the same license; the
+scripts that compute the underlying numbers are MIT, so you can reuse them
+without the attribution clause.
+
+## How to cite {#how-to-cite}
+
+The repository carries a [`CITATION.cff`](CITATION.cff), so GitHub shows a *Cite
+this repository* button with APA and BibTeX ready to copy. In text:
+
+> Flores JP. *An illustrated guide to machine learning and deep learning in
+> genomics* (version 0.1.0).
+> <https://github.com/jpflores-13/ml-dl-course>
+
+Cite the model papers themselves, not this guide, when you are describing a
+model in your own work. The [references](references.qmd) list carries a PMID and
+a DOI for each one.
+
+## Contributing
+
+Corrections are welcome, and a correction to a number is the most welcome kind.
+
+- **Found a mistake?** Open an
+  [issue](https://github.com/jpflores-13/ml-dl-course/issues), or use *Report an
+  issue* at the right of any page. If a number in the text disagrees with the
+  figure next to it, that is a bug in a script, so say which page.
+- **Want to fix it yourself?** Use *Edit this page*, or fork the repository and
+  open a pull request. The
+  [README](https://github.com/jpflores-13/ml-dl-course#readme) explains how to
+  build the site and how the computed figures and numbers work.
+- **A model missing from the atlas?** Open an issue with the paper. The atlas
+  format is eight fixed sections, and a page is worth adding when a model
+  introduces one architectural idea the lineage did not already have.
+
+A few conventions keep the pages consistent, and a pull request is easier to
+merge if it follows them:
+
+- No number is typed into the prose by hand. A number comes from a script in
+  `_scripts/` and reaches the page through the `{{< val >}}` shortcode, so the
+  text and the figure cannot drift apart.
+- No citation is written from memory. Each one is checked against PubMed, and
+  details of an architecture come from the paper rather than from a recollection
+  of it.
+- Concept diagrams are hand-written inline SVG that uses the theme's CSS
+  variables, so they invert for dark mode. No raster images, no external image
+  services.
+- Equations live in a collapsed aside titled *The math*, after the reader has
+  seen the idea as a picture or a number.
+- Every figure has alt text that says what the figure shows, and no figure
+  relies on color alone to separate two series. The palette is Okabe-Ito
+  throughout.
+
+## Acknowledgments
+
+The matrices come from [JASPAR](https://jaspar.elixir.no/) and the data files
+from [ENCODE](https://www.encodeproject.org/). The site is built with
+[Quarto](https://quarto.org). The models described in the atlas are the work of
+the labs named on each page, and the critiques quoted alongside them are the
+work of the authors cited there.

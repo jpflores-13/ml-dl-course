@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use or adapt this guide, please cite it as below."
+type: software
+title: "An illustrated guide to machine learning and deep learning in genomics"
+version: 0.1.0
+date-released: 2026-12-25
+authors:
+  - family-names: Flores
+    given-names: JP
+license: CC-BY-4.0
+repository-code: "https://github.com/jpflores-13/ml-dl-course"
+url: "https://jpflores-13.github.io/ml-dl-course"
+abstract: >-
+  A guide for genomics labs to the machine learning and deep learning models
+  that appear in their literature. One idea per page, built from nothing, with
+  a worked example in genomics terms and one figure per concept. Two arguments
+  hold it together: a position weight matrix is already a convolutional filter,
+  and the model is easy while the evaluation is hard. It covers the statistical
+  foundations, the classical methods, deep sequence models, an atlas of one
+  page per published model, and how to read such a paper critically. Numbers on
+  the pages are computed at build time and citations are checked against the
+  published record.
+keywords:
+  - machine learning
+  - deep learning
+  - genomics
+  - regulatory genomics
+  - chromatin
+  - position weight matrix
+  - convolutional neural network
+  - model evaluation
+  - teaching
+  - Quarto

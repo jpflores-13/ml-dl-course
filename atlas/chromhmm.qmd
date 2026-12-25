@@ -1,0 +1,352 @@
+---
+title: "ChromHMM"
+subtitle: "Atlas: the pre-deep-learning workhorse"
+description: A multivariate hidden Markov model over binarized histone mark tracks that segments the genome into recurring chromatin states.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Why a segmentation of the genome into states was the first thing people wanted from many histone tracks at once.
+- What the emission matrix and the transition matrix each do.
+- Why the state labels you see in a figure were written by a person, not learned by the model.
+- Where ChromHMM still sits in a modern analysis.
+:::
+
+ChromHMM is the oldest model in this atlas and the only one that takes no DNA
+sequence at all. It is here because it set the vocabulary the rest of the field
+argues with. When a later model predicts "enhancer activity," the labels it was
+trained against very often came out of a ChromHMM segmentation.
+
+## The question it was built to answer
+
+By 2010 a single cell type could be profiled for dozens of histone
+modifications, and nobody could read thirty genome browser tracks at once. The
+marks are not independent: H3K4me3 piles up at active promoters, H3K4me1
+without H3K4me3 marks enhancers, H3K36me3 runs across transcribed gene bodies,
+H3K9me3 covers heterochromatin. Ernst and Kellis asked whether those recurring
+combinations could be found automatically, so that each 200 bp of the genome
+gets one label instead of thirty numbers. In the first paper they defined 51
+chromatin states in human T cells from a multivariate hidden Markov model over
+the marks, and showed each state had its own enrichments for functional
+annotations, sequence motifs and experimental characteristics.
+
+## Input and output
+
+The input is not a signal track. Each mark is first binarized: for every 200 bp
+bin, ChromHMM asks whether the read count in that bin is high enough against a
+Poisson background to call the mark present. So a genome with five marks becomes
+a long string of five-bit vectors, and the model assigns each bin one state.
+
+```{=html}
+<svg viewBox="0 0 680 290" role="img" aria-labelledby="chromhmm-io-title chromhmm-io-desc" style="width:100%;height:auto">
+  <title id="chromhmm-io-title">ChromHMM turns binarized histone mark vectors into one state label per 200 bp bin</title>
+  <desc id="chromhmm-io-desc">Five histone mark tracks are binarized into present or absent calls over twelve consecutive 200 base pair bins. A hidden Markov model with an emission matrix and a transition matrix converts each column of five present-or-absent calls into a single chromatin state label, producing one segmentation track along the genome.</desc>
+  <style>
+    .chl { fill: currentColor; font-size: 11px; font-family: inherit; }
+    .chl-sm { fill: currentColor; font-size: 9.5px; font-family: inherit; opacity: 0.75; }
+    .chl-b { fill: currentColor; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .box { fill: none; stroke: currentColor; stroke-width: 1; }
+    .on  { fill: var(--ok-blue, #0072B2); }
+    .off { fill: none; stroke: currentColor; stroke-width: 0.7; opacity: 0.45; }
+  </style>
+
+  <text class="chl-b" x="0" y="14">Binarized marks, 200 bp bins</text>
+
+  <!-- mark rows: 12 bins each -->
+  <g>
+    <text class="chl" x="0" y="40">H3K4me3</text>
+    <text class="chl" x="0" y="60">H3K4me1</text>
+    <text class="chl" x="0" y="80">H3K27ac</text>
+    <text class="chl" x="0" y="100">H3K36me3</text>
+    <text class="chl" x="0" y="120">H3K9me3</text>
+  </g>
+  <!-- 1 = on. columns 0..11 -->
+  <!-- row patterns chosen to read as: promoter, enhancer, transcribed, heterochromatin -->
+  <g transform="translate(84,30)">
+    <!-- H3K4me3 -->
+    <rect class="on"  x="0"   y="0" width="22" height="12" rx="2"/>
+    <rect class="on"  x="26"  y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="52"  y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="78"  y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="104" y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="130" y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="156" y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="182" y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="208" y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="234" y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="260" y="0" width="22" height="12" rx="2"/>
+    <rect class="off" x="286" y="0" width="22" height="12" rx="2"/>
+    <!-- H3K4me1 -->
+    <g transform="translate(0,20)">
+      <rect class="on"  x="0"   y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="26"  y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="52"  y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="78"  y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="104" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="130" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="156" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="182" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="208" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="234" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="260" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="286" y="0" width="22" height="12" rx="2"/>
+    </g>
+    <!-- H3K27ac -->
+    <g transform="translate(0,40)">
+      <rect class="on"  x="0"   y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="26"  y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="52"  y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="78"  y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="104" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="130" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="156" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="182" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="208" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="234" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="260" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="286" y="0" width="22" height="12" rx="2"/>
+    </g>
+    <!-- H3K36me3 -->
+    <g transform="translate(0,60)">
+      <rect class="off" x="0"   y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="26"  y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="52"  y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="78"  y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="104" y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="130" y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="156" y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="182" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="208" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="234" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="260" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="286" y="0" width="22" height="12" rx="2"/>
+    </g>
+    <!-- H3K9me3 -->
+    <g transform="translate(0,80)">
+      <rect class="off" x="0"   y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="26"  y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="52"  y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="78"  y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="104" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="130" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="156" y="0" width="22" height="12" rx="2"/>
+      <rect class="off" x="182" y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="208" y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="234" y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="260" y="0" width="22" height="12" rx="2"/>
+      <rect class="on"  x="286" y="0" width="22" height="12" rx="2"/>
+    </g>
+  </g>
+
+  <!-- the model -->
+  <rect class="box" x="84" y="140" width="308" height="34" rx="4"/>
+  <text class="chl" x="94" y="161">multivariate HMM: emissions x transitions</text>
+  <path d="M238 125 L238 140" stroke="currentColor" stroke-width="1" marker-end="url(#chmArrow)"/>
+  <path d="M238 174 L238 192" stroke="currentColor" stroke-width="1" marker-end="url(#chmArrow)"/>
+  <defs>
+    <marker id="chmArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- output segmentation -->
+  <text class="chl-b" x="0" y="207">One state per bin</text>
+  <g transform="translate(84,196)">
+    <rect x="0"   y="0" width="48" height="16" rx="2" fill="var(--ok-vermillion, #D55E00)"/>
+    <rect x="52"  y="0" width="48" height="16" rx="2" fill="var(--ok-orange, #E69F00)"/>
+    <rect x="104" y="0" width="100" height="16" rx="2" fill="var(--ok-green, #009E73)"/>
+    <rect x="208" y="0" width="100" height="16" rx="2" fill="var(--ok-bluish, #56B4E9)"/>
+    <text class="chl-sm" x="4"   y="30">E1</text>
+    <text class="chl-sm" x="56"  y="30">E2</text>
+    <text class="chl-sm" x="108" y="30">E3</text>
+    <text class="chl-sm" x="212" y="30">E4</text>
+  </g>
+
+  <!-- the human step -->
+  <path d="M404 204 L452 204" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#chmArrow)"/>
+  <rect class="box" x="456" y="186" width="218" height="38" rx="4" stroke-dasharray="4 3"/>
+  <text class="chl" x="464" y="201">a person reads the emission</text>
+  <text class="chl" x="464" y="216">matrix and names the states</text>
+
+  <g transform="translate(456,244)">
+    <text class="chl-sm" x="0" y="0">E1 "active promoter", E2 "enhancer",</text>
+    <text class="chl-sm" x="0" y="14">E3 "transcribed", E4 "heterochromatin"</text>
+  </g>
+
+  <!-- legend -->
+  <g transform="translate(0,256)">
+    <rect class="on" x="0" y="-9" width="14" height="10" rx="2"/>
+    <text class="chl-sm" x="19" y="0">mark present</text>
+    <rect class="off" x="104" y="-9" width="14" height="10" rx="2"/>
+    <text class="chl-sm" x="123" y="0">mark absent</text>
+  </g>
+</svg>
+```
+
+## The one architectural idea
+
+Two matrices, and they do different jobs.
+
+The **emission matrix** says, for each state, the probability that each mark is
+present. Within a state the marks are treated as independent, so a state is
+just a vector of per-mark probabilities. The combinatorics live in having many
+states, not in modeling correlations inside one.
+
+The **transition matrix** says how likely each state is to be followed by each
+other state along the chromosome. That is the part a per-bin clustering would
+not give you. It is why ChromHMM produces broad transcribed or repressed
+domains rather than a confetti of single bins, and why the output looks like a
+segmentation instead of a scatter of calls.
+
+If `classical/08-hmms.qmd` left you with forward and Viterbi as abstractions,
+this is the application: the hidden state is the chromatin state, the
+observation is the vector of present or absent marks, and the segmentation you
+get back is a most-probable state assignment for every bin.
+
+[Hidden Markov models](../classical/08-hmms.qmd) build the forward and Viterbi
+machinery this page assumes.
+
+::: {.callout-note collapse="true"}
+## The math
+
+With $M$ marks and $K$ states, the emission parameters are a $K \times M$
+matrix $p$, where $p_{km}$ is the probability that mark $m$ is present in state
+$k$. For an observation vector $o \in \{0,1\}^M$ in one bin, the emission
+probability under state $k$ is the product over marks,
+
+$$
+P(o \mid k) \;=\; \prod_{m=1}^{M} p_{km}^{\,o_m}\,(1 - p_{km})^{\,1-o_m}.
+$$
+
+That product is the independence assumption stated plainly. Together with a
+$K \times K$ transition matrix $a$ and an initial distribution, the probability
+of a whole chromosome's observations under a state path $s_1,\dots,s_T$ is
+
+$$
+P(o_{1:T}, s_{1:T}) \;=\; \pi_{s_1} P(o_1 \mid s_1) \prod_{t=2}^{T} a_{s_{t-1} s_t}\, P(o_t \mid s_t).
+$$
+
+Parameters are fit by expectation maximization; the segmentation is the most
+probable state per bin.
+:::
+
+## Follow it with a small example
+
+Take two states and one mark, H3K4me3. Suppose the fitted emission
+probabilities are $p_{\text{promoter}} = 0.9$ and $p_{\text{quiescent}} = 0.02$,
+and the transition matrix strongly prefers staying put: $a_{pp} = 0.8$,
+$a_{qq} = 0.99$.
+
+Now read three consecutive bins where the mark calls are present, absent,
+present. A per-bin classifier would flip to quiescent in the middle bin, because
+$0.02 < 0.1$. The HMM will usually not, because leaving the promoter state and
+coming straight back costs $a_{pq} \times a_{qp} = 0.2 \times 0.01 = 0.002$,
+while staying costs $a_{pp}^2 = 0.64$. The ratio of staying to leaving, $320$,
+swamps the emission ratio of $0.1/0.98 \approx 0.10$ for that one absent call.
+The transition matrix is doing the smoothing, and it is doing it from the data
+rather than from a window size you picked.
+
+## What it got right
+
+The chromatin state idea took hold because the states turned out to be useful
+rather than just compact. The 2010 T cell model defined 51 states and showed
+each had distinct enrichments for functional annotations, sequence motifs and
+experimentally observed characteristics. Mapping nine marks across nine human
+cell types then let the same framework separate cell-type-specific promoters
+and enhancers, link enhancers to candidate target genes by correlating activity
+profiles, and show that top-scoring disease SNPs from genome-wide association
+studies frequently sit inside enhancers active in the relevant cell type.
+
+The practical argument for ChromHMM over its successors has stayed the same for
+a decade: it is a Java jar with no dependencies, it is fast enough to learn a
+model and compute enrichments in a day, and its output is a BED file you can
+load in a browser.
+
+## What it cannot do
+
+Be clear about where the biology enters, because this is the part that gets
+misread in figures. ChromHMM learns states, not labels. It will tell you that
+state 7 emits H3K4me1 with probability 0.88 and H3K4me3 with probability 0.05.
+It will not tell you that state 7 is an enhancer. A person looks at the
+emission matrix and the enrichment tables and writes "enhancer" in the legend.
+The authors say so themselves in the protocol: state interpretation still
+involves a knowledgeable human, the interpretations are only candidate state
+annotations, and you should not assume each instance assigned to a state is a
+true instance of the annotation.
+
+Three more limits worth keeping in view.
+
+The resolution is the bin size, 200 bp by default. If you want the actual
+nucleosome-depleted boundary you need DNase peaks or footprints inside the
+state, not the state.
+
+The number of states is yours to choose. ChromHMM has a `CompareModels`
+command for comparing emission parameters across models with different state
+counts, but it will not decide for you, and the authors note that the upper
+bound is often unclear.
+
+Binarization throws away the signal magnitude. A bin where a mark is strongly
+enriched and a bin where it just clears the Poisson threshold look identical to
+the model. That is the price of the clean Bernoulli emission, and it is the
+main reason signal-based segmenters exist alongside it.
+
+## Using it today
+
+Still maintained and still the default. ChromHMM is a Java program, distributed
+as a zip you unpack, needing only Java and no other dependencies; the source is
+at [github.com/jernst98/ChromHMM](https://github.com/jernst98/ChromHMM). It
+runs on a laptop. Memory is set with the `-mx` flag and is the thing you adjust
+when a large model fails.
+
+Most of the time you do not train a model at all, you use a published one. The
+Roadmap Epigenomics core 15-state model was learned from five marks (H3K4me1,
+H3K4me3, H3K27me3, H3K9me3, H3K36me3) across 127 epigenomes, 111 Roadmap and
+16 ENCODE, on hg19. There is an 18-state expanded model adding H3K27ac over 98
+of those epigenomes, and a 25-state model from 12 imputed marks across all 127.
+If your cell type is in that set, the segmentation already exists.
+
+Train your own when you have marks the published models do not use, or a cell
+type nobody profiled. You need aligned reads or peak calls per mark, a
+`cellmarkfiletable` design file, and a chromosome length file.
+
+## The paper
+
+Ernst J, Kellis M. **ChromHMM: automating chromatin-state discovery and
+characterization.** *Nature Methods* 2012;9(3):215-216.
+PMID [22373907](https://pubmed.ncbi.nlm.nih.gov/22373907/),
+doi [10.1038/nmeth.1906](https://doi.org/10.1038/nmeth.1906).
+
+The method paper that introduced chromatin states:
+
+Ernst J, Kellis M. **Discovery and characterization of chromatin states for
+systematic annotation of the human genome.** *Nature Biotechnology*
+2010;28(8):817-825. PMID
+[20657582](https://pubmed.ncbi.nlm.nih.gov/20657582/), doi
+[10.1038/nbt.1662](https://doi.org/10.1038/nbt.1662).
+
+The nine-cell-type application:
+
+Ernst J, Kheradpour P, Mikkelsen TS, Shoresh N, Ward LD, Epstein CB, Zhang X,
+Wang L, Issner R, Coyne M, Ku M, Durham T, Kellis M, Bernstein BE. **Mapping and
+analysis of chromatin state dynamics in nine human cell types.** *Nature*
+2011;473(7345):43-49. PMID
+[21441907](https://pubmed.ncbi.nlm.nih.gov/21441907/), doi
+[10.1038/nature09906](https://doi.org/10.1038/nature09906).
+
+The protocol, which is the one to read before you run it:
+
+Ernst J, Kellis M. **Chromatin-state discovery and genome annotation with
+ChromHMM.** *Nature Protocols* 2017;12(12):2478-2492. PMID
+[29120462](https://pubmed.ncbi.nlm.nih.gov/29120462/), doi
+[10.1038/nprot.2017.124](https://doi.org/10.1038/nprot.2017.124).
+
+## Where this shows up
+
+- [Hidden Markov models](../classical/08-hmms.qmd) for forward, Viterbi and EM.
+- [Mixture models and EM](../classical/07-mixtures-em.qmd), since the emission
+  parameters are fit the same way.
+- [The lineage](index.qmd), for where this sits relative to everything that
+  takes sequence as input.
+- [Negative sets](../reading/02-negative-sets.qmd), because ChromHMM state calls
+  are a very common source of the labels later models train against.

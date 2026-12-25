@@ -1,0 +1,52 @@
+## Conda environment for rebuilding the guide's computed figures and numbers.
+##
+## You do not need this to read the guide, and you do not need it to render the
+## site: the outputs are committed in _generated/. You need it to change a
+## figure script in _scripts/ and recompute what it makes.
+##
+##   conda env create -f envs/guide.yml      # or: mamba / micromamba
+##   conda activate ml-dl-guide
+##   quarto render
+##
+## PyTorch is the CPU build on purpose. Nothing in this guide trains a model,
+## and nothing may require a GPU.
+##
+## Platforms: every package below has builds for linux-64 (also used by WSL2)
+## and osx-arm64, with one exception. `bioconductor-universalmotif` has no
+## osx-arm64 build in bioconda; the newest osx-64 build is also well behind the
+## linux-64 one. On Apple silicon, either leave it out of the environment and
+## install it into the environment's R afterwards:
+##
+##   R -e 'BiocManager::install("universalmotif")'
+##
+## or build the whole environment for Intel macOS and let Rosetta 2 run it:
+##
+##   CONDA_SUBDIR=osx-64 conda env create -f envs/guide.yml
+##
+## Re-check this when bumping the environment; see README.md.
+name: ml-dl-guide
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  # the site itself
+  - quarto >=1.11
+  # Python: the figure scripts and the deep learning snippets
+  - python =3.12
+  - pyyaml
+  - numpy
+  - pandas
+  - matplotlib
+  - scikit-learn
+  - pytorch-cpu >=2.0
+  # R: the classical and motif examples
+  - r-base >=4.4
+  - r-tidyverse
+  - r-jsonlite
+  - bioconductor-biostrings
+  - bioconductor-tfbstools
+  - bioconductor-genomicranges
+  - bioconductor-motifmatchr
+  # no osx-arm64 build: see the note at the top of this file
+  - bioconductor-universalmotif

@@ -1,0 +1,411 @@
+---
+title: "DNA language models"
+subtitle: "Atlas: a family, not a model"
+description: DNABERT, Nucleotide Transformer, HyenaDNA, Evo and their relatives, what pretraining on raw sequence does and does not buy, and the benchmark evidence against supervised baselines.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What self-supervised pretraining on DNA means in practice, and what the training signal is.
+- Context length as the axis these models compete on, with the real numbers.
+- What they beat, and what they do not, according to two independent benchmarks.
+- When reaching for one of these is sensible and when a supervised CNN is the better bet.
+:::
+
+Every model up to this point in the atlas was trained on labels: peak calls,
+coverage, expression. A DNA language model is trained on the sequence itself,
+with no experiment attached, and the hope is that a representation learned that
+way transfers to tasks where labels are scarce. This page is about the family
+rather than any one member, because the architectures differ and the claim is
+shared.
+
+## The question it was built to answer
+
+Protein language models worked. Train on unlabeled sequence with a masked or
+autoregressive objective, and the representation carries structural and
+functional information you never supplied. The genomics version of the argument
+has two parts.
+
+The first is data scarcity. Many regulatory genomics tasks have a few thousand
+labeled examples, and a network trained from scratch on that much data is
+limited by it. If a pretrained model already knows what promoters and splice
+sites look like, fine-tuning should need far fewer labels.
+
+The second is generality. A supervised model is one architecture for one task,
+retrained each time. One pretrained trunk plus a small head per task would be a
+different way to work.
+
+## Input and output
+
+```{=html}
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="flm-io-title flm-io-desc" style="width:100%;height:auto">
+  <title id="flm-io-title">DNA language models are pretrained on unlabeled sequence then adapted, and differ mainly in context length</title>
+  <desc id="flm-io-desc">Top: pretraining takes unlabeled genome sequence, masks or predicts tokens, and produces per-token embedding vectors. Bottom: the pretrained trunk is adapted either by probing, where a small classifier reads frozen embeddings, or by fine-tuning, where the trunk's weights are updated. Right: a scale bar comparing context lengths, DNABERT at hundreds of base pairs, Nucleotide Transformer at 6 kilobases in version one and 12 kilobases in version two, HyenaDNA at up to 1 million single-nucleotide tokens.</desc>
+  <style>
+    .fl { fill: currentColor; font-size: 11px; font-family: inherit; }
+    .fl-sm { fill: currentColor; font-size: 9.5px; font-family: inherit; opacity: 0.78; }
+    .fl-b { fill: currentColor; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .fbox { fill: none; stroke: currentColor; stroke-width: 1; }
+    .fmono { fill: currentColor; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.5px; }
+  </style>
+  <defs>
+    <marker id="flArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- stage 1: pretraining -->
+  <text class="fl-b" x="0" y="14">1. Pretraining: no labels, no experiment</text>
+  <text class="fmono" x="0" y="38">GATTAC</text>
+  <rect x="68" y="26" width="42" height="16" rx="3" fill="var(--ok-vermillion, #D55E00)"/>
+  <text class="fl-sm" x="73" y="38" fill="var(--ok-white, #ffffff)" opacity="1">MASK</text>
+  <text class="fmono" x="118" y="38">CGTAAG</text>
+  <text class="fl-sm" x="0" y="56">predict the hidden token from the tokens either side</text>
+
+  <path d="M100 64 L100 80" stroke="currentColor" stroke-width="1" marker-end="url(#flArrow)"/>
+  <rect class="fbox" x="0" y="84" width="200" height="26" rx="3"/>
+  <text class="fl" x="9" y="102">transformer or long-convolution trunk</text>
+  <path d="M100 112 L100 128" stroke="currentColor" stroke-width="1" marker-end="url(#flArrow)"/>
+  <text class="fl" x="0" y="144">per-token embedding vectors</text>
+  <g transform="translate(0,150)">
+    <rect x="0"  y="0" width="16" height="22" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.9"/>
+    <rect x="21" y="0" width="16" height="22" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.7"/>
+    <rect x="42" y="0" width="16" height="22" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.85"/>
+    <rect x="63" y="0" width="16" height="22" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.6"/>
+    <rect x="84" y="0" width="16" height="22" rx="2" fill="var(--ok-blue, #0072B2)" opacity="0.8"/>
+  </g>
+
+  <!-- stage 2: two ways to adapt -->
+  <text class="fl-b" x="0" y="206">2. Adapting it to a task that has labels</text>
+  <rect class="fbox" x="0" y="216" width="200" height="54" rx="3"/>
+  <text class="fl" x="9" y="234">Probing</text>
+  <text class="fl-sm" x="9" y="250">trunk frozen, train a small</text>
+  <text class="fl-sm" x="9" y="263">classifier on the embeddings</text>
+  <rect class="fbox" x="0" y="278" width="200" height="54" rx="3"/>
+  <text class="fl" x="9" y="296">Fine-tuning</text>
+  <text class="fl-sm" x="9" y="312">update the trunk's weights</text>
+  <text class="fl-sm" x="9" y="325">on the labeled task</text>
+
+  <!-- baseline comparison -->
+  <rect x="0" y="340" width="200" height="40" rx="3" fill="none" stroke="var(--ok-green, #009E73)" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text class="fl" x="9" y="357">Baseline to beat</text>
+  <text class="fl-sm" x="9" y="372">a tuned CNN on one-hot sequence</text>
+
+  <!-- context length scale -->
+  <g transform="translate(250,0)">
+    <text class="fl-b" x="0" y="14">Context length, the axis they compete on</text>
+    <text class="fl-sm" x="0" y="30">log scale, base pairs</text>
+    <!-- axis -->
+    <line x1="0" y1="52" x2="420" y2="52" stroke="currentColor" stroke-width="1"/>
+    <g>
+      <line x1="0"   y1="48" x2="0"   y2="56" stroke="currentColor" stroke-width="1"/>
+      <line x1="105" y1="48" x2="105" y2="56" stroke="currentColor" stroke-width="1"/>
+      <line x1="210" y1="48" x2="210" y2="56" stroke="currentColor" stroke-width="1"/>
+      <line x1="315" y1="48" x2="315" y2="56" stroke="currentColor" stroke-width="1"/>
+      <line x1="420" y1="48" x2="420" y2="56" stroke="currentColor" stroke-width="1"/>
+      <text class="fl-sm" x="-6"  y="70">100 bp</text>
+      <text class="fl-sm" x="92"  y="70">1 kb</text>
+      <text class="fl-sm" x="196" y="70">10 kb</text>
+      <text class="fl-sm" x="298" y="70">100 kb</text>
+      <text class="fl-sm" x="403" y="70">1 Mb</text>
+    </g>
+    <!-- bars -->
+    <g>
+      <rect x="0" y="86" width="90" height="13" rx="2" fill="currentColor" opacity="0.45"/>
+      <text class="fl-sm" x="98" y="96">DNABERT: 6-mer tokens, short windows</text>
+
+      <rect x="0" y="108" width="186" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <text class="fl-sm" x="194" y="118">Nucleotide Transformer v1: 6 kb</text>
+
+      <rect x="0" y="130" width="218" height="13" rx="2" fill="var(--ok-blue, #0072B2)"/>
+      <text class="fl-sm" x="226" y="140">Nucleotide Transformer v2: 12 kb</text>
+
+      <rect x="0" y="152" width="420" height="13" rx="2" fill="var(--ok-orange, #E69F00)"/>
+      <text class="fl-sm" x="0" y="180">HyenaDNA: up to 1,000,000 single-nucleotide tokens</text>
+    </g>
+    <!-- for scale: enformer -->
+    <line x1="313" y1="200" x2="313" y2="228" stroke="var(--ok-green, #009E73)" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <text class="fl-sm" x="0" y="214">for scale, a supervised model: Enformer sees 197 kb</text>
+    <text class="fl-sm" x="0" y="228">and is trained on 5,313 measured tracks</text>
+
+    <!-- tokenization note -->
+    <rect class="fbox" x="0" y="248" width="420" height="80" rx="4" stroke-dasharray="4 3"/>
+    <text class="fl-b" x="10" y="266">Tokenization is a design choice with a cost</text>
+    <text class="fl-sm" x="10" y="284">k-mer tokens compress the sequence, so a fixed token budget</text>
+    <text class="fl-sm" x="10" y="298">covers more base pairs, but one substitution changes a whole token.</text>
+    <text class="fl-sm" x="10" y="316">Single-nucleotide tokens keep base resolution and cost context.</text>
+  </g>
+</svg>
+```
+
+## The one architectural idea
+
+Self-supervision: the label comes from the sequence itself. Mask a token and
+predict it from its neighbors, or predict the next token. Nothing about the
+training objective references an experiment, so the training set is every genome
+you can download rather than every assay someone ran.
+
+The architectural competition inside the family is almost entirely about how
+much sequence a model can hold in context, because attention costs grow with the
+square of the sequence length. The four members below are four answers.
+
+**DNABERT** (Ji, Zhou, Liu, Davuluri, 2021) is the BERT recipe applied to DNA,
+with k-mer tokenization, pretrained on the human genome. It showed that one
+pretrained transformer could be fine-tuned with small task-specific labeled sets
+and reach state-of-the-art on promoter, splice site and transcription factor
+binding site prediction simultaneously. It also showed that a model pretrained on
+human could be applied to other organisms.
+
+**Nucleotide Transformer** (Dalla-Torre and colleagues, 2024) scaled the idea
+deliberately: models from 50 million to 2.5 billion parameters, pretrained with
+masked language modeling on the human reference, on 3,202 genetically diverse
+human genomes from the 1000 Genomes Project, and on 850 genomes spanning diverse
+phyla. Tokenization is six-mers with a positional encoding layer accepting at
+most 1,000 tokens, giving a context of up to **6 kb**. The paper is explicit
+that six-mers were a trade between sequence length and embedding size. The
+second-generation models extend context to **12 kb** with fewer parameters.
+
+**HyenaDNA** (Nguyen and colleagues, 2023) attacks the quadratic cost directly
+by replacing attention with Hyena, an implicit long convolution. That buys
+context lengths of up to **1 million single-nucleotide tokens**, which the
+authors describe as up to a 500-fold increase over dense attention models, while
+keeping base resolution. Their framing of the problem is the clearest statement
+of the tradeoff: previous transformer-based genomic models used 512 to 4,000
+tokens of context, under 0.001% of the human genome, and relied on tokenizers or
+fixed k-mers that lose single-nucleotide resolution where a substitution can
+change function.
+
+**Evo** (Nguyen and colleagues, 2024) is the generative end of the family: a
+long-context model trained on millions of prokaryotic and phage genomes, which
+generalizes across DNA, RNA and protein, does zero-shot function prediction
+competitive with domain-specific language models, generates functional
+CRISPR-Cas and transposon systems, learns how small mutations affect
+whole-organism fitness, and generates megabase-scale sequences with plausible
+genomic architecture. Note the training data: prokaryotic and phage, not human.
+Evo is the member of this family whose claims are about microbial genomes, and
+it should not be quoted as evidence about human regulatory DNA.
+
+[Transfer learning](../deep/09-transfer-learning.qmd) is the prerequisite for
+all of this. [Attention](../deep/07-attention.qmd) explains the quadratic cost
+that HyenaDNA is built around.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Masked language modeling maximizes the log likelihood of the hidden tokens given
+the visible ones. For a sequence $x_{1:N}$ and a masked index set $\mathcal{M}$,
+
+$$
+\mathcal{L} \;=\; -\sum_{i \in \mathcal{M}} \log p_\theta\!\left(x_i \mid x_{\setminus \mathcal{M}}\right).
+$$
+
+Nucleotide Transformer masks 15% of tokens, replacing 80% of that subset with a
+MASK token, following BERT. The loss is the sum of cross-entropy losses at the
+selected positions.
+
+Autoregressive models such as Evo instead factor the joint distribution left to
+right,
+
+$$
+\log p_\theta(x_{1:N}) \;=\; \sum_{i=1}^{N} \log p_\theta\!\left(x_i \mid x_{<i}\right),
+$$
+
+which is what makes them generative.
+
+Neither objective involves a measurement. Whatever regulatory information the
+representation carries came from the statistics of the sequence and from
+whatever selection shaped it.
+:::
+
+## Follow it with a small example
+
+Take the token-probability idea and see what it does and does not give you.
+
+The Nucleotide Transformer authors masked each six-mer token in turn across
+every 6 kb window of chromosome 22 and recorded its reconstruction probability.
+Regions the model reconstructs confidently are regions whose sequence is
+predictable from context. They report that beyond repetitive elements, splice
+acceptor and donor sites, polyA signals and CTCF binding sites stand out, and
+that compared against an experimental saturation mutagenesis splicing assay of
+exon 11 of MST1R, the token predictions were informative.
+
+So the representation does carry real signal about functional elements, learned
+with no labels. That is the positive result, and it is not small.
+
+Now notice what the quantity is. A reconstruction probability says this six-mer
+is predictable here. It does not say this six-mer is a CTCF site that is bound
+in this cell type. Conservation and constraint make a sequence predictable;
+cell-type-specific activity does not. The gap between "predictable" and "active
+here" is exactly the gap the benchmarks below measure.
+
+## What it got right
+
+Each model's own benchmark result, as reported.
+
+DNABERT reached state-of-the-art simultaneously on promoter, splice site and
+transcription factor binding site prediction after fine-tuning on small labeled
+sets, and transferred to other organisms from human pretraining.
+
+HyenaDNA reached state-of-the-art on **12 of 18** datasets from the Nucleotide
+Transformer benchmark, using a model with orders of magnitude fewer parameters
+and less pretraining data, and surpassed the previous best on **7 of 8**
+GenomicBenchmarks datasets by an average of 10 accuracy points.
+
+Nucleotide Transformer ran the most informative comparison, because they built
+supervised baselines on purpose. They trained variants of the BPNet
+convolutional architecture from scratch on each of 18 curated tasks, calling it
+a very strong default for small datasets, and the original BPNet reached an
+average Matthews correlation coefficient of **0.683**. Against those baselines,
+probing the pretrained representations matched on 5 tasks and exceeded on 8 of
+18; fine-tuning matched on 6 and surpassed on 12 of 18. Their largest
+multispecies model also matched SpliceAI-10k on splice site prediction while
+using a 6 kb context against SpliceAI's 15 kb training input, and beat it when
+both were restricted to 6 kb. In head-to-head comparison with DNABERT-2,
+HyenaDNA with 32 kb context, and Enformer used as a pretrained trunk, the
+multispecies 2.5B model had the highest overall performance.
+
+Evo's results are on microbial sequence, as described above.
+
+## What it cannot do
+
+Two independent evaluations, both published after the model papers, reached the
+same conclusion. Read them before you build on this family.
+
+Tang, Somia, Yu and Koo evaluated the representational power of pretrained
+genomic language models across six functional genomics prediction tasks spanning
+DNA and RNA regulation, with cell-type-specific data. Their finding, in their
+words, is that probing the representations of current pretrained models does not
+offer substantial advantages over conventional machine learning approaches using
+one-hot encoded sequences, and that highly tuned supervised models trained from
+scratch on one-hot sequence can achieve performance competitive with or better
+than the pretrained models across the datasets they explored. They describe this
+as a major gap, and raise questions about conventional pretraining strategies
+for the noncoding genome.
+
+Patel, Singhal, Wang, Pampari, Kasowski and Kundaje built DART-Eval, a benchmark
+specifically on regulatory DNA, covering motif discovery, cell-type-specific
+regulatory activity prediction and counterfactual prediction of regulatory
+variants, evaluating zero-shot, probed and fine-tuned settings against ab initio
+models as baselines. Their systematic evaluation found that current
+annotation-agnostic DNA language models show inconsistent performance and do not
+offer compelling gains over alternative baselines for most tasks, despite
+requiring significantly more computational resources.
+
+The important qualifier on both: these are evaluations of a moving target, and
+both groups frame their results as identifying what the next generation of
+models needs rather than as a verdict on the idea. Tang and colleagues point at
+pretraining strategy; Patel and colleagues discuss modeling, data curation and
+evaluation strategies for what comes next. A 2026 systematic review of 58
+model-development studies reaches a compatible summary: the evidence is
+heterogeneous and does not support a general claim of superiority over
+established tools or specialized supervised models, and in several regulatory
+genomics tasks specialized supervised models, k-mer approaches or conventional
+deep learning baselines remained competitive or superior.
+
+Note also what the contrary evidence from the model papers is and is not. The
+Nucleotide Transformer comparison was against BPNet variants trained on 18
+curated datasets each sized for fast cross-validation, and the authors say
+plainly that larger datasets for supervised models are available. Beating a
+supervised baseline on a few thousand labels is the regime where pretraining
+should help most. It is not the regime most published genomics models operate
+in.
+
+One more thing the objective cannot give you. A masked language model has never
+seen a measurement, so it has no notion of cell type. Whatever it knows about a
+promoter is an average over whatever genomic contexts promoters occupy. Any
+cell-type-specific answer has to come from the labels you fine-tune on, which
+puts you back in the supervised regime with the pretrained trunk as an
+initialization.
+
+## Using it today
+
+Weights are public for all of these and the ecosystem is the most convenient in
+this atlas, because they are distributed as standard model-hub artifacts rather
+than as research code.
+
+- DNABERT: [github.com/jerryji1993/DNABERT](https://github.com/jerryji1993/DNABERT),
+  with pretrained and fine-tuned weights. The successor is
+  [github.com/MAGICS-LAB/DNABERT_2](https://github.com/MAGICS-LAB/DNABERT_2).
+- Nucleotide Transformer:
+  [github.com/instadeepai/nucleotide-transformer](https://github.com/instadeepai/nucleotide-transformer).
+  The second-generation models were designed to be small enough to run on
+  inexpensive accelerators, which is the practical reason to prefer them.
+- HyenaDNA: [github.com/HazyResearch/hyena-dna](https://github.com/HazyResearch/hyena-dna),
+  named in the paper.
+- Evo: [github.com/evo-design/evo](https://github.com/evo-design/evo), the
+  repository for the Science paper. A later model, Evo 2, is at
+  [github.com/arcinstitute/evo2](https://github.com/arcinstitute/evo2); this
+  guide has not checked its paper, so read it before citing it.
+- DART-Eval, to benchmark against regulatory baselines rather than against
+  curated classification tasks:
+  [github.com/kundajelab/DART-Eval](https://github.com/kundajelab/DART-Eval).
+
+Compute. Probing is cheap: run the sequences through the frozen trunk once,
+cache the embeddings, fit a small model on top. That is a CPU-feasible workflow
+for a modest dataset and it is the right first experiment. Fine-tuning needs a
+GPU, and fine-tuning the billion-parameter models needs a serious one.
+Pretraining is out of reach and there is no reason to do it.
+
+The practical advice this literature supports: run the supervised baseline
+first. Take a well-tuned CNN on one-hot sequence, with properly grouped
+chromosome folds and a defensible negative set, and get its number. Then see
+whether probing or fine-tuning a pretrained model beats it, on your data, for
+your task. Both benchmark papers above exist because that comparison was often
+missing, and when it was done the baseline held up more often than the headlines
+suggested.
+
+## The papers
+
+Ji Y, Zhou Z, Liu H, Davuluri RV. **DNABERT: pre-trained Bidirectional Encoder
+Representations from Transformers model for DNA-language in genome.**
+*Bioinformatics* 2021;37(15):2112-2120. PMID
+[33538820](https://pubmed.ncbi.nlm.nih.gov/33538820/), doi
+[10.1093/bioinformatics/btab083](https://doi.org/10.1093/bioinformatics/btab083).
+
+Dalla-Torre H, Gonzalez L, Mendoza-Revilla J, Lopez Carranza N, Grzywaczewski
+AH, Oteri F, Dallago C, Trop E, de Almeida BP, Sirelkhatim H, Richard G, Skwark
+M, Beguir K, Lopez M, Pierrot T. **Nucleotide Transformer: building and
+evaluating robust foundation models for human genomics.** *Nature Methods*
+2025;22(2):287-297. PMID
+[39609566](https://pubmed.ncbi.nlm.nih.gov/39609566/), doi
+[10.1038/s41592-024-02523-z](https://doi.org/10.1038/s41592-024-02523-z).
+
+Nguyen E, Poli M, Faizi M, Thomas A, Birch-Sykes C, Wornow M, Patel A, Rabideau
+C, Massaroli S, Bengio Y, Ermon S, Baccus SA, Ré C. **HyenaDNA: Long-Range
+Genomic Sequence Modeling at Single Nucleotide Resolution.** arXiv:2306.15794,
+2023; presented at NeurIPS 2023. Indexed in PubMed as PMID
+[37426456](https://pubmed.ncbi.nlm.nih.gov/37426456/). This one is a preprint
+and conference paper, not a journal article, so there is no journal DOI.
+
+Nguyen E, Poli M, Durrant MG, Kang B, Katrekar D, Li DB, Bartie LJ, Thomas AW,
+King SH, Brixi G, Sullivan J, Ng MY, Lewis A, Lou A, Ermon S, Baccus SA,
+Hernandez-Boussard T, Ré C, Hsu PD, Hie BL. **Sequence modeling and design from
+molecular to genome scale with Evo.** *Science* 2024;386(6723):eado9336. PMID
+[39541441](https://pubmed.ncbi.nlm.nih.gov/39541441/), doi
+[10.1126/science.ado9336](https://doi.org/10.1126/science.ado9336).
+
+The evaluations:
+
+Tang Z, Somia N, Yu Y, Koo PK. **Evaluating the representational power of
+pre-trained DNA language models for regulatory genomics.** *Genome Biology*
+2025;26(1):203. PMID
+[40660356](https://pubmed.ncbi.nlm.nih.gov/40660356/), doi
+[10.1186/s13059-025-03674-8](https://doi.org/10.1186/s13059-025-03674-8).
+
+Patel A, Singhal A, Wang A, Pampari A, Kasowski M, Kundaje A. **DART-Eval: A
+Comprehensive DNA Language Model Evaluation Benchmark on Regulatory DNA.**
+arXiv:2412.05430, 2025. Indexed in PubMed as PMID
+[40799805](https://pubmed.ncbi.nlm.nih.gov/40799805/). Preprint; no journal DOI.
+
+## Where this shows up
+
+- [Transfer learning](../deep/09-transfer-learning.qmd), for pretraining,
+  probing and fine-tuning as a general pattern.
+- [Attention](../deep/07-attention.qmd), for why context length is the binding
+  constraint.
+- [Cross-validation](../foundations/08-cross-validation.qmd) and
+  [evaluation](../foundations/09-evaluation.qmd), because the baseline you
+  compare against is the whole argument here.
+- [The referee checklist](../reading/05-referee-checklist.qmd), which asks for
+  the supervised baseline by name.

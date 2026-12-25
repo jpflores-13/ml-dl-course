@@ -1,0 +1,335 @@
+---
+title: "Enformer"
+subtitle: "Atlas: attention replaces the dilated stack"
+description: Transformer blocks in place of dilated convolutions take the input to 197 kb and let the model integrate elements up to 100 kb away, with the published critiques that followed.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What attention buys over dilated convolutions when the goal is reach.
+- The real input length, output shape and accuracy, from the paper.
+- What the model learned about enhancers and topological domain boundaries.
+- What two independent evaluations found when they pushed on distal effects and personal genomes.
+:::
+
+Enformer is the model most people mean when they say "sequence-to-expression."
+It is also the model with the most careful follow-up literature, and that
+second half matters as much as the first. Read both parts of this page.
+
+## The question it was built to answer
+
+[Basenji](basenji.qmd) reached about 32 kb. The enhancers that matter are often
+further than that. Enformer's authors put the cost in a number: a receptive
+field reaching 20 kb covers roughly **47%** of high-confidence enhancer-gene
+pairs, while reaching 100 kb covers about **84%**. If you want a model that can
+in principle see the elements controlling a gene, you need something closer to
+the second figure.
+
+Dilated convolutions get you reach, but they get it through a chain of local
+operations. The question was whether a mechanism that connects any two positions
+directly would both extend the reach and make better use of it.
+
+## Input and output
+
+```{=html}
+<svg viewBox="0 0 700 360" role="img" aria-labelledby="enformer-io-title enformer-io-desc" style="width:100%;height:auto">
+  <title id="enformer-io-title">Enformer maps 196,608 base pairs of sequence to 5,313 human tracks over a cropped central 114,688 base pairs</title>
+  <desc id="enformer-io-desc">A 196,608 base pair one-hot sequence passes through seven convolutional blocks with attention pooling, reducing it to 1,536 position vectors of 128 base pairs each. Eleven transformer blocks with eight attention heads and relative positional encodings then connect any two positions directly, reaching elements up to 100 kilobases away. A cropping layer and pointwise convolutions branch into two organism-specific heads: 5,313 human tracks and 1,643 mouse tracks, each of length 896 bins, covering the central 114,688 base pairs.</desc>
+  <style>
+    .el { fill: currentColor; font-size: 11px; font-family: inherit; }
+    .el-sm { fill: currentColor; font-size: 9.5px; font-family: inherit; opacity: 0.78; }
+    .el-b { fill: currentColor; font-size: 11.5px; font-weight: 600; font-family: inherit; }
+    .ebox { fill: none; stroke: currentColor; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="enArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- input bar with cropped output region marked -->
+  <text class="el-b" x="0" y="14">Input: 196,608 bp (197 kb)</text>
+  <rect x="0" y="22" width="640" height="20" rx="3" fill="var(--ok-blue, #0072B2)" opacity="0.45"/>
+  <rect x="133" y="22" width="374" height="20" rx="3" fill="var(--ok-blue, #0072B2)"/>
+  <text class="el-sm" x="0" y="58">cropped away</text>
+  <text class="el-sm" x="196" y="58">predictions cover the central 114,688 bp</text>
+  <text class="el-sm" x="548" y="58">cropped away</text>
+
+  <path d="M320 66 L320 82" stroke="currentColor" stroke-width="1" marker-end="url(#enArrow)"/>
+
+  <!-- conv -->
+  <rect class="ebox" x="150" y="86" width="340" height="28" rx="3"/>
+  <text class="el" x="160" y="105">7 conv blocks with attention pooling  ->  1,536 vectors of 128 bp</text>
+
+  <path d="M320 118 L320 134" stroke="currentColor" stroke-width="1" marker-end="url(#enArrow)"/>
+
+  <!-- transformer block: show attention links -->
+  <rect x="80" y="138" width="480" height="92" rx="4" fill="none" stroke="var(--ok-orange, #E69F00)" stroke-width="1.4"/>
+  <text class="el-b" x="90" y="156">11 transformer blocks, 8 heads each</text>
+  <!-- positions row -->
+  <g transform="translate(96,196)">
+    <rect x="0"   y="0" width="10" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <rect x="56"  y="0" width="10" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <rect x="112" y="0" width="10" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <rect x="168" y="0" width="10" height="12" rx="2" fill="var(--ok-vermillion, #D55E00)"/>
+    <rect x="224" y="0" width="10" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <rect x="280" y="0" width="10" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <rect x="336" y="0" width="10" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <rect x="392" y="0" width="10" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <text class="el-sm" x="160" y="26">promoter</text>
+    <!-- attention arcs from promoter to distant positions -->
+    <g fill="none" stroke="var(--ok-orange, #E69F00)" stroke-width="1.2" opacity="0.9">
+      <path d="M173 0 C 140 -26, 40 -26, 5 0"/>
+      <path d="M173 0 C 155 -20, 80 -20, 61 0"/>
+      <path d="M173 0 C 190 -20, 268 -20, 285 0"/>
+      <path d="M173 0 C 215 -30, 355 -30, 397 0"/>
+    </g>
+  </g>
+  <text class="el-sm" x="90" y="222">every position can read every other position in one step</text>
+
+  <path d="M320 234 L320 250" stroke="currentColor" stroke-width="1" marker-end="url(#enArrow)"/>
+
+  <!-- heads -->
+  <rect class="ebox" x="150" y="254" width="155" height="48" rx="3"/>
+  <text class="el" x="160" y="272">human head</text>
+  <text class="el-sm" x="160" y="290">5,313 tracks x 896 bins</text>
+  <rect class="ebox" x="335" y="254" width="155" height="48" rx="3"/>
+  <text class="el" x="345" y="272">mouse head</text>
+  <text class="el-sm" x="345" y="290">1,643 tracks x 896 bins</text>
+
+  <!-- comparison bar: reach -->
+  <g transform="translate(0,320)">
+    <text class="el-b" x="0" y="0">Reach, and what fraction of enhancer-gene pairs it covers</text>
+    <rect x="0" y="8" width="96" height="12" rx="2" fill="currentColor" opacity="0.4"/>
+    <text class="el-sm" x="104" y="18">Basenji2: 20 kb, about 47% of pairs</text>
+    <rect x="312" y="8" width="150" height="12" rx="2" fill="var(--ok-orange, #E69F00)"/>
+    <text class="el-sm" x="470" y="18">Enformer: 100 kb, about 84%</text>
+  </g>
+</svg>
+```
+
+The input is **196,608 bp** of one-hot sequence. The output is **5,313** human
+genomic tracks and **1,643** mouse tracks, each of length **896** bins, so the
+predictions cover the central **114,688 bp**; the rest of the input is context
+that gets cropped. Each bin is 128 bp, the same resolution as Basenji.
+
+## The one architectural idea
+
+Self-attention in place of dilated convolutions, so that the model can relate
+distal elements to a promoter directly rather than through a chain of local
+operations.
+
+An attention layer transforms each position by computing a weighted sum over
+the representations of all other positions. A convolutional layer, dilated or
+not, needs many successive layers to reach a distal element because its
+receptive field is local. Swapping the dilated stack for transformer blocks
+raised the reach from 20 kb to 100 kb, a fivefold increase.
+
+The architecture is three parts: seven convolutional blocks with pooling, which
+reduce 196,608 bp to 1,536 position vectors of 128 bp each; eleven transformer
+blocks, which capture the long-range relationships; then a cropping layer,
+pointwise convolutions and two organism-specific heads. The attention layers use
+8 heads with a value size of 192 and key and query size 64.
+
+Alongside the attention, three smaller changes from Basenji2: attention pooling
+instead of max pooling, twice as many channels, and the 1.5 times longer input.
+Enformer also uses custom relative positional basis functions in the transformer
+layers, so that the model can distinguish proximal from distal elements and
+upstream from downstream of a start site. That detail matters: generic attention
+is position-agnostic, and gene regulation is not.
+
+The authors did the ablation. Replacing attention with dilated convolutions and
+retuning the learning rate was worse, and restricting Enformer's receptive field
+to Basenji2's by swapping global attention for local attention caused a large
+performance drop. The reach and the mechanism both contributed.
+
+[Attention](../deep/07-attention.qmd) builds queries, keys and values from
+nothing. [Dilated convolutions](../deep/06-dilated-convolutions.qmd) is what it
+replaces.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Scaled dot-product attention over $N$ position vectors, with queries $Q$, keys
+$K$ and values $V$ obtained by linear maps of the input:
+
+$$
+\mathrm{Attention}(Q,K,V) \;=\; \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}} + B\right) V,
+$$
+
+where $d_k$ is the key dimension (64 here) and $B$ is the relative positional
+bias, a function of the distance $i - j$ between positions. Several heads
+compute this with independent parameters and their outputs are concatenated and
+combined by a linear layer.
+
+The cost of the $QK^{\top}$ term is $O(N^2)$ in the number of positions, which
+is why the model pools to 128 bp bins before any attention happens: at 1,536
+positions the quadratic term is affordable, at 196,608 it is not. The authors
+state the trade directly, that finer resolution would extend the sequence length
+entering the quadratic complexity and make the engineering intractable on
+available hardware.
+:::
+
+## Follow it with a small example
+
+Count the operations needed for a promoter to see an enhancer 80 kb away.
+
+In Basenji2's dilated stack, information travels by local steps. Each dilated
+layer with filter width 3 and dilation $d$ moves information at most $2d$ bins,
+and the dilations double. To cover $80{,}000 / 128 = 625$ bins you would need
+dilations summing past 312, which the seven-layer stack ($1+2+\ldots+64 = 127$)
+does not reach. The enhancer is simply outside the window, and the paper
+confirms the consequence: Basenji2's contribution scores were exactly zero for
+sequence beyond 20 kb from the start site, missing several enhancers in the
+example locus.
+
+In Enformer, the promoter bin and the enhancer bin are two of 1,536 positions in
+the same attention matrix. One layer, one weight. No chain.
+
+That is the shape of the improvement, and the published number for it: the mean
+correlation for CAGE prediction at protein-coding gene start sites rose from
+**0.81** to **0.85**.
+
+## What it got right
+
+Against Basenji2 on the human test set, Enformer improved Pearson correlation
+across all four assay types, computed over all 128 bp binned genomic positions
+for the 5,313 predicted tracks. On the headline task, CAGE expression at
+protein-coding start sites, correlation went from 0.81 to **0.85**. The authors
+calibrate this carefully: experimental-level accuracy, estimated from replicate
+agreement, is **0.94**, so the improvement closes about one third of the gap
+between Basenji2 and the experiment itself. The gain was twice as large as the
+gain from Basenji1 to Basenji2. Enformer also beat ExPecto, which predicts
+RNA-seq expression levels, at **0.850** across genes.
+
+Two interpretation results are the reason this paper is read beyond its
+accuracy table.
+
+First, the contribution scores prioritized experimentally validated
+enhancer-gene pairs more accurately than Basenji2's or random scores, across
+almost all relative distances and for different types of contribution score.
+
+Second, the attention matrices show the model attending to insulation. Averaging
+attention over 1,500 sequences centered on a topologically associating domain
+boundary and comparing against 1,500 uncentered validation sequences, the model
+paid more attention to boundaries than to random positions, and less attention
+to regions on the far side of a boundary. Nobody trained it on contact maps.
+That is a genuine finding, and the obvious place to take it is the comparison
+with [Akita](akita.qmd), which predicts the contact map directly.
+
+On variants, features derived from Enformer predictions gave more accurate
+fine-mapped eQTL classifiers than Basenji2 features for **47 of 48** tissues,
+and the model was more accurate at predicting the direction of expression change
+for fine-mapped eQTLs.
+
+## What it cannot do
+
+This is the part to read slowly, because two independent groups pushed on the
+model and found consistent limits. Both are worth reading in full; what follows
+is what they report.
+
+**Distal enhancers.** Karollus, Mauermeier and Gagneur confronted
+state-of-the-art sequence models, Enformer foremost, against two large
+observational studies and five deep perturbation assays. Their conclusion is
+specific and is not a dismissal: Enformer by and large captures the causal
+determinants of human promoters, and they say in silico study of promoter
+regions and promoter variants can provide meaningful insights. But the models
+fail to capture the causal effects of enhancers on expression, particularly at
+medium to long distances and particularly for highly expressed promoters. The
+predicted impact of distal elements on expression is small, and the ability to
+correctly integrate long-range information is significantly more limited than
+the receptive fields of the models suggest. Their proposed explanation is
+mechanical rather than architectural: the class imbalance between actual and
+candidate regulatory elements grows as distance increases, so the training
+signal for distal effects is weak. Their closing judgment is that accurately
+accounting for distal elements will require significantly more and particularly
+new kinds of data.
+
+Hold that against the attention finding above. The model attends to domain
+boundaries, and it still does not get distal enhancer effects right. Attending
+to something is not the same as using it correctly.
+
+**Personal genomes.** Sasse and colleagues asked the question these models are
+usually sold on: can they interpret an individual's genome. Previous evaluations
+had measured prediction across genomic regions, that is, across genes. They used
+paired whole genome sequencing and gene expression from **839** individuals in
+the ROSMAP study to measure prediction across individuals at the same locus.
+They report a limitation in correctly predicting the direction of variant
+effects, and attribute it to insufficiently learned sequence motif grammar,
+proposing new training strategies in response.
+
+This distinction is the most useful thing on this page. A model can correlate at
+0.85 across genes and still be unreliable when you ask it which of two people
+expresses a gene more highly. Across-gene correlation is largely driven by
+differences in promoter architecture between genes, which the model learns well.
+Across-individual prediction depends on the effect of a handful of common
+variants on a fixed promoter, which it does not. If your question is "what does
+this variant do in this person," the across-gene number does not license the
+answer.
+
+A structural limit to keep alongside those: the resolution is 128 bp, for the
+quadratic-cost reason in the math aside. A model at this reach is not going to
+give you a footprint.
+
+[Failure modes](../reading/04-failure-modes.qmd) collects these critiques with
+the others in this guide.
+
+## Using it today
+
+Weights are public and this is the most accessible of the large models. The
+authors released the pretrained model with code examples, and the original code
+is in the Enformer directory of
+[github.com/google-deepmind/deepmind-research](https://github.com/google-deepmind/deepmind-research).
+That directory holds the model definition, a usage notebook and a training
+notebook, both runnable in Colab, and it loads the trained weights from
+TensorFlow Hub. For the variant question specifically, the
+authors precomputed effect predictions for all frequent variants in the 1000
+Genomes dataset and released those too, which means a lookup rather than an
+inference run for many common questions.
+
+Compute, from the paper: training used **64 TPU v3 cores** with a batch size of
+64 for 150,000 steps, about **three days**. Nobody outside a handful of groups
+retrains this. Inference on a 197 kb window is a GPU job but a feasible one, and
+scoring a list of variants is routine.
+
+Fine-tuning on your own data is done, usually by taking the trunk as a frozen or
+lightly tuned feature extractor and training a new head. The Nucleotide
+Transformer authors did exactly that, using Enformer as an alternative
+pretrained architecture in their benchmark. Read
+[transfer learning](../deep/09-transfer-learning.qmd) first.
+
+## The paper
+
+Avsec Ž, Agarwal V, Visentin D, Ledsam JR, Grabska-Barwinska A, Taylor KR,
+Assael Y, Jumper J, Kohli P, Kelley DR. **Effective gene expression prediction
+from sequence by integrating long-range interactions.** *Nature Methods*
+2021;18(10):1196-1203. PMID
+[34608324](https://pubmed.ncbi.nlm.nih.gov/34608324/), doi
+[10.1038/s41592-021-01252-x](https://doi.org/10.1038/s41592-021-01252-x).
+
+The critiques:
+
+Karollus A, Mauermeier T, Gagneur J. **Current sequence-based models capture
+gene expression determinants in promoters but mostly ignore distal enhancers.**
+*Genome Biology* 2023;24(1):56. PMID
+[36973806](https://pubmed.ncbi.nlm.nih.gov/36973806/), doi
+[10.1186/s13059-023-02899-9](https://doi.org/10.1186/s13059-023-02899-9).
+
+Sasse A, Ng B, Spiro AE, Tasaki S, Bennett DA, Gaiteri C, De Jager PL, Chikina M,
+Mostafavi S. **Benchmarking of deep neural networks for predicting personal gene
+expression from DNA sequence highlights shortcomings.** *Nature Genetics*
+2023;55(12):2060-2064. PMID
+[38036778](https://pubmed.ncbi.nlm.nih.gov/38036778/), doi
+[10.1038/s41588-023-01524-6](https://doi.org/10.1038/s41588-023-01524-6).
+
+## Where this shows up
+
+- [Attention](../deep/07-attention.qmd), for queries, keys, values and why the
+  cost is quadratic.
+- [Basenji](basenji.qmd), the model it extends.
+- [Failure modes](../reading/04-failure-modes.qmd), where the two critiques above
+  sit with the rest.
+- [Akita](akita.qmd), which predicts the contact map Enformer's attention seems
+  to be partly recovering.
+- [Borzoi](borzoi.qmd), the successor that predicts RNA-seq coverage.

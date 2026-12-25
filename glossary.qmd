@@ -1,0 +1,384 @@
+---
+title: "Glossary"
+subtitle: "Appendix A"
+description: >-
+  Every term the guide uses, defined in genomics language, each linking to the
+  page that teaches it.
+---
+
+Machine learning has a vocabulary problem in biology: the same word means one
+thing in a statistics course and something slightly different in a methods
+paper. These definitions are the ones the guide uses. Each entry links to the
+page where the idea is built, so a term you meet in a paper leads back to a
+page, not to another definition.
+
+Terms are grouped by where they first matter.
+
+::: {.glossary}
+
+## Models and fitting
+
+Model
+: A rule that turns an input into a prediction, plus a procedure for choosing
+  the rule from data. A PWM is a model: the matrix is the rule, counting
+  aligned sites is the procedure. So is Enformer; the rule is larger and the
+  procedure is gradient descent.
+  [What is a model](foundations/01-what-is-a-model.qmd)
+
+Prediction and inference
+: Two different jobs. Prediction asks what the next value will be and is judged
+  on held-out accuracy. Inference asks which inputs matter and by how much, and
+  is judged on whether the coefficient means anything. Most genomics ML papers
+  claim the first and are read as if they had shown the second.
+  [What is a model](foundations/01-what-is-a-model.qmd)
+
+Parameter
+: A number the fitting procedure chooses. A slope in a regression, a count in a
+  PFM, a weight in a convolutional filter. Parameters are learned from the
+  training data.
+  [Linear regression](foundations/02-linear-regression.qmd)
+
+Hyperparameter
+: A number you choose before fitting, which the fitting does not touch: the
+  ridge penalty, the number of trees, the learning rate, the number of clusters.
+  Chosen on validation data, never on test data.
+  [Cross-validation](foundations/08-cross-validation.qmd)
+
+Feature
+: One measured input per example. GC content, a motif score, the signal in a
+  100 bp bin, the count for one gene. In a sequence model the features are the
+  bases themselves and the model builds the rest.
+  [What is a model](foundations/01-what-is-a-model.qmd)
+
+Label
+: The answer you are asking the model to produce, known for the training
+  examples. Bound or not bound, accessible or not, a normalized count, a
+  contact-map value.
+  [What is a model](foundations/01-what-is-a-model.qmd)
+
+Loss
+: One number saying how wrong the model's predictions are on a batch of data.
+  Squared error for a continuous output, cross-entropy for a binary one,
+  Poisson or negative-binomial likelihood for counts. Fitting means making this
+  number small.
+  [Loss and gradient descent](deep/02-loss-and-gradient-descent.qmd)
+
+Gradient
+: The slope of the loss with respect to every parameter at once: which way, and
+  how steeply, each parameter would have to move to reduce the loss. Gradient
+  descent takes a small step against it and repeats.
+  [Loss and gradient descent](deep/02-loss-and-gradient-descent.qmd)
+
+Learning rate
+: How far a gradient step moves. Too small and training crawls; too large and
+  the loss bounces or diverges. The single hyperparameter most worth getting
+  right.
+  [Training](deep/05-training.qmd)
+
+Epoch and batch
+: A batch is the handful of examples a single gradient step is computed from.
+  An epoch is one pass through the whole training set. Batch size changes the
+  noise in each step and the memory a model needs.
+  [Training](deep/05-training.qmd)
+
+Overfitting
+: Fitting the training examples so closely that the model stops generalizing:
+  training loss keeps dropping while held-out loss turns back up. In genomics it
+  is rarely a smooth curve, because the held-out set usually leaks.
+  [Bias and variance](foundations/07-bias-variance.qmd)
+
+Bias and variance
+: The two ways a model can be wrong. Bias is error from a rule too simple to
+  capture the signal; variance is error from a rule so flexible it tracks the
+  noise in this particular sample. Every modeling choice trades one for the
+  other.
+  [Bias and variance](foundations/07-bias-variance.qmd)
+
+Regularization
+: Any constraint added to keep a flexible model from following the noise: a
+  penalty on large coefficients (ridge), a penalty that drives them to exactly
+  zero (lasso), dropout, early stopping, or simply fewer parameters.
+  [Regularization](foundations/05-regularization.qmd)
+
+Ridge, lasso, elastic net
+: Three penalties on coefficient size. Ridge shrinks every coefficient toward
+  zero but keeps them all; lasso sets some to exactly zero and so selects
+  features; elastic net mixes the two, which matters when features are
+  correlated, as genes always are.
+  [Regularization](foundations/05-regularization.qmd)
+
+Link function
+: The transformation that connects a linear sum of inputs to the scale the
+  response actually lives on: log for counts, logit for probabilities. What
+  makes a generalized linear model generalized.
+  [GLMs](foundations/06-glms.qmd)
+
+Dispersion
+: How much more variable counts are than a Poisson model allows. Estimating it
+  per gene, and shrinking those estimates toward a common trend, is most of what
+  DESeq2 and edgeR do.
+  [GLMs](foundations/06-glms.qmd)
+
+Shrinkage and empirical Bayes
+: Pulling each gene's noisy estimate toward the average of all genes, by an
+  amount set by how noisy that gene is. The reason a two-replicate experiment
+  gives usable fold changes at all.
+  [Empirical Bayes](classical/09-empirical-bayes.qmd)
+
+## Motifs, sequence and convolution
+
+PFM, PPM, PWM
+: Three steps on the same matrix. A position frequency matrix counts each base
+  at each aligned position. A position probability matrix divides those counts
+  by the column total. A position weight matrix takes the log-odds of each
+  probability against a background, so scanning becomes addition.
+  [Position weight matrices](foundations/04-pwm.qmd)
+
+Information content
+: How far a PWM column departs from a uniform background, in bits, with 2 bits
+  the most a DNA position can carry. The height of a stack in a sequence logo.
+  [Position weight matrices](foundations/04-pwm.qmd)
+
+Log-odds
+: The logarithm of the ratio of two probabilities. A PWM score is a sum of
+  log-odds, one per position, and so is the linear part of a logistic
+  regression. This is the hinge the whole guide turns on.
+  [Logistic regression](foundations/03-logistic-regression.qmd)
+
+One-hot encoding
+: A sequence written as four rows of zeros and ones, one row per base, so that a
+  matrix multiplication can read it. The representation that lets a PWM scan and
+  a convolution be the same arithmetic.
+  [Position weight matrices](foundations/04-pwm.qmd)
+
+Convolution
+: Sliding a small matrix along a longer one and recording the sum of products at
+  every offset. Exactly what scanning a PWM does; the only difference in a
+  neural network is that the matrix is learned rather than counted.
+  [Convolutional networks](deep/04-cnn.qmd)
+
+Filter (kernel)
+: The small learned matrix a convolution slides. In the first layer of a
+  sequence model a filter is four rows wide and a few positions long, and after
+  training it often looks like a motif.
+  [Convolutional networks](deep/04-cnn.qmd)
+
+Channel
+: One output track of a layer, produced by one filter. The first layer of a
+  sequence model turns 4 channels (the bases) into as many channels as it has
+  filters.
+  [Convolutional networks](deep/04-cnn.qmd)
+
+Pooling
+: Reducing resolution by taking the maximum or the mean over a short window.
+  Makes the model tolerant of a motif shifting a few bases, and makes each later
+  layer see further for the same filter width.
+  [Convolutional networks](deep/04-cnn.qmd)
+
+Receptive field
+: How much of the input sequence a single output position can possibly depend
+  on. A number you can compute from the filter widths, strides and dilations,
+  and the first thing to check when a paper claims long-range effects.
+  [Convolutional networks](deep/04-cnn.qmd)
+
+Dilated convolution
+: A convolution whose filter positions are spaced out, so it covers a wide span
+  of sequence with few parameters. Stacking dilations is how a model reaches
+  tens of kilobases without a hundred layers.
+  [Dilated convolutions](deep/06-dilated-convolutions.qmd)
+
+Attention
+: A layer that lets every position in the sequence read from every other
+  position, with learned weights saying how much. What replaces a fixed
+  receptive field with one the model chooses per example.
+  [Attention](deep/07-attention.qmd)
+
+Positional encoding
+: Information added to each position telling the model where in the sequence it
+  sits, because attention on its own cannot tell order or distance.
+  [Attention](deep/07-attention.qmd)
+
+Motif syntax
+: The arrangement of motifs relative to each other: spacing, orientation,
+  partner identity. What a PWM cannot represent and a sequence model can.
+  [Position weight matrices](foundations/04-pwm.qmd)
+
+Futility theorem
+: The observation that scanning a PWM across a mammalian genome returns mostly
+  sites that are not bound, because the matrix carries far less information than
+  the genome is long. The reason motif scanning alone does not predict binding.
+  [Position weight matrices](foundations/04-pwm.qmd)
+
+## Representation and structure
+
+Embedding
+: A short vector standing in for something complicated: a cell, a sequence, a
+  gene. Learned so that things used similarly end up close together.
+  [Embeddings](classical/06-embeddings.qmd)
+
+Latent space
+: The space those vectors live in. Its axes usually mean nothing on their own;
+  distances in it sometimes mean something, and only after you have checked
+  what.
+  [Autoencoders and VAEs](deep/08-autoencoders-vae.qmd)
+
+Principal component
+: A direction in the data along which samples vary most, with each later one
+  orthogonal to the ones before. PC1 of a count matrix is very often library
+  size or batch, which is worth knowing before interpreting it.
+  [PCA, SVD and NMF](classical/04-pca-svd-nmf.qmd)
+
+Non-negative matrix factorization
+: Factoring a matrix into two non-negative parts, so the pieces add rather than
+  cancel. What turns a catalog of mutations into mutational signatures.
+  [PCA, SVD and NMF](classical/04-pca-svd-nmf.qmd)
+
+Autoencoder
+: A network trained to reproduce its own input through a narrow middle layer, so
+  that the middle layer has to keep only what matters. A variational autoencoder
+  adds a probability model over that middle layer.
+  [Autoencoders and VAEs](deep/08-autoencoders-vae.qmd)
+
+Hidden Markov model
+: A model of a sequence of hidden states, each emitting an observation and each
+  depending only on the state before. ChromHMM is one: the hidden states are
+  chromatin states and the observations are histone-mark presence per bin.
+  [HMMs](classical/08-hmms.qmd)
+
+Kernel
+: A function measuring similarity between two examples, used by a support vector
+  machine in place of coordinates. A string kernel compares sequences by shared
+  subsequences, which is how an SVM reads DNA without features being chosen by
+  hand.
+  [SVMs and kernels](classical/03-svm-kernels.qmd)
+
+## Evaluation
+
+Training, validation, test
+: Three disjoint sets. The model is fitted on the first, its hyperparameters are
+  chosen on the second, and it is reported on the third exactly once. Reusing
+  the test set to tune anything turns it into a validation set.
+  [Cross-validation](foundations/08-cross-validation.qmd)
+
+Cross-validation
+: Splitting the data into k folds, fitting on k-1 of them and testing on the
+  one left out, k times over. The default split is random, and random is nearly
+  always wrong in genomics.
+  [Cross-validation](foundations/08-cross-validation.qmd)
+
+Grouped and chromosome folds
+: Splitting so that examples that share structure land in the same fold: all
+  windows from one chromosome, all peaks from one locus. The correct default
+  for genomic data, and the single change that most often halves a reported
+  score.
+  [Cross-validation](foundations/08-cross-validation.qmd)
+
+Leakage
+: Any path by which information from the test set reaches the model during
+  training. Overlapping windows, a feature selected on all the data, a
+  normalization fitted before the split, or a locus that appears in both folds
+  under two different cell types.
+  [Leakage](reading/01-leakage.qmd)
+
+Negative set
+: The examples labeled "no". In genomics they are chosen, not observed, and the
+  choice sets the score. GC-matched shuffles, flanking regions and random genomic
+  windows give three different papers from one model.
+  [Negative sets](reading/02-negative-sets.qmd)
+
+Class imbalance
+: Having far more negatives than positives, the normal state of affairs in
+  genomics. Accuracy becomes meaningless and auROC becomes flattering.
+  [Evaluation](foundations/09-evaluation.qmd)
+
+auROC
+: The area under the curve of true positive rate against false positive rate.
+  Reads 0.5 for a coin flip and 1.0 for perfect. Barely moves when negatives
+  outnumber positives a hundred to one, which is why it is the number most often
+  reported and least often informative.
+  [Evaluation](foundations/09-evaluation.qmd)
+
+auPRC
+: The area under the curve of precision against recall. Its baseline is the
+  fraction of examples that are positive, so on a 1-to-100 problem a useless
+  model scores about 0.01 and the number has somewhere to go. Report this one.
+  [Evaluation](foundations/09-evaluation.qmd)
+
+Precision and recall
+: Precision is the share of the model's positive calls that are right; recall is
+  the share of true positives it found. Precision is what matters when you are
+  about to pick 20 sites for a validation experiment.
+  [Evaluation](foundations/09-evaluation.qmd)
+
+MCC
+: The Matthews correlation coefficient, a single summary of the confusion matrix
+  that stays honest under imbalance. Useful when a paper reports one number and
+  you want it to be a fair one.
+  [Evaluation](foundations/09-evaluation.qmd)
+
+Calibration
+: Whether a predicted probability of 0.8 means the thing happens 80 percent of
+  the time. A model can rank perfectly and still be badly calibrated, which
+  matters as soon as you threshold its output.
+  [Evaluation](foundations/09-evaluation.qmd)
+
+False discovery rate
+: The expected share of your called positives that are wrong, controlled across
+  many tests at once. What a q-value reports and a p-value does not.
+  [Evaluation](foundations/09-evaluation.qmd)
+
+## Using a trained model
+
+Transfer learning and fine-tuning
+: Starting from a model trained on one task and continuing training on another,
+  usually smaller, one. Fine-tuning updates the pretrained weights; feature
+  extraction freezes them and trains only a new head.
+  [Transfer learning](deep/09-transfer-learning.qmd)
+
+Foundation model
+: A large model pretrained on unlabeled sequence, intended to be fine-tuned for
+  many tasks. In genomics the claim that one is a foundation for a given task is
+  a benchmark question, not a given.
+  [Foundation models](atlas/foundation-models.qmd)
+
+Attribution
+: Assigning a prediction back to the input bases that drove it, so a sequence
+  model can be read as a hypothesis about syntax. Every attribution method
+  answers a slightly different question and they disagree.
+  [Attribution and its limits](reading/03-attribution-limits.qmd)
+
+In silico mutagenesis
+: Mutating each base of an input in turn and recording how the prediction moves.
+  The most direct attribution there is, and the most expensive.
+  [Attribution and its limits](reading/03-attribution-limits.qmd)
+
+Saliency and gradient attribution
+: Reading the gradient of the output with respect to each input base as a measure
+  of importance. Fast, and prone to artifacts that look like motifs.
+  [Attribution and its limits](reading/03-attribution-limits.qmd)
+
+Variant effect prediction
+: Running a model on the reference and the alternate sequence and reporting the
+  difference. Easy to compute and hard to validate; the benchmark that decides
+  whether a model is useful for human genetics.
+  [Foundation models](atlas/foundation-models.qmd)
+
+Determinism and seeds
+: Whether re-running the same training gives the same model. Worth fixing and
+  worth reporting, because the spread between seeds is often as large as the
+  difference between the methods being compared.
+  [Training](deep/05-training.qmd)
+
+:::
+
+## Terms this guide does not use loosely
+
+A few words appear constantly in the literature and mean less than they look
+like they mean. *Learn* describes fitting parameters to data and nothing more.
+*Predict* means producing an output for an input the model was not fitted on; a
+number reported on the training data is a fit, not a prediction. *Interpretable*
+describes a model whose parameters can be read directly, such as a PWM or a
+sparse linear model, not a deep model with an attribution method bolted on. And
+a model does not *understand* anything; when a page says a model learned CTCF
+orientation, it means a measurable asymmetry in its predictions, and the page
+says how it was measured.

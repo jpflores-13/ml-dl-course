@@ -1,0 +1,200 @@
+{
+  "fig_classical_common": {
+    "script": "_scripts/fig_classical_common.py",
+    "returncode": 0,
+    "seconds": 0.0,
+    "files": [],
+    "hash": "1a5540d25982669854d4e25379847ee62fbd4498253a6a2f5e13c0acc5b8d512"
+  },
+  "fig_classical_pca": {
+    "script": "_scripts/fig_classical_pca.py",
+    "returncode": 0,
+    "seconds": 0.9,
+    "files": [
+      "classical-nmf-parts.svg",
+      "classical-pca-rawcounts.svg",
+      "classical-pca-scatter.svg",
+      "classical-pca-scree.svg",
+      "classical-pca-values.json"
+    ],
+    "hash": "e34387165621cf6ddfed3d179ae9711279685bcbb7fa3aa191bac7796a8f387a"
+  },
+  "fig_deep_attention": {
+    "script": "_scripts/fig_deep_attention.py",
+    "returncode": 0,
+    "seconds": 0.6,
+    "files": [
+      "deep_attention.json",
+      "deep_attention_matrix.svg"
+    ],
+    "hash": "ce4b8e02c59f3f39d79b058246004b945105594580ddfdac84dc4a078e9b32b3"
+  },
+  "fig_deep_backprop": {
+    "script": "_scripts/fig_deep_backprop.py",
+    "returncode": 0,
+    "seconds": 0.7,
+    "files": [
+      "deep_backprop.json",
+      "deep_conv_scan.svg",
+      "deep_vanishing_gradients.svg"
+    ],
+    "hash": "352dff039d2fff69ec455e5a985e705f35b5f6b6c3a924abf1704bd1c284b07c"
+  },
+  "fig_deep_cnn": {
+    "script": "_scripts/fig_deep_cnn.py",
+    "returncode": 0,
+    "seconds": 1.3,
+    "files": [
+      "deep_conv_scan.svg",
+      "deep_conv_worked.json",
+      "deep_learned_filter.svg"
+    ],
+    "hash": "7ae10933495cd84193b2f12be44f26c9019cce8f94be4e322518042bab667f93"
+  },
+  "fig_deep_common": {
+    "script": "_scripts/fig_deep_common.py",
+    "returncode": 0,
+    "seconds": 0.5,
+    "files": [
+      "classical-nmf-parts.svg",
+      "classical-pca-rawcounts.svg",
+      "classical-pca-scatter.svg",
+      "classical-pca-scree.svg",
+      "classical-pca-values.json"
+    ],
+    "hash": "47baac265cfec0522f9a447ead12856c473ad5a07e86f7e02f461275c65d39a9"
+  },
+  "fig_deep_gradient_descent": {
+    "script": "_scripts/fig_deep_gradient_descent.py",
+    "returncode": 0,
+    "seconds": 1.5,
+    "files": [
+      "deep_gd_learning_rates.svg",
+      "deep_gd_steps.json",
+      "deep_gd_surface.svg"
+    ],
+    "hash": "a8ff15f26a1c8591d49280f539430af32ded6814ab5cc8dcd711dc3e7f876541"
+  },
+  "fig_deep_receptive_field": {
+    "script": "_scripts/fig_deep_receptive_field.py",
+    "returncode": 0,
+    "seconds": 0.7,
+    "files": [
+      "deep_receptive_field.json",
+      "deep_receptive_field.svg"
+    ],
+    "hash": "a9d363f133f5d4571ab8c24ab25bf93f4782e70ee5c9903ca2d16ea8ddd3605a"
+  },
+  "fig_deep_training": {
+    "script": "_scripts/fig_deep_training.py",
+    "returncode": 0,
+    "seconds": 1.2,
+    "files": [
+      "deep_seed_spread.svg",
+      "deep_training_curves.json",
+      "deep_training_curves.svg"
+    ],
+    "hash": "e00034808a11ae5c4e97c9a7fedee280251c2cbebbb7776d8567673362c04e3c"
+  },
+  "fig_foundations_common": {
+    "script": "_scripts/fig_foundations_common.py",
+    "returncode": 0,
+    "seconds": 0.5,
+    "files": [],
+    "hash": "a1974d68740513334548dce98915f466c4a56cd42eed805ed0a1725c3afd17a9"
+  },
+  "fig_foundations_eval": {
+    "script": "_scripts/fig_foundations_eval.py",
+    "returncode": 0,
+    "seconds": 1.9,
+    "files": [
+      "foundations_eval.json",
+      "foundations_eval_calibration.svg",
+      "foundations_eval_roc_pr.svg",
+      "foundations_eval_scores.svg"
+    ],
+    "hash": "b460ae47b1f740190909bc7e8ec7dd22034aec589f1d0005b99992235212f843"
+  },
+  "fig_foundations_glm": {
+    "script": "_scripts/fig_foundations_glm.py",
+    "returncode": 0,
+    "seconds": 2.1,
+    "files": [
+      "foundations_glm.json",
+      "foundations_glm_links.svg",
+      "foundations_glm_meanvar.svg"
+    ],
+    "hash": "d818f50f9438caa28d8ed255f731b88aa51ca8c104d528a7f5d33a9138808d82"
+  },
+  "fig_foundations_linreg": {
+    "script": "_scripts/fig_foundations_linreg.py",
+    "returncode": 0,
+    "seconds": 0.9,
+    "files": [
+      "foundations_linreg.json",
+      "foundations_linreg_fit.svg",
+      "foundations_linreg_r2.svg"
+    ],
+    "hash": "02faa766b8037b149513a6406824303e1764479974016991be3c30096256f82b"
+  },
+  "fig_foundations_logistic": {
+    "script": "_scripts/fig_foundations_logistic.py",
+    "returncode": 0,
+    "seconds": 1.7,
+    "files": [
+      "foundations_logistic.json",
+      "foundations_logistic_oddsladder.svg",
+      "foundations_logistic_sigmoid.svg"
+    ],
+    "hash": "d64d166e3b26cc7afdb5cbef4502b437f034891fee86bcc57acd1806eeb02b8b"
+  },
+  "fig_foundations_pwm": {
+    "script": "_scripts/fig_foundations_pwm.py",
+    "returncode": 0,
+    "seconds": 1.0,
+    "files": [
+      "foundations_logo_ma0139.svg",
+      "foundations_logo_teaching.svg",
+      "foundations_pwm_numbers.json",
+      "foundations_pwm_scan.md",
+      "foundations_pwm_tables.md"
+    ],
+    "hash": "d95d9b998808e543998086c05cf3628d5ea4012d8b42a701e04260e6c68d6e33"
+  },
+  "fig_foundations_regularization": {
+    "script": "_scripts/fig_foundations_regularization.py",
+    "returncode": 0,
+    "seconds": 1.8,
+    "files": [
+      "foundations_reg_nonzero.svg",
+      "foundations_reg_paths.svg",
+      "foundations_regularization.json"
+    ],
+    "hash": "1eaaccd7bbe890858444a40ea748d442c370e55ea0552ee64eaa37cd3f35c0a8"
+  },
+  "fig_reading_leakage": {
+    "script": "_scripts/fig_reading_leakage.py",
+    "returncode": 0,
+    "seconds": 146.4,
+    "files": [
+      "classical-nmf-parts.svg",
+      "classical-pca-rawcounts.svg",
+      "classical-pca-scatter.svg",
+      "classical-pca-scree.svg",
+      "classical-pca-values.json",
+      "deep_seed_spread.svg",
+      "deep_training_curves.json",
+      "deep_training_curves.svg",
+      "foundations_biasvariance.json",
+      "foundations_bv_curve.svg",
+      "foundations_bv_fits.svg",
+      "reading_attribution.json",
+      "reading_attribution.svg",
+      "reading_leakage.json",
+      "reading_leakage.svg",
+      "reading_negatives.json",
+      "reading_negatives.svg"
+    ],
+    "hash": "3b31574d4f854ab802a15ab1be16813561f4d3e3533ee4ea83d5390162561cd9"
+  }
+}
