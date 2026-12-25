@@ -1,0 +1,165 @@
+---
+title: "Trees, forests and boosting"
+subtitle: "The classical zoo 2"
+description: Grow one decision tree by hand, watch it overfit, and see why ensembles of trees are still the thing to beat on a genomics feature table.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- One decision tree grown by hand on ten rows, with every impurity computed.
+- Why a single tree overfits, shown on real CTCF data.
+- What bagging and random forests change, and where variable importance will mislead you.
+- Why boosted trees are still the first thing to try on a table of genomic features.
+:::
+
+## One split, by hand
+
+A decision tree asks one yes-or-no question at a time. To grow one you need a rule for choosing which question, and that rule is the whole algorithm.
+
+Here are ten candidate regions. This is an invented teaching table, not measurements; the arithmetic on it is real.
+
+| region | CTCF motif | conservation | DNase | bound |
+|---|---|---|---|---|
+| R1 | present | 0.82 | 14.0 | yes |
+| R2 | present | 0.61 | 9.5 | yes |
+| R3 | present | 0.44 | 2.1 | no |
+| R4 | present | 0.71 | 11.2 | yes |
+| R5 | absent | 0.35 | 8.8 | no |
+| R6 | absent | 0.78 | 12.4 | yes |
+| R7 | absent | 0.22 | 1.4 | no |
+| R8 | present | 0.55 | 6.9 | yes |
+| R9 | absent | 0.66 | 3.2 | no |
+| R10 | absent | 0.18 | 0.9 | no |
+
+: Ten teaching regions, five bound. {tbl-colwidths="[12,20,24,20,16]"}
+
+Five of ten are bound, so the node is as mixed as a node can get. Gini impurity measures that:
+
+$$G = 2p(1-p) = 2 \times 0.5 \times 0.5 = 0.5$$
+
+Entropy measures the same thing on a different scale, and comes to exactly 1 bit.
+
+Now try a question. Split on the motif: five regions have one, five do not. Among those with a motif, four of five are bound, so $G_{\text{right}} = 2 \times 0.8 \times 0.2 = 0.32$. Among those without, one of five is bound, so $G_{\text{left}} = 0.32$ as well. The weighted impurity of the children is
+
+$$\frac{5}{10}(0.32) + \frac{5}{10}(0.32) = 0.32$$
+
+down from 0.5. A gain of 0.18.
+
+Do that for every question you could ask. For the two continuous features the candidates are the midpoints between consecutive observed values, which gives 19 candidate splits in all.
+
+![Weighted Gini impurity of every candidate split, best at the top.](../_generated/classical-trees-gini.svg){#fig-gini}
+
+The motif split, at 0.32, comes tenth. Two splits tie for first at 0.1667: conservation at 0.495, and DNase at 5.05. Both put R3, R5, R7 and R10 on one side, all four unbound, and the other six on the other, five of them bound.
+
+That is worth sitting with. On this table the motif is not the most informative single question. Conservation and accessibility both beat it. A tree will take one of them first and may never ask about the motif at all.
+
+Take conservation. The left child (R3, R5, R7, R10) is pure, so it becomes a leaf predicting "not bound". The right child still has R9 in it, which is unbound. Search again inside that child and the winner is DNase at 5.05, which separates R9 (DNase 3.2) from the other five, at impurity 0. Two questions, four leaves at most, and the tree reproduces the table exactly:
+
+```
+conservation <= 0.495 ?
+├── yes  -> not bound        (R3, R5, R7, R10)
+└── no   -> DNase <= 5.05 ?
+           ├── yes -> not bound   (R9)
+           └── no  -> bound       (R1, R2, R4, R6, R8)
+```
+
+::: {.callout-note collapse="true"}
+## The math
+
+For a node with class proportions $p_k$, the two usual impurity measures are
+
+$$G = \sum_k p_k (1 - p_k) = 1 - \sum_k p_k^2 \qquad H = -\sum_k p_k \log_2 p_k$$
+
+A candidate split $s$ sends a fraction $w_L$ of the node left and $w_R$ right. Its gain is
+
+$$\Delta(s) = I(\text{parent}) - w_L I(\text{left}) - w_R I(\text{right})$$
+
+and the algorithm takes the $s$ with the largest $\Delta$. Both measures are maximized at $p = 0.5$ and zero at $p \in \{0, 1\}$. They rarely disagree on the winner, and they do not here: entropy also ties conservation at 0.495 with DNase at 5.05, both at weighted child entropy 0.39, a gain of 0.61 bits.
+
+Gini is marginally cheaper to compute because it has no logarithm. That is the entire practical difference, and it is why Gini is the default in most implementations.
+:::
+
+## Why one tree is not enough
+
+The tree above fits ten rows perfectly. That should worry you rather than please you, and the real data shows why.
+
+The dataset is the one introduced in [nearest neighbors](01-knn-naive-bayes.qmd): 2,641 ENCODE HCT116 CTCF IDR peaks on chr8 (`ENCFF072BUT`) against 2,641 GC-matched non-peak windows, 2,914 training and 2,368 held out, split by position on the chromosome. Here the features are counts of all 2,080 canonical 6-mers in each 200 bp window.
+
+![auROC of a single tree against its maximum depth, with three other models for scale.](../_generated/classical-trees-depth.svg){#fig-depth}
+
+A depth-1 stump gets 0.561 on held-out chr8, barely better than a coin. The best single tree is at depth 5, with 27 leaves and auROC 0.674. Grow past that and the two curves separate: at depth 15 the tree has 264 leaves, reaches 0.979 on its own training windows and 0.577 on the held-out half. Let it run to exhaustion and training auROC hits 1.000 while held-out falls to 0.583.
+
+The tree has not learned anything new between depth 5 and depth 40. It has memorized 2,914 windows. This is [bias and variance](../foundations/07-bias-variance.qmd) in its clearest form: a deep tree has almost no bias and enormous variance, because each leaf is decided by a handful of training windows and a different handful would have put the boundary somewhere else.
+
+## Bagging, and then forests
+
+If the problem is variance, average it away. Fit many trees on bootstrap resamples of the training set and average their votes. That is bagging, and it works because the trees' errors are only partly shared.
+
+Random forests add one thing: at every split, each tree may only consider a random subset of the features. Without that, every tree would pick the same dominant feature at the root and the ensemble would be a set of near-copies. Forcing variety makes the trees less accurate individually and the average better.
+
+On chr8, 500 trees reach auROC 0.766 and auPRC 0.796 against the best single tree's 0.674. Training auROC is still 1.000, which no longer matters: the forest is overfitting in a way that averages out.
+
+### Variable importance will lie to you about correlated features
+
+A forest can report how much each feature contributed. There are two common ways to ask, and on genomic features they disagree.
+
+![The ten 6-mers with the highest impurity importance, each paired with its permutation importance.](../_generated/classical-trees-importance.svg){#fig-importance}
+
+Mean decrease in impurity adds up, over all trees, the impurity gain of every split on that feature. It is free, because it is recorded during fitting. It also rewards a feature for being chosen, and features with many possible split points get chosen more often, which is the bias Strobl and colleagues documented.
+
+Permutation importance asks a better question: shuffle this feature's column in the held-out data and see how much auROC drops. On chr8 the two rankings put different 6-mers on top. Impurity ranks `CACTAG` first (0.0136) and `CACCAG` second (0.0078); permutation reverses them, at 0.0120 for `CACCAG` and 0.0117 for `CACTAG`, and promotes `AGGGGG` from fourth to third. Of the ten top 6-mers by impurity, `CACCAG`, `CCACCA`, `GCCACC` and `AGGGGG` are substrings of the JASPAR MA0139.1 CTCF consensus `TGGCCACCAGGGGGCGCTA` or its reverse complement. The forest found pieces of the motif without being told it existed.
+
+Now the trap. Add eight more features that are real and genuinely correlated with the winner: the 7-mers that extend `CACTAG` by one base on either side. Their correlations with the original 6-mer count run from 0.361 to 0.783. Nothing about the problem changed, and held-out auROC barely moves, from 0.766 to 0.754. But `CACTAG`'s own importance falls 10.9 percent, from 0.01355 to 0.01207, while the importance now spread across it and its eight relatives totals 0.0362, nearly three times what the single feature had.
+
+Genomic feature tables are full of this. Overlapping k-mers, marks that co-occur, genes in the same pathway, methylation probes in the same island. A feature can look unimportant because its signal is split among its correlates, and a feature can look important because its correlates happen not to be in the table. Read a variable importance ranking as a statement about *this feature set*, not about biology.
+
+## Boosting, and why it still wins here
+
+Bagging fits many trees in parallel and averages them. Boosting fits them in sequence, each one on what the previous ones got wrong. A gradient boosting machine fits each new tree to the gradient of the loss, with a learning rate that keeps each step small. The trees are deliberately shallow, often depth 3, because the ensemble supplies the complexity.
+
+On chr8, 500 boosted trees of depth 3 reach auROC 0.765 and auPRC 0.797, matching the forest, from a model with far less capacity per tree.
+
+Both ensembles beat logistic regression on the same features, and the gap grows with k:
+
+| features | logistic regression | random forest | gradient boosting |
+|---|---|---|---|
+| 136 canonical 4-mers | 0.685 | 0.688 | 0.680 |
+| 512 canonical 5-mers | 0.688 | 0.714 | 0.715 |
+| 2,080 canonical 6-mers | 0.668 | 0.761 | 0.764 |
+
+: Held-out auROC on chr8, 300 trees each. {tbl-colwidths="[34,22,22,22]"}
+
+At 4-mers everything is level. At 6-mers logistic regression gets *worse*, while the tree ensembles gain seven points. Two things are happening. The 6-mer table is sparse, and a linear model on 2,080 sparse columns with 2,914 training rows is overfitting badly, as its training auROC of 1.000 admits. And the useful signal is not additive: a window is a CTCF site because several motif pieces appear together, in a combination that a tree represents with two splits and a linear model cannot represent at all without being told which products to include.
+
+That is the general case for boosted trees on tabular genomic features. They handle feature counts in the thousands, they are indifferent to monotone rescaling, they capture interactions without being told which, they tolerate irrelevant columns, and they need almost no preprocessing. The widely used implementations are XGBoost and LightGBM, which add regularization on the leaf weights, histogram-based split finding and sane handling of missing values. Nothing on this page needed a GPU; the whole comparison runs in minutes on a laptop.
+
+What trees cannot do is read sequence. Every model here saw a bag of k-mer counts, with no idea that the k-mers sat in an order, or that two of them were 8 bp apart. That is the gap [convolutional networks](../deep/04-cnn.qmd) close.
+
+```r
+#| eval: false
+library(ranger)
+
+fit <- ranger(bound ~ ., data = train,
+              num.trees = 500,
+              importance = "permutation",   # not "impurity"
+              probability = TRUE,
+              seed = 1)
+
+sort(importance(fit), decreasing = TRUE)[1:10]
+```
+
+Ask for permutation importance when you intend to interpret the ranking. It costs an extra pass over held-out data and it answers the question you actually had.
+
+## The papers
+
+Strobl C, Boulesteix A-L, Zeileis A, Hothorn T. **Bias in random forest variable importance measures: illustrations, sources and a solution.** *BMC Bioinformatics* 2007;8:25. PMID [17254353](https://pubmed.ncbi.nlm.nih.gov/17254353/). DOI [10.1186/1471-2105-8-25](https://doi.org/10.1186/1471-2105-8-25).
+
+Breiman's random forests (*Machine Learning* 2001), the gradient boosting machine (Friedman, *Annals of Statistics* 2001), XGBoost (Chen and Guestrin, KDD 2016) and LightGBM (Ke et al., NeurIPS 2017) were published at statistics and machine learning venues and are not indexed in PubMed, so they are named here without a PMID.
+
+## Where this shows up
+
+- [Support vector machines and kernels](03-svm-kernels.qmd) attacks the same chr8 problem by changing the similarity rather than the model.
+- [Bias and variance](../foundations/07-bias-variance.qmd) is @fig-depth drawn in the abstract.
+- [Regularization](../foundations/05-regularization.qmd) is the other answer to the sparse-feature problem in the table above.
+- [Attribution limits](../reading/03-attribution-limits.qmd) continues the variable-importance argument into deep models, where it gets worse.

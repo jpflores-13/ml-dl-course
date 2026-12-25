@@ -3,69 +3,69 @@
   "curse_of_dimensionality": [
     {
       "features": 1,
-      "mean_contrast_ratio": 0.962,
-      "mean_farthest": 9.31,
-      "mean_nearest": 4.744
+      "mean_contrast_ratio": 0.769,
+      "mean_farthest": 5.506,
+      "mean_nearest": 3.351
     },
     {
       "features": 2,
-      "mean_contrast_ratio": 2.106,
-      "mean_farthest": 6.714,
-      "mean_nearest": 2.162
+      "mean_contrast_ratio": 2.166,
+      "mean_farthest": 8.574,
+      "mean_nearest": 2.863
     },
     {
       "features": 4,
-      "mean_contrast_ratio": 18.822,
-      "mean_farthest": 43.584,
-      "mean_nearest": 2.199
+      "mean_contrast_ratio": 3.503,
+      "mean_farthest": 9.452,
+      "mean_nearest": 2.353
     },
     {
       "features": 8,
-      "mean_contrast_ratio": 5.266,
-      "mean_farthest": 16.019,
-      "mean_nearest": 2.565
+      "mean_contrast_ratio": 5.486,
+      "mean_farthest": 12.718,
+      "mean_nearest": 2.083
     },
     {
       "features": 16,
-      "mean_contrast_ratio": 13.929,
-      "mean_farthest": 18.46,
-      "mean_nearest": 1.463
+      "mean_contrast_ratio": 6.165,
+      "mean_farthest": 13.91,
+      "mean_nearest": 2.122
     },
     {
       "features": 32,
-      "mean_contrast_ratio": 8.992,
-      "mean_farthest": 19.645,
-      "mean_nearest": 2.816
+      "mean_contrast_ratio": 5.974,
+      "mean_farthest": 17.98,
+      "mean_nearest": 3.029
     },
     {
       "features": 64,
-      "mean_contrast_ratio": 6.472,
-      "mean_farthest": 41.414,
-      "mean_nearest": 5.999
+      "mean_contrast_ratio": 3.552,
+      "mean_farthest": 24.353,
+      "mean_nearest": 5.951
     },
     {
       "features": 136,
-      "mean_contrast_ratio": 2.52,
-      "mean_farthest": 37.716,
-      "mean_nearest": 11.0
+      "mean_contrast_ratio": 1.791,
+      "mean_farthest": 29.262,
+      "mean_nearest": 10.892
     },
     {
       "features": 300,
-      "mean_contrast_ratio": 1.102,
-      "mean_farthest": 38.014,
-      "mean_nearest": 18.325
+      "mean_contrast_ratio": 1.137,
+      "mean_farthest": 39.053,
+      "mean_nearest": 18.549
     },
     {
       "features": 800,
-      "mean_contrast_ratio": 1.008,
-      "mean_farthest": 64.987,
-      "mean_nearest": 32.646
+      "mean_contrast_ratio": 0.786,
+      "mean_farthest": 58.558,
+      "mean_nearest": 33.097
     },
     {
       "features": 2080,
-      "mean_contrast_ratio": 1.379,
-      "mean_farthest": 128.372,
-      "mean_nearest": 54.443
+      "mean_contrast_ratio": 0.622,
+      "mean_farthest": 89.457,
+      "mean_nearest": 55.572
     }
   ],
   "knn_vs_k": [

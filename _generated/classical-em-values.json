@@ -2,7 +2,7 @@
   "by_hand": {
     "start": {
       "mu": [
-        1.0,
+        6.0,
         0.0
       ],
       "pi": [
@@ -10,47 +10,47 @@
         0.5
       ],
       "sd": [
-        1.0,
-        1.0
+        6.0,
+        6.0
       ]
     },
     "steps": [
       {
         "E_step_responsibilities": [
-          0.3775,
-          0.3775,
-          0.3775,
-          0.3775,
-          0.6225,
-          0.3775,
-          0.3775,
-          0.3775,
-          0.3775,
-          0.3775
+          0.716,
+          0.8558,
+          0.2703,
+          0.8441,
+          0.8578,
+          0.3954,
+          0.4173,
+          0.3108,
+          0.3237,
+          0.2385
         ],
         "M_step": {
           "effective_n": [
-            4.0203,
-            5.9797
+            5.2297,
+            4.7703
           ],
           "mu": [
-            0.1548,
-            0.0631
+            7.3767,
+            0.3979
           ],
           "pi": [
-            0.402,
-            0.598
+            0.523,
+            0.477
           ],
           "sd": [
-            0.3617,
-            0.2432
+            6.8422,
+            5.0884
           ]
         },
         "iteration": 1,
-        "log_likelihood": -11.3801,
+        "log_likelihood": -33.7187,
         "params_before": {
           "mu": [
-            1.0,
+            6.0,
             0.0
           ],
           "pi": [
@@ -58,56 +58,56 @@
             0.5
           ],
           "sd": [
-            1.0,
-            1.0
+            6.0,
+            6.0
           ]
         }
       },
       {
         "E_step_responsibilities": [
-          0.299,
-          0.299,
-          0.299,
-          0.299,
-          0.9801,
-          0.299,
-          0.299,
-          0.299,
-          0.299,
-          0.299
+          0.7434,
+          0.9416,
+          0.2446,
+          0.9292,
+          0.9436,
+          0.3282,
+          0.3471,
+          0.2674,
+          0.2755,
+          0.2296
         ],
         "M_step": {
           "effective_n": [
-            3.6714,
-            6.3286
+            5.2502,
+            4.7498
           ],
           "mu": [
-            0.267,
-            0.0031
+            8.0841,
+            -0.4141
           ],
           "pi": [
-            0.3671,
-            0.6329
+            0.525,
+            0.475
           ],
           "sd": [
-            0.4424,
-            0.056
+            6.6855,
+            3.976
           ]
         },
         "iteration": 2,
-        "log_likelihood": -0.8022,
+        "log_likelihood": -33.1699,
         "params_before": {
           "mu": [
-            0.1548,
-            0.0631
+            7.3767,
+            0.3979
           ],
           "pi": [
-            0.402,
-            0.598
+            0.523,
+            0.477
           ],
           "sd": [
-            0.3617,
-            0.2432
+            6.8422,
+            5.0884
           ]
         }
       }
@@ -125,16 +125,16 @@
       0
     ],
     "values": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      1.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0
+      8.547,
+      13.685,
+      -2.958,
+      13.135,
+      13.783,
+      0.451,
+      0.997,
+      -1.777,
+      -1.421,
+      -3.966
     ],
     "window_centers": [
       142475437,
@@ -150,47 +150,48 @@
     ]
   },
   "full_fit": {
-    "agreement_with_peak_labels": 0.5,
-    "final_log_likelihood": NaN,
-    "fraction_with_responsibility_between_0.1_and_0.9": 0.0,
+    "agreement_with_peak_labels": 0.7607,
+    "final_log_likelihood": -17608.51,
+    "fraction_with_responsibility_between_0.1_and_0.9": 0.1528,
     "iterations_to_converge": 200,
     "log_likelihood_first_five": [
-      -9216.38,
-      -3460.83,
-      -3404.12,
-      -3127.75,
-      -2942.69
+      -21993.99,
+      -17655.31,
+      -17623.9,
+      -17619.14,
+      -17617.59
     ],
     "mu": [
-      NaN,
-      NaN
+      14.3737,
+      0.9485
     ],
     "pi": [
-      NaN,
-      NaN
+      0.3044,
+      0.6956
     ],
     "sd": [
-      NaN,
-      NaN
+      4.1333,
+      4.1694
     ]
   },
   "kmeans_on_same_values": {
-    "agreement_with_peak_labels": 0.5377,
+    "agreement_with_peak_labels": 0.7715,
     "centers": [
-      -0.0,
-      1.138
+      0.4023,
+      13.8562
     ],
     "note": "k-means gives every window a 0 or 1, with no middle"
   },
   "real_data": {
-    "core_kmer": "GCCACC",
-    "feature": "occurrences of GCCACC or its reverse complement in a 200 bp window",
-    "max_count": 7,
-    "mean_in_background": 0.1715,
-    "mean_in_peaks": 0.2624,
-    "revcomp": "GGTGGC",
-    "sd_in_background": 0.4261,
-    "sd_in_peaks": 0.5299,
+    "feature": "best JASPAR MA0139.1 log-odds score in a 200 bp window, both strands",
+    "feature_matrix": "JASPAR MA0139.1, 19 bp, log2 odds against a uniform background",
+    "max_score": 24.489,
+    "mean_in_background": 0.7919,
+    "mean_in_peaks": 9.279,
+    "min_score": -20.724,
+    "pseudocount": 0.8,
+    "sd_in_background": 4.2586,
+    "sd_in_peaks": 7.5361,
     "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
     "true_mixing_proportion": 0.5,
     "windows": 5282

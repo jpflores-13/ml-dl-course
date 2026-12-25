@@ -1,0 +1,163 @@
+---
+title: "Clustering"
+subtitle: "The classical zoo 5"
+description: k-means worked by hand, dendrogram heights that mean something, the graph-based methods single-cell went with, and the stability check almost nobody runs.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- Two iterations of k-means, every distance and every centroid computed.
+- How k gets chosen, and why that is a judgment rather than a result.
+- What the height of a dendrogram merge actually measures.
+- Why single-cell analysis moved to graph-based clustering.
+- Cluster stability, measured on real data, and what it shows.
+:::
+
+## k-means, two iterations
+
+k-means alternates two steps. Assign every point to the nearest centroid. Move every centroid to the mean of the points assigned to it. Repeat.
+
+Eight points, a teaching example, with two starting centroids taken from the points themselves at $(1, 1)$ and $(5, 7)$:
+
+| point | x | y |
+|---|---|---|
+| a | 1.0 | 1.0 |
+| b | 1.5 | 2.0 |
+| c | 3.0 | 4.0 |
+| d | 5.0 | 7.0 |
+| e | 3.5 | 5.0 |
+| f | 4.5 | 5.0 |
+| g | 3.5 | 4.5 |
+| h | 1.0 | 2.5 |
+
+: Eight teaching points. {tbl-colwidths="[34,33,33]"}
+
+**Iteration 1, assign.** Distance from each point to each centroid:
+
+| point | to (1, 1) | to (5, 7) | nearer |
+|---|---|---|---|
+| a | 0.000 | 7.211 | 1 |
+| b | 1.118 | 6.103 | 1 |
+| c | 3.606 | 3.606 | tie, broken to 1 |
+| d | 7.211 | 0.000 | 2 |
+| e | 4.717 | 2.500 | 2 |
+| f | 5.315 | 2.062 | 2 |
+| g | 4.301 | 2.916 | 2 |
+| h | 1.500 | 6.021 | 1 |
+
+: Every distance in iteration 1. {tbl-colwidths="[16,28,28,28]"}
+
+Point c is exactly equidistant, at 3.606 from both. Implementations break that tie arbitrarily, usually toward the lower index, and this one does too. Remember that: c is going to move.
+
+**Iteration 1, update.** Cluster 1 is {a, b, c, h}, mean $(1.625, 2.375)$. Cluster 2 is {d, e, f, g}, mean $(4.125, 5.375)$. Within-cluster sum of squares after the move: 12.750.
+
+**Iteration 2, assign.** With the new centroids, c is now 2.129 from centroid 1 and 1.777 from centroid 2, so it switches. Cluster 1 becomes {a, b, h} and cluster 2 becomes {c, d, e, f, g}.
+
+**Iteration 2, update.** New means $(1.1667, 1.8333)$ and $(3.9, 5.1)$. Within-cluster sum of squares: 9.233, down from 12.750.
+
+![Two iterations of k-means on the eight teaching points.](../_generated/classical-kmeans-steps.svg){#fig-kmeans}
+
+That is the whole algorithm. Nothing else happens, ever. It runs until no point changes cluster, and the within-cluster sum of squares falls at every step, which guarantees it stops. It does not guarantee it stops anywhere good: a different pair of starting centroids can give a different final answer, which is why every implementation runs it several times and keeps the best. `kmeans` in R defaults to `nstart = 1`, which is the wrong default; set it to 25 or more.
+
+::: {.callout-note collapse="true"}
+## The math
+
+k-means minimizes
+
+$$\sum_{j=1}^{k} \sum_{i \in C_j} \lVert x_i - \mu_j \rVert^2$$
+
+over both the assignment and the centroids. Holding the centroids fixed, the best assignment is the nearest one. Holding the assignment fixed, the best centroid is the cluster mean, because the mean minimizes sum of squared deviations. Alternating two exact minimizations cannot increase the objective, so it converges, and because there are finitely many assignments it converges in finite time. It converges to a local minimum.
+
+Two consequences follow from the squared Euclidean distance, and both matter in genomics. Clusters are implicitly spherical and of similar size, since the only thing that decides membership is distance to a point. And the objective is dominated by features with large variance, so k-means on unscaled data is k-means on whichever features happen to have the biggest numbers.
+
+k-medoids (PAM) replaces the mean with an actual data point and permits any distance, at a cost in speed. That is the version to use when your distance is a correlation or a Jaccard index.
+:::
+
+## Choosing k is a judgment call
+
+The real data here are the 5,282 chr8 windows from [nearest neighbors](01-knn-naive-bayes.qmd), half CTCF peaks and half GC-matched background, reduced to their first 10 principal components of log-transformed 6-mer counts. A 2,500-window subsample is clustered for k from 2 to 10.
+
+![Within-cluster sum of squares and mean silhouette against k, each rescaled to its own range.](../_generated/classical-clustering-k.svg){#fig-k}
+
+The **elbow method** plots within-cluster sum of squares against k and looks for the bend. On this data it falls from 14,518 at k = 2 to 7,519 at k = 10 with no bend anywhere. That is what the elbow method usually looks like on real high-dimensional data. The objective has to fall as k rises, since more centroids always fit better, and there is no reason for the rate of fall to change sharply at the right answer.
+
+The **silhouette** compares, for each point, its mean distance to its own cluster against its mean distance to the next-nearest cluster, on a scale from $-1$ to 1. It peaks here at k = 3 with a mean of 0.282, against 0.260 at k = 2 and 0.139 at k = 10. A mean silhouette of 0.28 is weak: it says the clusters are barely separated at all, and a difference of 0.02 between k = 2 and k = 3 is not a finding.
+
+**Gap statistics**, prediction strength and the rest exist and are better reasoned than the elbow. None of them turns this into a measurement. Choosing k is a modeling decision you should state and defend, not a quantity you read off a plot.
+
+And now the part that should bother you. The true labels for these windows are known, and the adjusted Rand index between the k-means partition and the peak/background labels is **0.0013** at k = 2, and never exceeds 0.0065 at any k. Clustering these windows recovers essentially nothing about whether they are CTCF sites, even though a supervised model on the same features reaches auROC 0.765. The structure k-means found is real structure in the k-mer composition of chr8. It is simply not the structure anyone asked about. Unsupervised methods find the largest variation; whether that is the variation you care about is a separate question and has to be checked separately.
+
+## Hierarchical clustering, and what a height means
+
+Hierarchical clustering makes no commitment to a number of clusters. Start with every object alone, repeatedly merge the two closest, and record the distance at which each merge happened. That record is the dendrogram, and the height of a join is the distance between the two things being joined.
+
+On the thirteen real ENCODE RNA-seq samples from [the PCA page](04-pca-svd-nmf.qmd), with distance $1 - \text{Spearman correlation}$ of log2 TPM and average linkage:
+
+![Average-linkage dendrogram of the thirteen ENCODE samples.](../_generated/classical-dendrogram.svg){#fig-dendro}
+
+Read the heights, not the picture. The first three merges are at 0.0055, 0.0061 and 0.0065, and each joins two replicates from the same ENCODE experiment. Adding the third K562 experiment to the other two costs 0.0316, five times as much. The third GM12878 file joins its pair at 0.0457. The two HepG2 files from `ENCSR181ZGR` merge at 0.0744, which is higher than any within-cell-line merge for K562 or GM12878. And the final merge, joining everything, is at 0.3210.
+
+So: replicates within an experiment agree to within 0.006. Replicates of a cell line across experiments agree to within 0.05. Different cell lines differ by 0.26 to 0.32. Those three numbers are the actual content of @fig-dendro, and they are what you would quote.
+
+Two warnings about dendrograms. The horizontal order of the leaves carries no information; any node can be flipped without changing the tree, so "these two samples are next to each other" means nothing unless they also merge at a low height. And the linkage rule changes the shape: single linkage uses the closest pair of members and produces long chains, complete linkage uses the farthest pair and produces tight compact balls, average linkage sits between them, and Ward's method minimizes the increase in sum of squares and tends to give equally sized clusters whether or not they exist. Changing linkage can change which samples group, so the rule belongs in the methods section with the distance.
+
+Eisen, Spellman, Brown and Botstein introduced the clustered-heatmap presentation of this for genome-wide expression in *PNAS* in 1998, and the figure they designed is still the default in the field.
+
+```r
+#| eval: false
+d <- as.dist(1 - cor(log2(tpm + 1), method = "spearman"))
+h <- hclust(d, method = "average")
+
+h$height          # the merge heights, which are the result
+cutree(h, k = 5)  # a partition, if you want one
+```
+
+## Why single cell went graph-based
+
+k-means on 100,000 cells in 50 principal components has three problems. The spherical, equal-size assumption is wrong for cell types, which come in wildly different abundances. Euclidean distance in the full space degrades for the reason shown in [nearest neighbors](01-knn-naive-bayes.qmd). And you have to pick k, in a setting where the number of cell types is the thing you wanted to learn.
+
+Graph-based clustering avoids all three.
+
+1. Build a k-nearest-neighbor graph: each cell gets an edge to its k nearest cells in the reduced space, typically with k between 10 and 50.
+2. Optionally reweight the edges by **shared nearest neighbors**, so that two cells are strongly connected when they also share many neighbors. That weighting suppresses the spurious edges that plain kNN produces in high dimensions.
+3. Partition the graph into communities, groups of cells with many edges inside and few leaving.
+
+Only local distances enter, so the long-range distances that go bad never get used. Community structure can be any shape and any size. And the resolution parameter replaces k, which is not an escape from choosing but is at least a continuous dial.
+
+**Louvain** is the classic community-detection algorithm: move each node to the neighboring community that most increases modularity, collapse communities into super-nodes, repeat. **Leiden** is its replacement, and the reason is specific. **Vincent Traag, Ludo Waltman and Nees Jan van Eck** showed in *Scientific Reports* in 2019 that Louvain can return communities that are badly connected or even disconnected, measuring up to 25 percent badly connected and up to 16 percent disconnected on real networks. Leiden adds a refinement phase that guarantees connected communities, provably converges to a partition where every subset is locally optimally assigned, and runs faster. If you are choosing today, choose Leiden.
+
+The genomics entry point for this family was PhenoGraph. **Jacob Levine, Erin Simonds, Sean Bendall, Dana Pe'er, Garry Nolan and colleagues** published it in *Cell* in 2015, building a kNN graph on mass cytometry measurements of millions of cells and partitioning it to define phenotypes, which they then used to isolate a progenitor-like population that predicted survival in independent AML cohorts.
+
+## Cluster stability, which nobody checks
+
+Every method above returns clusters. None of them returns an answer to "are these clusters real".
+
+The cheapest honest check is resampling. Cluster the data. Then cluster 80 percent subsamples many times and ask how often the subsample solutions agree with the full one, by adjusted Rand index.
+
+![Stability of k-means on the real chr8 windows: 50 subsamples per k.](../_generated/classical-cluster-stability.svg){#fig-stability}
+
+On the chr8 windows, k = 2 is highly stable, mean ARI 0.976 with a standard deviation of 0.018 across 50 subsamples. k = 3, which the silhouette preferred, is at 0.911 but with a standard deviation of 0.204: on some subsamples it reproduces and on others it does not. By k = 10 the mean is 0.585.
+
+Note what stability does and does not tell you. k = 2 is extremely stable and, from the ARI of 0.0013 above, has nothing to do with peak status. Stability says a partition is reproducible, not that it is biologically meaningful. An unstable partition is almost certainly an artifact. A stable one has passed one test out of several.
+
+For single-cell work there is a stronger option. **Isabella Grabski, Kelly Street and Rafael Irizarry** published a model-based hypothesis test in *Nature Methods* in 2023 that asks directly whether two candidate clusters are distinct populations, rather than whether the algorithm reproduces. Applying it to the Human Lung Cell Atlas and an atlas of mouse cerebellar cortex, they identify several cases of over-clustering. That is the paper to reach for when a reviewer asks whether a new cell type is real, and the paper to read before you claim one.
+
+## The papers
+
+Eisen MB, Spellman PT, Brown PO, Botstein D. **Cluster analysis and display of genome-wide expression patterns.** *PNAS* 1998;95(25):14863-14868. PMID [9843981](https://pubmed.ncbi.nlm.nih.gov/9843981/). DOI [10.1073/pnas.95.25.14863](https://doi.org/10.1073/pnas.95.25.14863).
+
+Levine JH, Simonds EF, Bendall SC, et al. **Data-driven phenotypic dissection of AML reveals progenitor-like cells that correlate with prognosis.** *Cell* 2015;162(1):184-197. PMID [26095251](https://pubmed.ncbi.nlm.nih.gov/26095251/). DOI [10.1016/j.cell.2015.05.047](https://doi.org/10.1016/j.cell.2015.05.047).
+
+Traag VA, Waltman L, van Eck NJ. **From Louvain to Leiden: guaranteeing well-connected communities.** *Scientific Reports* 2019;9(1):5233. PMID [30914743](https://pubmed.ncbi.nlm.nih.gov/30914743/). DOI [10.1038/s41598-019-41695-z](https://doi.org/10.1038/s41598-019-41695-z).
+
+Grabski IN, Street K, Irizarry RA. **Significance analysis for clustering with single-cell RNA-sequencing data.** *Nature Methods* 2023;20(8):1196-1202. PMID [37429993](https://pubmed.ncbi.nlm.nih.gov/37429993/). DOI [10.1038/s41592-023-01933-9](https://doi.org/10.1038/s41592-023-01933-9).
+
+Lloyd's k-means (Bell Labs 1957, published in *IEEE Transactions on Information Theory* 1982), the silhouette (Rousseeuw, *Journal of Computational and Applied Mathematics* 1987) and the Louvain algorithm (Blondel et al., *Journal of Statistical Mechanics* 2008) are not indexed in PubMed and are named here without a PMID.
+
+## Where this shows up
+
+- [PCA, the SVD, and NMF](04-pca-svd-nmf.qmd) produces the space all of this runs in.
+- [Embeddings](06-embeddings.qmd) is the picture people draw next, and the one they misread.
+- [Mixtures and EM](07-mixtures-em.qmd) is k-means with the hard assignment relaxed.
+- [scVI](../atlas/scvi.qmd) is how single-cell pipelines build the space the kNN graph is constructed in.

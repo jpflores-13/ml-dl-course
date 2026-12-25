@@ -1,0 +1,128 @@
+{
+  "geometric_demonstration": {
+    "designed_center_offsets": [
+      0.0,
+      10.0,
+      60.0
+    ],
+    "designed_radii": [
+      1.0,
+      3.0,
+      1.0
+    ],
+    "dimensions": 50,
+    "embeddings": {
+      "PCA": {
+        "center_distances": {
+          "0-1": 10.156,
+          "0-2": 60.073,
+          "1-2": 49.917
+        },
+        "distance_ratio_far_to_near": 5.915,
+        "neighbor_overlap_k30": 0.088,
+        "radii": {
+          "0": 1.265,
+          "1": 4.332,
+          "2": 1.237
+        },
+        "radius_ratio_1_to_2": 3.426,
+        "true_distance_ratio_far_to_near": 5.875,
+        "true_radius_ratio_1_to_2": 3.003
+      },
+      "UMAP": {
+        "center_distances": {
+          "0-1": 0.941,
+          "0-2": 13.687,
+          "1-2": 14.626
+        },
+        "distance_ratio_far_to_near": 14.551,
+        "neighbor_overlap_k30": 0.154,
+        "radii": {
+          "0": 1.056,
+          "1": 1.107,
+          "2": 0.8
+        },
+        "radius_ratio_1_to_2": 1.049,
+        "true_distance_ratio_far_to_near": 5.875,
+        "true_radius_ratio_1_to_2": 3.003
+      },
+      "t-SNE": {
+        "center_distances": {
+          "0-1": 5.461,
+          "0-2": 54.629,
+          "1-2": 49.845
+        },
+        "distance_ratio_far_to_near": 10.004,
+        "neighbor_overlap_k30": 0.193,
+        "radii": {
+          "0": 7.394,
+          "1": 13.319,
+          "2": 7.232
+        },
+        "radius_ratio_1_to_2": 1.801,
+        "true_distance_ratio_far_to_near": 5.875,
+        "true_radius_ratio_1_to_2": 3.003
+      }
+    },
+    "points_per_cluster": 350,
+    "true_center_distances": {
+      "0-1": 10.225,
+      "0-2": 60.075,
+      "1-2": 49.922
+    },
+    "true_radii": {
+      "0": 6.933,
+      "1": 20.819,
+      "2": 6.931
+    }
+  },
+  "geometric_demonstration_note": "three isotropic clouds in 50 dimensions with radii and separations chosen by hand; this is geometry, not a biological dataset",
+  "real_data": {
+    "embeddings": {
+      "PCA": {
+        "label_agreement_k30": 0.5267,
+        "neighbor_overlap_with_pc_space_k30": 0.129
+      },
+      "UMAP n_neighbors 15": {
+        "label_agreement_k30": 0.5289,
+        "neighbor_overlap_with_pc_space_k30": 0.302
+      },
+      "UMAP n_neighbors 5": {
+        "label_agreement_k30": 0.5343,
+        "neighbor_overlap_with_pc_space_k30": 0.298
+      },
+      "UMAP n_neighbors 60": {
+        "label_agreement_k30": 0.5301,
+        "neighbor_overlap_with_pc_space_k30": 0.285
+      },
+      "input space (15 PCs)": {
+        "label_agreement_k30": 0.5373,
+        "neighbor_overlap_with_pc_space_k30": 1.0
+      },
+      "t-SNE perplexity 100": {
+        "label_agreement_k30": 0.5343,
+        "neighbor_overlap_with_pc_space_k30": 0.357
+      },
+      "t-SNE perplexity 30": {
+        "label_agreement_k30": 0.5319,
+        "neighbor_overlap_with_pc_space_k30": 0.353
+      },
+      "t-SNE perplexity 5": {
+        "label_agreement_k30": 0.5316,
+        "neighbor_overlap_with_pc_space_k30": 0.302
+      }
+    },
+    "features": "log1p counts of 2080 canonical 6-mers",
+    "held_out_auroc_logistic_on_same_features": 0.691,
+    "n_pcs": 15,
+    "n_points_embedded": 2000,
+    "pc_variance_explained_first5": [
+      0.032,
+      0.0153,
+      0.008,
+      0.0067,
+      0.0055
+    ],
+    "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only"
+  }
+}

@@ -1,0 +1,155 @@
+---
+title: "Mixtures and EM"
+subtitle: "The classical zoo 7"
+description: Soft assignment instead of hard, the E step and M step walked through on real numbers, and the places mixtures are already running in your pipeline.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What a mixture model says that k-means cannot.
+- The difference between a hard label and a responsibility, on real chromatin data.
+- Two full EM iterations, every number computed.
+- Where mixtures are already working inside tools you use.
+:::
+
+## The same question, asked more carefully
+
+[k-means](05-clustering.qmd) gives every point a label. A Gaussian mixture model gives every point a probability of belonging to each component, and it also fits each component's spread, which k-means cannot.
+
+The model says: the data came from $k$ Gaussians. A point was drawn by first picking a component with probability $\pi_j$, then drawing from that component's distribution. You observe the point and not the component, and you want all the parameters back.
+
+That is a real generative story, which buys you two things k-means has no access to. A point halfway between two components gets a responsibility near 0.5 instead of an arbitrary label, and components may be narrow or wide, so a tight cluster next to a diffuse one is representable.
+
+## The data
+
+A one-dimensional feature on real chromatin, where the mixture is genuine and the answer is known.
+
+For each of the 5,282 chr8 windows from [nearest neighbors](01-knn-naive-bayes.qmd), score the JASPAR CTCF matrix **MA0139.1** at every offset on both strands and keep the best score. Half the windows are CTCF peak summits and half are GC-matched background, so the collection really is a two-component mixture with a true mixing proportion of exactly 0.50.
+
+| | mean best score (bits) | standard deviation |
+|---|---|---|
+| peak windows | 9.279 | 7.536 |
+| background windows | 0.792 | 4.259 |
+
+: Real scores, computed in `_scripts/fig_classical_em.py`. Scores run from −20.72 to 24.49. {tbl-colwidths="[34,36,30]"}
+
+The two distributions overlap heavily. That is not a flaw in the data: plenty of real CTCF peaks have no strong motif, which is a fact about CTCF rather than about the matrix.
+
+## Two iterations of EM
+
+Take ten of those real windows, five peaks and five background, and start from a deliberately vague guess: component 1 centered at 6 bits, component 2 at 0, both with standard deviation 6, both weighted 0.5.
+
+| window | best score | true label |
+|---|---|---|
+| 1 | 8.547 | peak |
+| 2 | 13.685 | peak |
+| 3 | −2.958 | peak |
+| 4 | 13.135 | peak |
+| 5 | 13.783 | peak |
+| 6 | 0.451 | background |
+| 7 | 0.997 | background |
+| 8 | −1.777 | background |
+| 9 | −1.421 | background |
+| 10 | −3.966 | background |
+
+: Ten real windows. Window 3 is a real CTCF peak with no good motif. {tbl-colwidths="[22,40,38]"}
+
+**E step, iteration 1.** For each window, compute how likely it is under each component, weight by the mixing proportions, and normalize. The responsibility of component 1 for window 1 is
+
+$$r_1 = \frac{0.5 \cdot \mathcal{N}(8.547 \mid 6, 6)}{0.5 \cdot \mathcal{N}(8.547 \mid 6, 6) + 0.5 \cdot \mathcal{N}(8.547 \mid 0, 6)} = 0.716$$
+
+Across the ten windows the responsibilities come out as 0.716, 0.856, 0.270, 0.844, 0.858, 0.395, 0.417, 0.311, 0.324, 0.239. The log-likelihood of the data under the current parameters is −33.72.
+
+Those are not labels. Window 1 is 72 percent component 1. Window 3, the real peak with a weak motif, is 27 percent component 1, which is the honest answer given only its score.
+
+**M step, iteration 1.** Refit each component, weighting every window by its responsibility. The effective count of component 1 is the sum of its responsibilities, 5.23. Its new mean is the responsibility-weighted average of the scores, 7.377. Its new standard deviation is 6.842. Component 2 gets effective count 4.77, mean 0.398, standard deviation 5.088. The mixing proportions become 0.523 and 0.477.
+
+**E step, iteration 2.** With the new parameters the responsibilities sharpen: 0.743, 0.942, 0.245, 0.929, 0.944, 0.328, 0.347, 0.267, 0.276, 0.230. Log-likelihood has risen to −33.17.
+
+**M step, iteration 2.** Means move to 8.084 and −0.414, standard deviations to 6.686 and 3.976.
+
+![Responsibilities after the first and second E step, with each window's score and true label.](../_generated/classical-em-steps.svg){#fig-emsteps}
+
+Two iterations and the four strong-motif peaks are above 0.92 while the five background windows are below 0.35. Window 3 has moved the wrong way, from 0.270 to 0.245, and it will keep moving the wrong way, because by score alone it looks like background. EM will not rescue a point the feature cannot distinguish; it will only become more confident about it.
+
+::: {.callout-note collapse="true"}
+## The math
+
+With components $j = 1 \dots k$, mixing proportions $\pi_j$ summing to 1 and densities $f_j$, the mixture density is
+
+$$p(x) = \sum_{j=1}^{k} \pi_j f_j(x \mid \theta_j)$$
+
+The log-likelihood $\sum_i \log \sum_j \pi_j f_j(x_i)$ has a sum inside a logarithm and no closed-form maximum. EM gets around that by introducing the component membership as a latent variable.
+
+**E step.** Given the current parameters, the posterior probability that point $i$ came from component $j$:
+
+$$r_{ij} = \frac{\pi_j f_j(x_i \mid \theta_j)}{\sum_{m} \pi_m f_m(x_i \mid \theta_m)}$$
+
+**M step.** Maximize the expected complete-data log-likelihood, which for Gaussians is weighted maximum likelihood with weights $r_{ij}$. With $n_j = \sum_i r_{ij}$:
+
+$$\pi_j = \frac{n_j}{n} \qquad \mu_j = \frac{1}{n_j}\sum_i r_{ij} x_i \qquad \sigma_j^2 = \frac{1}{n_j}\sum_i r_{ij}(x_i - \mu_j)^2$$
+
+Each iteration cannot decrease the observed-data log-likelihood, which is the guarantee EM provides, and it is the reason the algorithm is used far beyond mixtures. It converges to a local maximum, so starts matter.
+
+k-means is the limiting case. Fix every $\sigma_j$ to the same value and let it go to zero: the responsibilities become 0 or 1 and the M step becomes "take the mean of the assigned points". k-means is a Gaussian mixture with hard assignment and equal spherical covariances.
+
+The likelihood is unbounded: put one component's mean exactly on a data point and shrink its variance toward zero and the likelihood goes to infinity. Implementations prevent that with a variance floor or a prior, and when a fit collapses, that is usually what happened.
+:::
+
+## The full fit, and what it does and does not recover
+
+Run EM on all 5,282 real windows. It converges to two components with means **14.37** and **0.95** bits, standard deviations 4.13 and 4.17, and mixing proportions **0.304** and **0.696**.
+
+![The fitted mixture over the real histogram of best CTCF motif scores.](../_generated/classical-em-fit.svg){#fig-emfit}
+
+Compare that to the truth. The true mixing proportion is 0.500, and the model says 0.304. Assigning each window to its more probable component agrees with the true labels 76.1 percent of the time. k-means on exactly the same numbers, with centers at 0.40 and 13.86, agrees 77.2 percent of the time, which is marginally better.
+
+So the mixture did not recover the mixing proportion, and it did not beat k-means at labeling. Both results are informative.
+
+It did not recover 0.50 because the model's components are "windows with a strong motif" and "windows without", and those are not the same partition as "peak" and "background". About a fifth of the real peaks have no detectable MA0139.1 match. The mixture fitted the structure in the feature, faithfully, and the feature is not the label. That is the general caution: a fitted mixture component is a mode in your data, and calling it a biological class is an extra claim.
+
+What the mixture gives you that k-means does not is the uncertainty. **15.3 percent** of the windows have a responsibility between 0.1 and 0.9, meaning the model declines to commit on about one window in six. k-means assigns all 5,282 with equal confidence. When the next step in your analysis is "take the windows in cluster 1 and do something expensive to them", knowing which sixth is ambiguous is worth more than a slightly better labeling.
+
+```r
+#| eval: false
+library(mclust)
+
+fit <- Mclust(scores, G = 2, modelNames = "V")   # V = unequal variances
+
+fit$parameters$pro                 # mixing proportions
+fit$parameters$mean                # component means
+head(round(fit$z, 3))              # responsibilities, one row per point
+mean(apply(fit$z, 1, max) < 0.9)   # the fraction it will not commit on
+```
+
+`mclust` chooses among covariance structures by BIC, which is a reasonable default and still a model-selection decision rather than a measurement, for the same reasons as choosing k in [clustering](05-clustering.qmd).
+
+## Where mixtures already are in your pipeline
+
+You have been running mixture models for years.
+
+**Peak callers.** The problem a peak caller solves is a mixture: reads come either from genuine enrichment or from background, and the caller has to separate them without labels. MACS, from **Yong Zhang, Tao Liu, X. Shirley Liu and colleagues** in *Genome Biology* in 2008, models local background with a Poisson whose rate comes from the surrounding window, and the model behind the reported enrichment is a two-component story even where the implementation does not call it one. The same structure shows up in the fragment-length modeling that separates signal from noise in ATAC-seq.
+
+**Copy number.** Segmenting a genome into copy-number states is a mixture over discrete states, usually with the extra constraint that neighboring bins tend to share a state. PennCNV, from **Kai Wang, Mingyao Li, Maja Bucan and colleagues** in *Genome Research* in 2007, ties total signal intensity and allelic intensity ratio together in a hidden Markov model whose emissions are exactly per-state mixtures. That model is the subject of [the next page](08-hmms.qmd), which is where a mixture gains a notion of position.
+
+**Allele-specific signal.** Counting reads carrying the reference and the alternate allele at a heterozygous site gives a binomial. Across many sites, the allelic ratios form a mixture: biallelic sites near 0.5, monoallelic sites near 0 and 1, and in imprinted or skewed-inactivation regions something in between. The soft assignment is the useful output, because the interesting sites are the ambiguous ones.
+
+**Methylation.** Per-CpG methylation fractions are famously bimodal, near 0 or near 1, and beta or beta-binomial mixtures are the standard way to call intermediate methylation rather than pretending it is noise.
+
+In each case the reason a mixture fits is the same. Two or more processes produce the same measurement, you cannot observe which produced any single one, and the question is how much of each.
+
+## The papers
+
+Zhang Y, Liu T, Meyer CA, et al. **Model-based analysis of ChIP-Seq (MACS).** *Genome Biology* 2008;9(9):R137. PMID [18798982](https://pubmed.ncbi.nlm.nih.gov/18798982/). DOI [10.1186/gb-2008-9-9-r137](https://doi.org/10.1186/gb-2008-9-9-r137).
+
+Wang K, Li M, Hadley D, et al. **PennCNV: an integrated hidden Markov model designed for high-resolution copy number variation detection in whole-genome SNP genotyping data.** *Genome Research* 2007;17(11):1665-1674. PMID [17921354](https://pubmed.ncbi.nlm.nih.gov/17921354/). DOI [10.1101/gr.6861907](https://doi.org/10.1101/gr.6861907).
+
+The EM algorithm itself (Dempster, Laird and Rubin, *Journal of the Royal Statistical Society Series B* 1977) is not indexed in PubMed and is named here without a PMID.
+
+## Where this shows up
+
+- [Clustering](05-clustering.qmd) is this with the responsibilities rounded to 0 and 1.
+- [Hidden Markov models](08-hmms.qmd) is this with position added, and EM is how they are fitted.
+- [Position weight matrices](../foundations/04-pwm.qmd) supplies the score that @fig-emfit is built on.
+- [Variational autoencoders](../deep/08-autoencoders-vae.qmd) are the modern descendant of the latent-variable idea EM introduced here.

@@ -192,11 +192,11 @@ def scatter_panels(name, panels, labels, label_names, alt, width=700,
         cy = 22 + (i // cols) * ((height - 30) / rows)
         zx = Z[:, 0]
         zy = Z[:, 1]
-        sx = (pw - 26) / max(zx.ptp(), 1e-9)
-        sy = (ph - 26) / max(zy.ptp(), 1e-9)
+        sx = (pw - 26) / max(np.ptp(zx), 1e-9)
+        sy = (ph - 26) / max(np.ptp(zy), 1e-9)
         s = min(sx, sy)
-        ox = cx + 13 + (pw - 26 - zx.ptp() * s) / 2
-        oy = cy + 13 + (ph - 26 - zy.ptp() * s) / 2
+        ox = cx + 13 + (pw - 26 - np.ptp(zx) * s) / 2
+        oy = cy + 13 + (ph - 26 - np.ptp(zy) * s) / 2
         for j in range(len(Z)):
             px = ox + (zx[j] - zx.min()) * s
             py = height - (oy + (zy[j] - zy.min()) * s)

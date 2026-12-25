@@ -1,0 +1,165 @@
+---
+title: "Support vector machines and kernels"
+subtitle: "The classical zoo 3"
+description: The maximum-margin idea, the kernel trick without the dual, and the string kernels that were the state of the art on regulatory DNA before convolutional networks.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What "maximum margin" means, solved for six points rather than sketched.
+- Why only a few training points matter, and what that buys you.
+- The kernel trick stated as inner products in a space you never build.
+- The genomics lineage: spectrum and mismatch kernels from Christina Leslie's group, gapped k-mer SVMs from Michael Beer's, and what each was for.
+:::
+
+## The widest road between the classes
+
+[Logistic regression](../foundations/03-logistic-regression.qmd) draws a boundary that makes the labels as likely as possible. If the classes can be separated cleanly, there are infinitely many boundaries that do it, and logistic regression has no particular reason to prefer one.
+
+A support vector machine does. It takes the boundary with the widest empty corridor around it.
+
+![Six labeled teaching points with the maximum-margin line solved for them.](../_generated/classical-svm-margin.svg){#fig-margin}
+
+These six points are an invented teaching example. The geometry on them is real: solving for the widest corridor gives weights $w = (0.5641, -0.8065)$ and offset $b = 1.0816$, so the boundary is the line $y = 0.6995x + 1.3411$. Since $\lVert w \rVert = 0.9842$, the corridor is $2 / 0.9842 = 2.032$ units wide.
+
+Three of the six points sit exactly on the corridor's edges: P2, N1 and N3, with decision values 0.9997, $-0.9994$ and $-1.0003$. Those are the **support vectors**. The other three sit comfortably inside their own side, with decision values 1.4034, 2.3219 and $-1.4353$, and the solution does not depend on them at all. Move P1 anywhere on its side of the corridor and the boundary does not shift by a hair.
+
+That property is the reason SVMs behave well with many features and few examples. The fitted model is a function of a small subset of the training data. On the real chr8 problem below, with 2,914 training windows, the linear SVM at k = 6 uses 1,286 of them, 44 percent; at k = 4, where the features are coarser and the classes overlap more, it needs 2,024, or 70 percent. The fraction of training points that become support vectors is a readable diagnostic: when it approaches 1, the kernel is not separating anything.
+
+::: {.callout-note collapse="true"}
+## The math
+
+With labels $y_i \in \{-1, +1\}$, a separating hyperplane satisfies $y_i(w^\top x_i + b) > 0$ for all $i$. Rescale $w$ and $b$ so the closest points satisfy $y_i(w^\top x_i + b) = 1$. The distance from the hyperplane to those points is $1 / \lVert w \rVert$, so the corridor is $2 / \lVert w \rVert$ wide and widening it means shrinking $\lVert w \rVert$:
+
+$$\min_{w, b} \tfrac{1}{2} \lVert w \rVert^2 \quad \text{subject to} \quad y_i(w^\top x_i + b) \ge 1$$
+
+Real data are not separable, so each point gets a slack $\xi_i \ge 0$ and a price for using it:
+
+$$\min_{w, b, \xi} \tfrac{1}{2} \lVert w \rVert^2 + C \sum_i \xi_i \quad \text{subject to} \quad y_i(w^\top x_i + b) \ge 1 - \xi_i$$
+
+That second form is ridge-penalized hinge loss. Written as a loss plus a penalty,
+
+$$\sum_i \max\!\left(0,\; 1 - y_i(w^\top x_i + b)\right) + \lambda \lVert w \rVert^2$$
+
+which puts the SVM in the same family as everything in [regularization](../foundations/05-regularization.qmd): the only thing that distinguishes it is the hinge, which is exactly zero for points outside the corridor. That zero is why those points drop out of the solution. Small $C$ means a wide corridor and more violations; large $C$ means a narrow corridor and few. $C$ is the knob, and it is chosen by [cross-validation](../foundations/08-cross-validation.qmd) like any other.
+:::
+
+## Kernels, without the dual
+
+A straight boundary is often the wrong shape. The standard fix is to add features: squares, products, interactions. Then the boundary is straight in the enlarged space and curved in the original one.
+
+The problem is that the enlarged space gets large fast. All products of pairs of 2,080 k-mer counts is over two million features, and all triples is unthinkable.
+
+Here is the observation that makes it work anyway. Look again at the optimization. The solution $w$ is a weighted sum of the training points, and both fitting and prediction can be written so that the data appear **only** as inner products $x_i^\top x_j$ between pairs of points. Never as individual coordinates. So if you can compute the inner product in the enlarged space directly, from the original coordinates, you never have to build the enlarged space.
+
+A kernel is a function that does that: $K(x, z) = \phi(x)^\top \phi(z)$ for some feature map $\phi$ you do not write down.
+
+Two concrete checks on real chr8 windows, with 6-mer counts as the features:
+
+- The **linear kernel** is the inner product itself. For the first two windows in the dataset, $K = 9.0$. No trick needed; the feature space is the one you already have, 2,080 dimensions.
+- The **RBF kernel** is $K(x, z) = \exp(-\gamma \lVert x - z \rVert^2)$. The squared distance between those same two windows is 562.0, and with $\gamma = 1/2080 = 0.000481$ the kernel value is 0.7632. The implied feature space is infinite-dimensional. Computing that value needed one squared distance.
+
+What you pay instead is memory and time in the number of *examples*. The kernel matrix for all 5,282 windows has 27,899,524 entries. Kernel methods scale badly in $n$ and beautifully in the dimension of $\phi$, which is the opposite of the trade neural networks make, and it is why SVMs dominated sequence classification while datasets were measured in thousands of sites and lost ground when they reached millions.
+
+## String kernels: similarity on sequence itself
+
+A one-hot encoded 200 bp window is 800 numbers in a fixed order, and an inner product on it asks whether two sequences have the same base at the same offset. That is almost never the question. Two CTCF sites with the motif at different offsets are biologically alike and orthogonal under that inner product.
+
+A **string kernel** defines similarity on sequence content instead of sequence position. The simplest is the spectrum kernel: represent a sequence by how many times each k-mer occurs in it, and take the inner product of those count vectors.
+
+Four real 24 bp sequences from chr8, two cut from CTCF peak summits and two from GC-matched background:
+
+| sequence | chr8 position | 24 bp |
+|---|---|---|
+| peak 1 | 206,948 | `GCACGCCCTCTTCTGTCCGCTGGG` |
+| peak 2 | 228,349 | `CCTGTAATTACAGCTTATCGGGAA` |
+| background 1 | 144,048,100 | `CCTCTGCCCTCCCCATTCCCAGAC` |
+| background 2 | 23,938,100 | `TGCCTTCAGCAAGGCTCAGCACAG` |
+
+: Real sequence, hg38 chr8. {tbl-colwidths="[22,22,56]"}
+
+Count 3-mers. There are 64 of them, and each sequence contains 22 overlapping 3-mers, so each sequence has between 15 and 21 distinct ones. The spectrum kernel is the full table of inner products:
+
+|  | peak 1 | peak 2 | bg 1 | bg 2 |
+|---|---|---|---|---|
+| **peak 1** | 28 | 7 | 16 | 9 |
+| **peak 2** | 7 | 24 | 5 | 9 |
+| **bg 1** | 16 | 5 | 42 | 10 |
+| **bg 2** | 9 | 9 | 10 | 34 |
+
+: The 3-mer spectrum kernel on those four sequences. {tbl-colwidths="[20,20,20,20,20]"}
+
+The diagonal is each sequence's own sum of squared 3-mer counts, so it is large when a sequence repeats a few 3-mers often: background 1, with its runs of C, scores 42. The off-diagonal entries count shared 3-mer content. Note that peak 1 is more similar to background 1 (16) than to peak 2 (7). On four sequences and k = 3 the kernel carries almost no class information. That is the point of fitting it on thousands of sequences with larger k.
+
+### Christina Leslie's group wrote the string kernels
+
+The spectrum kernel was introduced by **Christina Leslie, Eleazar Eskin and William Stafford Noble** at the Pacific Symposium on Biocomputing in 2002, for classifying protein sequences into SCOP families. Their stated motivation is the one above: a kernel that is cheap to compute, gives linear-time classification of new sequences, and does not need a generative family model.
+
+Two years later the same group generalized it to the **mismatch kernel**, which counts a k-mer as present if it occurs with up to $m$ substitutions. Leslie, Eskin, Cohen, Weston and Noble published that in *Bioinformatics* in 2004, with a mismatch-tree data structure that computes the whole kernel matrix in one traversal. Their reported advantage is largest when very few training examples are available, which is the regime the kernel was built for.
+
+These are protein papers. The DNA work came later and from elsewhere, and the two are often mixed up.
+
+### Michael Beer's lab wrote gkm-SVM
+
+The move to regulatory DNA runs through **Michael Beer's** lab at Johns Hopkins.
+
+**Dongwon Lee, Rachel Karchin and Michael Beer** published kmer-SVM in *Genome Research* in 2011: an SVM on k-mer features trained to separate EP300-bound enhancers from background, using only genomic sequence and a generic set of sequence features. The paper reports that the highest-weighted k-mers recover biologically relevant elements, and also finds words that are significantly *depleted* in enhancers, which a motif scan would not have asked about.
+
+Then came the problem this page has already shown you. Push k up to resolve longer features and the counts go binary: nearly every k-mer absent, a few present once. In the chr8 comparison the linear spectrum-kernel SVM peaks at k = 5 with auROC 0.686 and then *falls* to 0.661 at k = 6, even though the tree ensembles on exactly those 6-mer counts gained seven points. More resolution, worse model.
+
+**Mahmoud Ghandi, Dongwon Lee, Morteza Mohammad-Noori and Michael Beer** addressed that in *PLoS Computational Biology* in 2014 with gapped k-mers. A gapped k-mer is an l-mer with k informative positions and the rest treated as wildcards, which keeps long-range resolution while leaving enough observations per feature to estimate. They report that gkm-SVM predicts functional regulatory elements and tissue-specific enhancers with precision improved by up to a factor of two over their own kmer-SVM, and that it consistently outperforms it on human ENCODE ChIP-seq datasets. Dongwon Lee later released LS-GKM for larger training sets.
+
+To say it once more, because the attribution gets reversed in talks and in reviews: **spectrum and mismatch string kernels are Leslie, Eskin and Noble. gkm-SVM is Ghandi, Lee and Beer.** Different problems, different labs, a decade apart.
+
+## What a k-mer kernel still does well
+
+On the chr8 problem, with the dataset described in [nearest neighbors](01-knn-naive-bayes.qmd):
+
+| k | features | linear SVM (spectrum) | RBF SVM | logistic regression |
+|---|---|---|---|---|
+| 4 | 136 | 0.683 | 0.701 | 0.685 |
+| 5 | 512 | 0.686 | 0.722 | 0.688 |
+| 6 | 2,080 | 0.661 | 0.738 | 0.668 |
+
+: Held-out auROC on chr8 CTCF peaks against GC-matched background. {tbl-colwidths="[8,16,28,20,28]"}
+
+![Held-out auROC against the k-mer length the kernel counts.](../_generated/classical-svm-kernel-k.svg){#fig-kernelk}
+
+The RBF kernel improves with k where the linear one degrades, because distance-based similarity tolerates sparse counts better than an inner product does. Neither reaches the boosted trees' 0.765 on these features, which is the honest result on *this* negative set. GC-matched negatives make the problem much harder than the random-background negatives used in most published comparisons, a point [the negative sets page](../reading/02-negative-sets.qmd) takes up.
+
+A k-mer kernel on sequence was the state of the art on regulatory DNA for roughly the decade between kmer-SVM and the first convolutional models, and it is still worth reaching for in three situations. When you have hundreds or a few thousand labeled sequences, which is where a CNN will simply overfit. When you want a model whose features you can read: the highest-weighted 6-mers in the chr8 fit are `CACTAG` (0.379), `CACCAG` (0.370), `ACTAGG` (0.263), `CCACCA` (0.240) and `GCCACC` (0.234), four of which sit inside the JASPAR MA0139.1 CTCF consensus `TGGCCACCAGGGGGCGCTA`. And when you need a baseline that a reviewer will trust, because a CNN that cannot beat gkm-SVM has not shown you anything.
+
+```r
+#| eval: false
+library(e1071)
+
+# X: windows x canonical k-mer counts, scaled with the training statistics
+fit <- svm(x = X_train, y = factor(y_train),
+           kernel = "linear", cost = 1, probability = TRUE)
+
+length(fit$index) / nrow(X_train)   # fraction that became support vectors
+```
+
+For the gapped k-mer kernel itself, use the lab's own tools rather than rolling your own: `gkmSVM` on Bioconductor, or LS-GKM for large training sets.
+
+## The papers
+
+Leslie C, Eskin E, Noble WS. **The spectrum kernel: a string kernel for SVM protein classification.** *Pacific Symposium on Biocomputing* 2002:564-575. PMID [11928508](https://pubmed.ncbi.nlm.nih.gov/11928508/).
+
+Leslie CS, Eskin E, Cohen A, Weston J, Noble WS. **Mismatch string kernels for discriminative protein classification.** *Bioinformatics* 2004;20(4):467-476. PMID [14990442](https://pubmed.ncbi.nlm.nih.gov/14990442/). DOI [10.1093/bioinformatics/btg431](https://doi.org/10.1093/bioinformatics/btg431).
+
+Lee D, Karchin R, Beer MA. **Discriminative prediction of mammalian enhancers from DNA sequence.** *Genome Research* 2011;21(12):2167-2180. PMID [21875935](https://pubmed.ncbi.nlm.nih.gov/21875935/). DOI [10.1101/gr.121905.111](https://doi.org/10.1101/gr.121905.111).
+
+Ghandi M, Lee D, Mohammad-Noori M, Beer MA. **Enhanced regulatory sequence prediction using gapped k-mer features.** *PLoS Computational Biology* 2014;10(7):e1003711. PMID [25033408](https://pubmed.ncbi.nlm.nih.gov/25033408/). DOI [10.1371/journal.pcbi.1003711](https://doi.org/10.1371/journal.pcbi.1003711).
+
+Lee D. **LS-GKM: a new gkm-SVM for large-scale datasets.** *Bioinformatics* 2016;32(14):2196-2198. PMID [27153584](https://pubmed.ncbi.nlm.nih.gov/27153584/). DOI [10.1093/bioinformatics/btw142](https://doi.org/10.1093/bioinformatics/btw142).
+
+The support vector machine itself (Boser, Guyon and Vapnik, COLT 1992; Cortes and Vapnik, *Machine Learning* 1995) was published at machine learning venues and is not indexed in PubMed.
+
+## Where this shows up
+
+- [gkm-SVM](../atlas/gkmsvm.qmd) is the atlas card for the model this page builds up to.
+- [DeepSEA](../atlas/deepsea.qmd) and [Basset](../atlas/basset.qmd) are what replaced it, and both benchmark against it.
+- [Convolutional networks](../deep/04-cnn.qmd) learn the k-mer features instead of enumerating them.
+- [Negative sets](../reading/02-negative-sets.qmd) explains why the numbers in the table above are lower than the ones in the papers.

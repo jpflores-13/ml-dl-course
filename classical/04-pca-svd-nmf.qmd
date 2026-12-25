@@ -1,0 +1,210 @@
+---
+title: "PCA, the SVD, and NMF"
+subtitle: "The classical zoo 4"
+description: Two ways of looking at the same decomposition, one worked on a real ENCODE expression matrix, and the parts-based alternative that gave us mutational signatures.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- PCA from the variance-maximizing view and from the SVD view, and why they are the same thing.
+- What a loading is, and what it is not.
+- A real PCA on a real ENCODE RNA-seq matrix, with every number computed.
+- Why PC1 so often turns out to be something technical, demonstrated rather than asserted.
+- NMF, parts-based decomposition, and mutational signatures.
+:::
+
+## The matrix on this page is real
+
+Everything below is computed from thirteen ENCODE total RNA-seq gene quantification files, all processed by ENCODE's own uniform pipeline against GRCh38 and GENCODE V29, from five cell lines:
+
+| cell line | files |
+|---|---|
+| GM12878 | `ENCFF873VWU`, `ENCFF345SHY`, `ENCFF084FUG` |
+| K562 | `ENCFF928NYA`, `ENCFF003XKT`, `ENCFF713BHS`, `ENCFF366SYN`, `ENCFF421TJX` |
+| HepG2 | `ENCFF863QWG`, `ENCFF103FSL`, `ENCFF692QVJ` |
+| HCT116 | `ENCFF435PHM` |
+| MCF-7 | `ENCFF721BRA` |
+
+: Thirteen files, five cell lines, three experiments for K562 and two for both GM12878 and HepG2. {tbl-colwidths="[22,78]"}
+
+The annotation has 58,780 genes. Keeping those with TPM at least 1 in all thirteen files leaves **8,685 genes**, and that 8,685 by 13 matrix of $\log_2(\text{TPM} + 1)$ is what gets decomposed. The script is `_scripts/fig_classical_pca.py` and the joined matrix is committed as `_generated/classical-encode-rna-matrix.tsv.gz`.
+
+## View one: find the direction with the most variance
+
+You have 8,685 numbers per sample and you want two. Pick a direction in the 8,685-dimensional space, project every sample onto it, and measure the variance of the projections. PCA picks the direction that makes that variance as large as possible. Then it picks the next direction, constrained to be orthogonal to the first, and so on.
+
+"Most variance" is a choice, not a law. It says: the axes along which the samples differ most are the interesting ones. That is a reasonable bet and it is sometimes wrong, which is most of the rest of this page.
+
+Here is how much each component takes:
+
+![Scree plot of the thirteen-sample ENCODE matrix.](../_generated/classical-pca-scree.svg){#fig-scree}
+
+PC1 takes 31.5 percent, PC2 25.2, PC3 15.3. The first two together hold 56.7 percent. The last component is exactly zero, because centering the columns costs one degree of freedom: thirteen samples give at most twelve non-zero components.
+
+Notice what the scree plot does *not* do. It does not drop off a cliff. There is no obvious elbow, no clean answer to "how many components are real". That is the normal case, and anyone who tells you the elbow was obvious has drawn it after deciding.
+
+## View two: the SVD
+
+Take the centered matrix $X$, samples down the rows. Every matrix factors as
+
+$$X = U S V^\top$$
+
+with $U$ and $V$ orthogonal and $S$ diagonal with non-negative entries in decreasing order. That is the singular value decomposition, and it is not an approximation: it is an identity, available for any matrix.
+
+PCA is this factorization, read with names attached:
+
+- the rows of $V^\top$ are the **loadings**, one vector of 8,685 gene weights per component, each of length exactly 1;
+- $US$ gives the **scores**, where each sample sits along each component;
+- $S$ holds the **singular values**, and $s_i^2/(n-1)$ is the variance along component $i$.
+
+For this matrix the singular values are 140.18, 125.42, 97.73, 86.19, 67.67, 50.38, 33.20, 27.36, 26.79, 10.97, 10.08, 9.68, 0.00. Square them, divide by the total, and you get @fig-scree back.
+
+The two views are the same calculation. The variance-maximizing description tells you what PCA is for. The SVD tells you how to compute it, in one call, with no iteration and no random seed. That last part matters: a PCA is reproducible in a way that a UMAP is not.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Center the columns of $X$ ($n$ samples by $p$ features). The sample covariance is $C = \frac{1}{n-1} X^\top X$. The variance of the projection onto a unit vector $v$ is $v^\top C v$, and
+
+$$\max_{\lVert v \rVert = 1} v^\top C v$$
+
+is solved by the eigenvector of $C$ with the largest eigenvalue, the maximum itself being that eigenvalue. Subsequent components are the remaining eigenvectors in order.
+
+Substituting the SVD $X = USV^\top$:
+
+$$C = \frac{1}{n-1} V S U^\top U S V^\top = V \frac{S^2}{n-1} V^\top$$
+
+so the columns of $V$ are exactly the eigenvectors of $C$ and $s_i^2/(n-1)$ are its eigenvalues. One identity, two stories.
+
+Computing the SVD of $X$ directly is better conditioned than forming $X^\top X$ and diagonalizing it, which is why `prcomp` in R uses the SVD and `princomp` does not. Prefer `prcomp`.
+
+Scaling is a separate decision from centering. Scaling each feature to unit variance makes PCA operate on the correlation matrix instead of the covariance matrix, which is right when features are in different units and wrong when they share a unit and their variances mean something. Gene expression on a log scale shares a unit, so the PCA here centers and does not scale.
+:::
+
+## What a loading means
+
+A loading is a weight. Component 1's loading vector has one number per gene, and the score of a sample on PC1 is the sum over genes of (loading) times (that sample's centered log2 TPM).
+
+The vector has length 1, which constrains the weights: with 8,685 genes, the largest single loading on PC1 is 0.079. No gene dominates, and that is typical. A principal component is a direction, not a gene set.
+
+Still, the biggest contributors are readable. On PC1:
+
+| gene | loading |
+|---|---|
+| `RPL23AP42` | +0.0789 |
+| `RNY1` | +0.0770 |
+| `RPL41P2` | +0.0713 |
+| `MT-CYB` | −0.0597 |
+| `APOE` | +0.0590 |
+| `MT-ATP6` | −0.0585 |
+| `MT-ND4` | −0.0580 |
+| `TF` | +0.0533 |
+
+: The eight largest contributors to PC1, by absolute loading. {tbl-colwidths="[50,50]"}
+
+That is a mixture. `APOE` and `TF` are hepatocyte genes, so part of PC1 is HepG2. Three mitochondrial transcripts load the other way, and mitochondrial fraction is as much a property of a library preparation as of a cell. A pseudogene and a Y RNA top the list, which is a statement about how the libraries were made rather than about biology.
+
+PC2 is cleaner: `TF` (+0.0914), `C3` (+0.0775), `RHOB` (+0.0668), `FN1` (+0.0665), `SLC16A3` (+0.0631). Transferrin, complement C3 and fibronectin are the secreted-protein program of a hepatocyte line. PC2 is HepG2 against everything else.
+
+![The thirteen samples on the first two principal components.](../_generated/classical-pca-scatter.svg){#fig-pcascatter}
+
+Replicates of a line sit together even when they come from different ENCODE experiments. In distance terms, over all 78 sample pairs: two files from the same experiment are on average 33.0 apart, two files from the same cell line but different experiments 75.3 apart, and two files from different cell lines 106.7 apart. Biology is the bigger effect here, and batch is not nothing. In many datasets that ordering is reversed, which is the point of the next section.
+
+## Why PC1 is so often technical
+
+PCA finds the direction of most variance. It has no way of knowing whether that variance is biological. If the largest source of variation in your matrix is library depth, GC bias, or the week the samples were run, then that is PC1 and your scree plot will look reassuring while telling you nothing.
+
+Here is the cleanest demonstration this matrix permits. Run exactly the same PCA on the untransformed counts, with no log and no normalization:
+
+![PC1 of a PCA on raw counts against the counts of the single most variable gene.](../_generated/classical-pca-rawcounts.svg){#fig-rawcounts}
+
+PC1 now takes 66.4 percent of the variance and correlates at $r = -0.989$ with the count of a single gene, `RN7SL1`, the SRP RNA. On raw counts `RN7SL1` alone holds **39.4 percent** of the total variance in the matrix, and the ten most variable genes, `RN7SL1`, `RN7SL2`, `RN7SK`, `FN1`, `RPPH1`, `MALAT1`, `ACTB`, `MT-CO1`, `KRT8` and `EEF1A1`, hold 89.3 percent between them.
+
+That PCA is not wrong. It is answering the question it was asked, on a matrix where variance is dominated by abundance. The log transform is not cosmetic: it is what makes the question you wanted to ask the same as the question PCA answers. Count data have variance tied to the mean, which is the subject of [generalized linear models](../foundations/06-glms.qmd), and a variance-stabilizing transform comes first for the same reason there.
+
+The practical habit: after any PCA, before interpreting anything, correlate the first few scores against every technical variable you have. Library size, GC content, batch, lane, date, RIN, alignment rate. If PC1 lines up with one of them, you have learned something useful about your data and nothing about your biology.
+
+```r
+#| eval: false
+pca <- prcomp(t(log2(tpm + 1)), center = TRUE, scale. = FALSE)
+
+var_explained <- pca$sdev^2 / sum(pca$sdev^2)
+
+# the check that should be reflexive
+cor(pca$x[, 1:4], cbind(depth = colSums(counts),
+                        gc    = sample_gc,
+                        batch = as.numeric(factor(batch))))
+```
+
+## NMF: the same job with a different constraint
+
+PCA lets loadings be negative. A sample's position on PC1 can come from genes going up minus other genes going down, and components after the first are forced to be orthogonal to earlier ones whether or not anything in the biology is orthogonal. The result is that components are directions of contrast, not recognizable programs.
+
+Non-negative matrix factorization changes one thing. Given a matrix $V$ with no negative entries, find $W$ and $H$, both also non-negative, with $V \approx WH$. Because nothing may be subtracted, a sample can only be built by *adding* components together. Lee and Seung showed in *Nature* in 1999 that this constraint alone makes the learned components parts-based: trained on faces, PCA learns whole-face templates while NMF learns noses and eyebrows.
+
+Run NMF with five components on the same ENCODE matrix, using $\log_2(\text{TPM}+1)$, which is already non-negative. The reconstruction is within 6.4 percent of the input in Frobenius norm. Each component is defined by the genes whose weight is higher there than in any other component:
+
+| component | genes specific to it | highest in |
+|---|---|---|
+| 1 | `KRT18`, `KRT8`, `PARD6B`, `BCAS3`, `TRIM37`, `LLGL2` | MCF-7 (0.49) |
+| 2 | `TF`, `C3`, `FN1`, `C4A`, `C4B`, `SLC16A3` | HepG2 (0.48) |
+| 3 | `MT-ND4`, `MT-ATP6`, `MT-ND4L`, `MT-CO2`, `MT-ATP8` | K562 (0.39) |
+| 4 | `RNY1`, `SNORA52`, `SNORA80B`, `SNORA68`, `SNORA38` | K562 (0.54) |
+| 5 | `CORO1A`, `TMSB4X`, `PTPN6`, `TIFA`, `LIMD2` | GM12878 (0.60) |
+
+: Five NMF components on the real matrix. {tbl-colwidths="[14,56,30]"}
+
+Read them. Component 1 is keratins: epithelial. Component 2 is secreted liver protein. Component 5 is hematopoietic. Component 3 is mitochondrial. And component 4 is small nucleolar and Y RNAs, which is not a cell program at all: it is a library-preparation signature, and it is what separates the two `ENCSR885DVH` K562 files (0.54) from the three other K562 files (0.28 to 0.31). Same cell line, different component.
+
+![NMF with five components on the ENCODE matrix: each sample as a mixture.](../_generated/classical-nmf-parts.svg){#fig-nmf}
+
+This is what parts-based buys you. The output is a set of additive programs and a mixture weight per sample, and both halves are interpretable in a way a loading vector is not. It also makes the batch component visible as a component rather than smeared across several.
+
+The costs are real. NMF has no closed form, so you iterate, which means a random start and a different answer with a different seed. It has no nesting: the 5-component solution is not the 4-component solution plus one. And you must choose the rank, with the same lack of a clean criterion that @fig-scree shows for PCA.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Minimize the reconstruction error subject to non-negativity:
+
+$$\min_{W \ge 0,\, H \ge 0} \lVert V - WH \rVert_F^2$$
+
+Lee and Seung's multiplicative update rules, which are what `_scripts/fig_classical_pca.py` implements, are
+
+$$H \leftarrow H \odot \frac{W^\top V}{W^\top W H} \qquad W \leftarrow W \odot \frac{V H^\top}{W H H^\top}$$
+
+with $\odot$ elementwise. Each update does not increase the objective, and because the factors start non-negative and are only ever multiplied by non-negative ratios, they stay non-negative without any projection step.
+
+The objective is not jointly convex in $W$ and $H$, so this finds a local optimum. For mutational signatures the usual remedy is many restarts with clustering of the solutions, which is what the Alexandrov framework does.
+:::
+
+## Mutational signatures
+
+The best-known use of NMF in genomics is mutational signatures, and it is worth seeing why the shape of the problem fits.
+
+Classify every somatic single-base substitution by its base change and its immediate neighbors: six possible substitutions by four 5' bases by four 3' bases gives 96 categories. A tumor genome becomes a vector of 96 counts. Many tumors become a 96-by-samples matrix, all non-negative.
+
+Each mutational process, UV light, tobacco, APOBEC deaminase activity, a broken mismatch repair system, leaves a characteristic distribution over those 96 categories. A tumor was exposed to several of them, and its mutation catalogue is their sum. Counts of mutations add; they do not cancel. So the generative story and the NMF constraint are the same story.
+
+**Ludmil Alexandrov, Serena Nik-Zainal, David Wedge, Peter Campbell and Michael Stratton** set that out in *Cell Reports* in 2013, framing signature extraction as blind source separation and giving the computational framework. The companion *Nature* paper the same year applied it to 4,938,362 mutations from 7,042 cancers and extracted more than 20 distinct signatures, including the APOBEC signature and localized hypermutation they named kataegis. The 2020 PCAWG analysis scaled it to 84,729,690 mutations from 4,645 whole genomes and 19,184 exomes and reported 49 single-base-substitution signatures, 11 doublet-base, 4 clustered and 17 small insertion-and-deletion signatures.
+
+Two things in that history are worth carrying to your own data. Many of the signatures still have no known cause, and the number found grows with the size of the dataset, which tells you that the rank is set by statistical power as much as by biology.
+
+## The papers
+
+Lee DD, Seung HS. **Learning the parts of objects by non-negative matrix factorization.** *Nature* 1999;401(6755):788-791. PMID [10548103](https://pubmed.ncbi.nlm.nih.gov/10548103/). DOI [10.1038/44565](https://doi.org/10.1038/44565).
+
+Alexandrov LB, Nik-Zainal S, Wedge DC, Campbell PJ, Stratton MR. **Deciphering signatures of mutational processes operative in human cancer.** *Cell Reports* 2013;3(1):246-259. PMID [23318258](https://pubmed.ncbi.nlm.nih.gov/23318258/). DOI [10.1016/j.celrep.2012.12.008](https://doi.org/10.1016/j.celrep.2012.12.008).
+
+Alexandrov LB, Nik-Zainal S, Wedge DC, et al. **Signatures of mutational processes in human cancer.** *Nature* 2013;500(7463):415-421. PMID [23945592](https://pubmed.ncbi.nlm.nih.gov/23945592/). DOI [10.1038/nature12477](https://doi.org/10.1038/nature12477).
+
+Alexandrov LB, Kim J, Haradhvala NJ, et al. **The repertoire of mutational signatures in human cancer.** *Nature* 2020;578(7793):94-101. PMID [32025018](https://pubmed.ncbi.nlm.nih.gov/32025018/). DOI [10.1038/s41586-020-1943-3](https://doi.org/10.1038/s41586-020-1943-3).
+
+## Where this shows up
+
+- [Clustering](05-clustering.qmd) almost always runs on principal components rather than on the full matrix.
+- [Embeddings](06-embeddings.qmd) is what people reach for when two principal components are not enough, and what it costs them.
+- [Autoencoders](../deep/08-autoencoders-vae.qmd) are PCA with the linearity removed.
+- [scVI](../atlas/scvi.qmd) replaces this whole step with a learned latent space that models the count distribution directly.
+- [Generalized linear models](../foundations/06-glms.qmd) explains why @fig-rawcounts happens.

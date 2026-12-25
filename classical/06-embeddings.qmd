@@ -1,0 +1,165 @@
+---
+title: "t-SNE, UMAP, and how to misread them"
+subtitle: "The classical zoo 6"
+description: What a two-dimensional embedding preserves, what it destroys, and the specific wrong conclusions people draw from UMAP plots every week.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What t-SNE and UMAP optimize, in one sentence each.
+- A measurement of what they keep and what they throw away, on data whose geometry is known.
+- Perplexity and `n_neighbors` as dials, and what turning them does.
+- Five specific ways to misread a UMAP, with the numbers behind each.
+- When a plain PCA plot is the more honest figure.
+:::
+
+## The one thing they optimize
+
+[PCA](04-pca-svd-nmf.qmd) answers a global question: which directions carry the most variance across the whole dataset. It is a linear projection, so distance in the plot is a shadow of distance in the data, shortened but never rearranged.
+
+t-SNE and UMAP answer a local question: place the points in two dimensions so that each point's **nearest neighbors** are the same ones it had in high dimensions. Nothing in either objective asks about far-apart points.
+
+- **t-SNE** turns high-dimensional distances into a probability that one point would pick another as a neighbor, does the same in two dimensions with a heavy-tailed distribution, and moves the two-dimensional points to make the two sets of probabilities agree. Heavy tails are what let it spread clusters out instead of crushing them together.
+- **UMAP** builds a weighted nearest-neighbor graph, then places points in two dimensions so that the graph implied by the layout matches it, with attraction along edges and repulsion between unconnected points.
+
+They differ in the loss, the optimizer and the speed. They do not differ in what they are for. Both keep neighborhoods. Both say nothing about anything else, and the "nothing else" is where the trouble lives.
+
+::: {.callout-note collapse="true"}
+## The math
+
+**t-SNE.** In the input space, the conditional probability that point $i$ would pick point $j$ as a neighbor is a Gaussian centered on $i$:
+
+$$p_{j \mid i} = \frac{\exp(-\lVert x_i - x_j \rVert^2 / 2\sigma_i^2)}{\sum_{m \ne i} \exp(-\lVert x_i - x_m \rVert^2 / 2\sigma_i^2)}$$
+
+and these are symmetrized into $p_{ij}$. Each $\sigma_i$ is set by binary search so that the entropy of $p_{\cdot \mid i}$ equals $\log_2(\text{perplexity})$, which is what makes perplexity an effective neighbor count. In the two-dimensional map the same quantity uses a Student t-distribution with one degree of freedom:
+
+$$q_{ij} = \frac{(1 + \lVert y_i - y_j \rVert^2)^{-1}}{\sum_{k \ne l} (1 + \lVert y_k - y_l \rVert^2)^{-1}}$$
+
+and the layout minimizes $\mathrm{KL}(P \parallel Q) = \sum_{ij} p_{ij} \log(p_{ij}/q_{ij})$.
+
+That KL divergence is the source of every problem on this page. It is large when $p_{ij}$ is large and $q_{ij}$ is small, so breaking up a genuine neighborhood is expensive. It is small when $p_{ij}$ is small and $q_{ij}$ is large, so placing two unrelated points next to each other is nearly free, and so is placing two distant clusters at any distance you like. The objective was never asked about them.
+
+The heavy tail in $q$ is deliberate. Two points that are moderately far apart in the input space need to be put *very* far apart in two dimensions to get the same low $q$, because a t-distribution decays polynomially where a Gaussian decays exponentially. That is what stops everything collapsing into one blob, and it is also why between-cluster distances come out inflated, as the table above measures.
+
+**UMAP** starts from a fuzzy simplicial set: for each point, a local distance scale is chosen so that the membership strengths of its $k$ nearest neighbors sum to $\log_2 k$, giving edge weights $v_{ij}$. The layout minimizes a cross-entropy
+
+$$\sum_{ij} \left[ v_{ij} \log \frac{v_{ij}}{w_{ij}} + (1 - v_{ij}) \log \frac{1 - v_{ij}}{1 - w_{ij}} \right]$$
+
+where $w_{ij} = (1 + a \lVert y_i - y_j \rVert^{2b})^{-1}$ and $a, b$ are fitted from `min_dist`. The second term is a repulsion that plain t-SNE's KL lacks, and it is approximated by negative sampling, which is where the speed comes from. `min_dist` enters only through $a$ and $b$: it is a drawing parameter, with no counterpart in the data.
+:::
+
+## Measuring what survives
+
+Rather than assert this, build three clouds of points in 50 dimensions with the geometry chosen on purpose, and measure it. This is a geometric demonstration, not a biological dataset, and that is exactly why it works: the right answer is known.
+
+- Cluster 1: 350 points, radius 1.
+- Cluster 2: 350 points, radius **3**, so it is three times as wide.
+- Cluster 3: 350 points, radius 1, placed **six times farther** from cluster 1 than cluster 2 is.
+
+Measured in the input space, the mean distance of a point to its own cluster center is 6.93, 20.82 and 6.93, so the radius ratio of cluster 2 to cluster 1 is **3.00**. The center-to-center distances are 10.23 and 60.08, so the far-to-near distance ratio is **5.88**.
+
+Now embed, and measure the same two quantities in the picture:
+
+| | radius ratio, cluster 2 to cluster 1 | far-to-near distance ratio |
+|---|---|---|
+| truth | 3.00 | 5.88 |
+| PCA | 3.43 | 5.92 |
+| t-SNE | 1.80 | 10.00 |
+| UMAP | 1.05 | 14.55 |
+
+: The same clouds, three projections. Computed in `_scripts/fig_classical_embeddings.py`. {tbl-colwidths="[18,46,36]"}
+
+![The same three clouds under PCA, t-SNE and UMAP.](../_generated/classical-embed-geometry.svg){#fig-geometry}
+
+PCA gets both ratios right, to within the noise of a finite sample. t-SNE flattens the threefold width difference to 1.80 and stretches the distance ratio from 5.88 to 10.00. UMAP flattens the width difference to **1.05**, which is to say it reports two clusters of identical size when one is three times the other, and inflates the distance ratio to 14.55.
+
+Look at UMAP's raw center distances rather than the ratio and it is starker. Cluster 1 to cluster 2 is 0.94 in the plot. Cluster 1 to cluster 3 is 13.69. In the data those distances are 10.23 and 60.08, a sixfold difference; in the plot, a fifteenfold one.
+
+None of this is a bug. Both methods were built to preserve neighborhoods and they do: measured as the fraction of each point's 30 nearest neighbors in the input space that remain among its 30 nearest in the picture, UMAP keeps 0.154 and t-SNE 0.193, against 0.088 for two-component PCA. On this data they are twice as good as PCA at the one thing they claim.
+
+## The dials
+
+t-SNE's **perplexity** and UMAP's **n_neighbors** both set how many neighbors count as "local". Small values look at a tiny neighborhood and produce many small islands. Large values look at a broad one and produce fewer, broader structures.
+
+![The same real windows at three perplexities and three n_neighbors values.](../_generated/classical-embed-dials.svg){#fig-dials}
+
+On the real chr8 data below, neighbor preservation changes with the dial: t-SNE keeps 0.302 of each point's 30 nearest at perplexity 5, 0.353 at perplexity 30 and 0.357 at perplexity 100; UMAP keeps 0.298, 0.302 and 0.285 at `n_neighbors` 5, 15 and 60. The differences are small. The pictures are not.
+
+That is the uncomfortable fact about @fig-dials. The number of visible islands, and how far apart they sit, is substantially under your control, and almost none of that control is visible in the figure. A plot with no stated perplexity or `n_neighbors` and no stated random seed is not reproducible, and the seed matters: both methods start from a random or semi-random initialization and optimize a non-convex objective.
+
+Kobak and Berens worked through this carefully for single-cell transcriptomics in *Nature Communications* in 2019 and recommend a specific protocol, PCA initialization, a high learning rate, and multi-scale similarity kernels, precisely because naive application misrepresents global structure. PCA initialization is the single most useful item on that list: it gives the optimizer a starting layout that already respects global geometry, and the result keeps more of it.
+
+## Real data, and the contradiction
+
+Here is the chr8 dataset from [nearest neighbors](01-knn-naive-bayes.qmd): 2,000 windows sampled from the 5,282, half CTCF peaks and half GC-matched background, in the first 15 principal components of log-transformed 6-mer counts.
+
+![2,000 real chr8 windows under PCA, t-SNE and UMAP, colored by whether they are CTCF peaks.](../_generated/classical-embed-real.svg){#fig-real}
+
+The UMAP panel splits into separate islands with visible gaps between them. Now the numbers.
+
+A logistic regression trained on the same features reaches auROC **0.691** on held-out chr8. And in every one of the eight embeddings computed, the fraction of each window's 30 nearest neighbors that share its label is between 0.527 and 0.534, against 0.537 in the 15-dimensional input space itself. A coin flip is 0.5.
+
+So the islands in @fig-real are not the two classes. They are real structure in chr8 k-mer composition, and the peak windows and background windows are mixed through all of them. If you had arrived at that figure without the labels, and drawn boundaries around the islands, and called them two kinds of regulatory element, you would have been describing the embedding rather than the genome.
+
+## Five ways to misread a UMAP
+
+This section is the page.
+
+**1. "These two clusters are far apart, so they are very different."** Distance between clusters is the quantity the objective ignores. In @fig-geometry, UMAP reports a fifteenfold distance ratio where the data have a sixfold one. Between-cluster distance in a UMAP carries no quantitative information at all. If you want to say two populations are distant, measure the distance in the input space and quote that number.
+
+**2. "This cluster is bigger, so the cell type is more variable."** Cluster extent in the plot is a property of local density and the layout, not of spread in the data. UMAP reported 1.05 where the truth was 3.00. The *number of points* in a cluster is real; its area on the page is not.
+
+**3. "There is a continuum here, so this is a differentiation trajectory."** Both methods attract neighbors and repel non-neighbors, which can turn a set of discrete groups into a connected ribbon and can also tear a genuine continuum into islands. A visible trajectory is a hypothesis to be tested with something that models the ordering, not evidence.
+
+**4. "These clusters are separate, so they are distinct populations."** Separation in the picture is produced partly by the repulsion term and partly by `min_dist`, which has no statistical meaning. @fig-real is separated and uninformative about the labels. If you want to claim two clusters are distinct populations, test it; [the clustering page](05-clustering.qmd) points at the model-based test for that.
+
+**5. "The same cells appear in the same place in both panels, so the result replicates."** Two UMAPs of overlapping data are not comparable unless they were fit together or one was projected into the other's learned embedding. Coordinates are not a stable property of a cell. Run the same data with a different seed and the layout rotates, reflects, and rearranges its islands.
+
+Chari and Pachter put the general argument in *PLoS Computational Biology* in 2023: reducing hundreds or thousands of dimensions to two necessarily induces substantial distortion, and they show that the distortion plus inconsistent practice makes these embeddings counter-productive for exploratory biological analysis. Theirs is the strong form of the claim and it is worth reading even if you keep making the plots.
+
+## When PCA is the more honest figure
+
+Use PCA when any of these is true, and the first three are true more often than people admit:
+
+- you intend to say anything quantitative about distance, size or position;
+- you want the figure to be reproducible from the matrix with no seed;
+- you want to know *which features* drive the separation, since a loading tells you that and a UMAP coordinate tells you nothing;
+- you want to check whether the main axis of variation is batch or depth, which is the diagnostic in [the PCA page](04-pca-svd-nmf.qmd);
+- the structure is mostly linear anyway, which for bulk data it usually is.
+
+Use t-SNE or UMAP when you have tens of thousands of cells, you expect many discrete populations, and you want a map to navigate rather than a measurement. Then state the parameters, state the seed, color by what you claim, and put the quantitative statement in a different figure.
+
+```python
+#| eval: false
+import umap
+
+# fit on principal components, not on the raw matrix
+reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=0)
+embedding = reducer.fit_transform(pcs[:, :15])
+
+# the three numbers that belong in the caption
+print(reducer.n_neighbors, reducer.min_dist, reducer.random_state)
+```
+
+t-SNE's path into genomics is worth knowing. The method is van der Maaten and Hinton's, published at a machine learning venue in 2008. **El-ad David Amir, Dana Pe'er, Garry Nolan and colleagues** brought it to single-cell biology as viSNE in *Nature Biotechnology* in 2013, mapping healthy and leukemic bone marrow and finding that healthy marrow maps to a consistent shape while leukemia samples do not. UMAP is Leland McInnes, John Healy and James Melville's, also from a machine learning venue, in 2018. **Etienne Becht, McInnes, Healy, Evan Newell and colleagues** introduced it to the single-cell field in *Nature Biotechnology* the same year, comparing it against five alternatives on mass cytometry and single-cell RNA-seq and reporting the fastest run times and the highest reproducibility. Reproducibility across runs, which is a different claim from fidelity to the data, and is the claim that got repeated.
+
+## The papers
+
+Amir ED, Davis KL, Tadmor MD, et al. **viSNE enables visualization of high dimensional single-cell data and reveals phenotypic heterogeneity of leukemia.** *Nature Biotechnology* 2013;31(6):545-552. PMID [23685480](https://pubmed.ncbi.nlm.nih.gov/23685480/). DOI [10.1038/nbt.2594](https://doi.org/10.1038/nbt.2594).
+
+Becht E, McInnes L, Healy J, et al. **Dimensionality reduction for visualizing single-cell data using UMAP.** *Nature Biotechnology* 2019;37(1):38-44. PMID [30531897](https://pubmed.ncbi.nlm.nih.gov/30531897/). DOI [10.1038/nbt.4314](https://doi.org/10.1038/nbt.4314).
+
+Kobak D, Berens P. **The art of using t-SNE for single-cell transcriptomics.** *Nature Communications* 2019;10(1):5416. PMID [31780648](https://pubmed.ncbi.nlm.nih.gov/31780648/). DOI [10.1038/s41467-019-13056-x](https://doi.org/10.1038/s41467-019-13056-x).
+
+Chari T, Pachter L. **The specious art of single-cell genomics.** *PLoS Computational Biology* 2023;19(8):e1011288. PMID [37590228](https://pubmed.ncbi.nlm.nih.gov/37590228/). DOI [10.1371/journal.pcbi.1011288](https://doi.org/10.1371/journal.pcbi.1011288).
+
+t-SNE (van der Maaten and Hinton, *Journal of Machine Learning Research* 2008) and UMAP (McInnes, Healy and Melville, arXiv 2018) were published at machine learning venues and are not indexed in PubMed.
+
+## Where this shows up
+
+- [PCA, the SVD, and NMF](04-pca-svd-nmf.qmd) is the input these methods run on and the alternative figure.
+- [Clustering](05-clustering.qmd) is what produces the colors people put on these plots, and the stability check they skip.
+- [Autoencoders and VAEs](../deep/08-autoencoders-vae.qmd) learn a latent space that these are then used to draw.
+- [scVI](../atlas/scvi.qmd) is where that latent space comes from in most single-cell papers.
+- [Failure modes](../reading/04-failure-modes.qmd) collects the rest of the ways a figure can be true and misleading.

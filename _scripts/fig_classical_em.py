@@ -2,8 +2,8 @@
 """Figures and numbers for classical/07-mixtures-em.qmd.
 
 The data are real. For every 200 bp window in the chr8 CTCF dataset (see
-fig_classical_seqdata.py) the number of occurrences of the CTCF core 6-mer
-GCCACC (and its reverse complement GGTGGC) is counted. Half the windows are
+fig_classical_seqdata.py) the best-scoring match to the JASPAR CTCF
+matrix MA0139.1 is scored on both strands. Half the windows are
 peak summits and half are GC-matched background, so the collection really is a
 two-component mixture, and we know the answer: the true mixing proportion is
 0.5 and the true labels are on file.
@@ -39,15 +39,39 @@ from fig_classical_common import (Fig, color, nice_ticks, series_color,
                                  write_values)
 import fig_classical_seqdata as seqdata
 
-CORE = "GCCACC"      # inside the JASPAR MA0139.1 consensus TGGCCACCAGGGGGCGCTA
 COMP = str.maketrans("ACGT", "TGCA")
+JASPAR = Path(__file__).resolve().parent.parent / "_generated" / "MA0139.1.json"
 
 
-def core_counts(seqs):
-    rc = CORE.translate(COMP)[::-1]
+def ctcf_pwm(pseudo=0.8):
+    """Log2-odds matrix for JASPAR MA0139.1 against a uniform background."""
+    import json
+    pfm = json.loads(JASPAR.read_text())["pfm"]
+    bases = "ACGT"
+    cols = len(pfm["A"])
+    W = np.zeros((cols, 4))
+    for j in range(cols):
+        tot = sum(pfm[b][j] for b in bases) + 4 * pseudo
+        for i, b in enumerate(bases):
+            W[j, i] = np.log2(((pfm[b][j] + pseudo) / tot) / 0.25)
+    return W
+
+
+def best_motif_score(seqs, W):
+    """Best MA0139.1 log-odds score in each window, either strand."""
+    idx = {b: i for i, b in enumerate("ACGT")}
+    L = W.shape[0]
+    Wrc = W[::-1, ::-1]
     out = np.zeros(len(seqs))
-    for i, s in enumerate(seqs):
-        out[i] = s.count(CORE) + s.count(rc)
+    for n, s in enumerate(seqs):
+        codes = np.array([idx.get(c, 0) for c in s])
+        best = -1e9
+        for t in range(len(s) - L + 1):
+            w = codes[t:t + L]
+            f = W[np.arange(L), w].sum()
+            r = Wrc[np.arange(L), w].sum()
+            best = max(best, f, r)
+        out[n] = best
     return out
 
 
@@ -99,19 +123,21 @@ def em_gmm(x, mu, sd, pi, iters=200, tol=1e-9, record=0):
 
 def main():
     d = seqdata.build()
-    x = core_counts(d["seqs"])
+    W = ctcf_pwm()
+    x = best_motif_score(d["seqs"], W)
     y = d["y"]
 
     truth = {
-        "core_kmer": CORE,
-        "revcomp": CORE.translate(COMP)[::-1],
+        "feature_matrix": "JASPAR MA0139.1, 19 bp, log2 odds against a uniform background",
+        "pseudocount": 0.8,
         "windows": int(len(x)),
         "true_mixing_proportion": round(float(y.mean()), 4),
         "mean_in_peaks": round(float(x[y == 1].mean()), 4),
         "mean_in_background": round(float(x[y == 0].mean()), 4),
         "sd_in_peaks": round(float(x[y == 1].std(ddof=1)), 4),
         "sd_in_background": round(float(x[y == 0].std(ddof=1)), 4),
-        "max_count": int(x.max()),
+        "max_score": round(float(x.max()), 3),
+        "min_score": round(float(x.min()), 3),
     }
 
     # ---- 1. ten real values, two iterations written out ------------------
@@ -119,19 +145,21 @@ def main():
     pick = np.concatenate([rng.choice(np.where(y == 1)[0], 5, replace=False),
                            rng.choice(np.where(y == 0)[0], 5, replace=False)])
     xs = x[pick]
-    start_mu = [float(xs.max()), float(xs.min())]
-    start_sd = [1.0, 1.0]
+    start_mu = [6.0, 0.0]        # a deliberately vague starting guess
+    start_sd = [6.0, 6.0]
     _, _, steps = em_gmm(xs, start_mu, start_sd, [0.5, 0.5], iters=2, record=2)
     hand = {
         "window_centers": [int(c) for c in d["centers"][pick]],
         "true_labels": [int(v) for v in y[pick]],
-        "values": [float(v) for v in xs],
+        "values": [round(float(v), 3) for v in xs],
         "start": {"mu": start_mu, "sd": start_sd, "pi": [0.5, 0.5]},
         "steps": steps,
     }
 
     # ---- 2. the full fit -------------------------------------------------
-    fit, trace, _ = em_gmm(x, [float(x.max()), 0.0], [1.0, 1.0], [0.5, 0.5])
+    fit, trace, _ = em_gmm(x, [float(np.percentile(x, 90)),
+                               float(np.percentile(x, 10))], [3.0, 3.0],
+                          [0.5, 0.5])
     a = fit["pi"][0] * norm_pdf(x, fit["mu"][0], fit["sd"][0])
     b = fit["pi"][1] * norm_pdf(x, fit["mu"][1], fit["sd"][1])
     r = a / (a + b)
@@ -148,8 +176,8 @@ def main():
     write_values("classical-em-values.json", {
         "real_data": {
             "source": "ENCODE HCT116 CTCF IDR peaks ENCFF072BUT, chr8 only",
-            "feature": f"occurrences of {CORE} or its reverse complement in a "
-                       f"200 bp window",
+            "feature": "best JASPAR MA0139.1 log-odds score in a 200 bp window, "
+                       "both strands",
             **truth},
         "by_hand": hand,
         "full_fit": {
@@ -188,31 +216,32 @@ def main():
               f'text-anchor="middle" font-size="10" fill="currentColor" '
               f'opacity="0.75">{"peak" if y[pick][i] else "bg"}</text>')
     f.line(-0.6, 0.5, len(xs) - 0.4, 0.5, dash="4 3", width=1.1)
-    f.text(f.w / 2, f.h - 6, f"count of {CORE} in the window, and its true label",
+    f.text(f.w / 2, f.h - 6, "best CTCF motif score in the window (bits), and its true label",
            size=11.5, px=True)
     f.legend([("after E step 1", series_color(0), None),
               ("after E step 2", series_color(1), None)],
              x=f.pl + 16, y=f.pt + 18)
     f.save("classical-em-steps.svg",
-           f"Responsibilities assigned to component 1 for ten real chr8 "
-           f"windows after the first and second E step, with each window's "
-           f"{CORE} count and its true label underneath. Windows with no copy "
-           f"of the core move toward component 2 and windows with two or more "
-           f"move toward component 1, and the middle of the range stays "
-           f"undecided.")
+           "Responsibilities assigned to component 1 for ten real chr8 "
+           "windows after the first and second E step, with each window's best "
+           "CTCF motif score and its true label underneath. High-scoring "
+           "windows move toward component 1 and low-scoring ones toward "
+           "component 2, while the middle of the range stays undecided.")
 
     # ---- figure: the fitted mixture over the real histogram --------------
     f = Fig(660, 370, pad=(66, 24, 52, 24))
-    bins = np.arange(-0.5, min(truth["max_count"], 9) + 1.5)
+    bins = np.linspace(x.min(), x.max(), 46)
     h, edges = np.histogram(x, bins=bins, density=True)
-    f.xlim(-0.8, bins[-1] + 0.3).ylim(0, h.max() * 1.18)
-    f.axes(xticks=list(range(0, int(bins[-1]) + 1)),
+    w = edges[1] - edges[0]
+    f.xlim(x.min() - w, x.max() + w).ylim(0, h.max() * 1.18)
+    f.axes(xticks=nice_ticks(x.min(), x.max(), 6),
            yticks=nice_ticks(0, h.max() * 1.18, 5),
-           xlabel=f"copies of {CORE} in a 200 bp window",
+           xlabel="best CTCF motif log-odds score in a 200 bp window (bits)",
            ylabel="density", yfmt=lambda v: f"{v:.2f}")
     for i in range(len(h)):
-        f.rect(edges[i] + 0.06, 0, 0.88, h[i], fill="currentColor", opacity=0.18)
-    grid = np.linspace(-0.8, bins[-1] + 0.3, 400)
+        f.rect(edges[i] + w * 0.06, 0, w * 0.88, h[i], fill="currentColor",
+               opacity=0.18)
+    grid = np.linspace(x.min() - w, x.max() + w, 400)
     for c in (0, 1):
         f.path(list(zip(grid, fit["pi"][c] * norm_pdf(grid, fit["mu"][c],
                                                       fit["sd"][c]))),
@@ -228,8 +257,8 @@ def main():
               ("their sum", "currentColor", None)],
              x=f.pl + 20, y=f.pt + 20)
     f.save("classical-em-fit.svg",
-           f"A two-component Gaussian mixture fitted by EM to the number of "
-           f"{CORE} copies in {len(x):,} real chr8 windows, drawn over the "
+           f"A two-component Gaussian mixture fitted by EM to the best CTCF "
+           f"motif score in {len(x):,} real chr8 windows, drawn over the "
            f"observed histogram. EM converged in {fit['iterations']} "
            f"iterations to weights {fit['pi'][0]:.2f} and {fit['pi'][1]:.2f}, "
            f"against a true peak fraction of "

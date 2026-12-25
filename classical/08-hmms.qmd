@@ -1,0 +1,222 @@
+---
+title: "Hidden Markov models"
+subtitle: "The classical zoo 8"
+description: States, emissions and transitions drawn; the forward algorithm and Viterbi as two different questions; and ChromHMM as the genomics HMM everyone has used.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The three things an HMM is made of, drawn.
+- Why "how likely is this sequence" and "what is the best state path" are different questions, with both answers computed.
+- A real multivariate-Bernoulli HMM fitted to ENCODE chromatin data, which is what ChromHMM is.
+- The thing about chromatin states that is easy to get wrong: where the biological labels come from.
+:::
+
+## A mixture that knows where it is
+
+[A mixture model](07-mixtures-em.qmd) treats every observation as independent. For genomic data that is usually wrong. If bin 1,042 looked like an enhancer, bin 1,043 probably does too, because the things chromatin states describe are kilobases long and the bins are hundreds of bases.
+
+A hidden Markov model adds exactly that. It is a mixture in which the component for observation $t$ depends on the component for observation $t-1$.
+
+Three pieces:
+
+- **States.** A small set of hidden labels, one per position. You never observe them.
+- **Emissions.** For each state, a distribution over what you *do* observe.
+- **Transitions.** For each pair of states, the probability of moving from one to the other at the next position.
+
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="100%" role="img" aria-label="Two hidden states, quiescent and enhancer, each with a self-transition arrow and arrows to the other state, and each emitting a distribution over whether an H3K27ac peak is present. Below them, a row of six genomic bins shows the observed marks." font-family="system-ui, sans-serif">
+<title>The three parts of a hidden Markov model</title>
+<circle cx="180" cy="70" r="40" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<text x="180" y="66" text-anchor="middle" font-size="13" fill="currentColor">quiescent</text>
+<text x="180" y="83" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.8">state 1</text>
+<circle cx="440" cy="70" r="40" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<text x="440" y="66" text-anchor="middle" font-size="13" fill="currentColor">enhancer</text>
+<text x="440" y="83" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.8">state 2</text>
+<path d="M 220 58 Q 310 20 400 58" fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="1.8"/>
+<polygon points="400,58 390,50 393,61" fill="var(--ok-blue, #0072B2)"/>
+<text x="310" y="26" text-anchor="middle" font-size="11.5" fill="var(--ok-blue, #0072B2)">0.10</text>
+<path d="M 400 86 Q 310 124 220 86" fill="none" stroke="var(--ok-blue, #0072B2)" stroke-width="1.8"/>
+<polygon points="220,86 230,94 227,83" fill="var(--ok-blue, #0072B2)"/>
+<text x="310" y="124" text-anchor="middle" font-size="11.5" fill="var(--ok-blue, #0072B2)">0.30</text>
+<path d="M 148 44 A 30 30 0 1 1 152 100" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+<polygon points="152,100 143,93 140,104" fill="currentColor" opacity="0.7"/>
+<text x="92" y="74" text-anchor="middle" font-size="11.5" fill="currentColor">0.90</text>
+<path d="M 472 44 A 30 30 0 1 0 468 100" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+<polygon points="468,100 477,93 480,104" fill="currentColor" opacity="0.7"/>
+<text x="548" y="74" text-anchor="middle" font-size="11.5" fill="currentColor">0.70</text>
+<text x="180" y="138" text-anchor="middle" font-size="11.5" fill="currentColor">emits a peak with p = 0.05</text>
+<text x="440" y="138" text-anchor="middle" font-size="11.5" fill="currentColor">emits a peak with p = 0.80</text>
+<text x="320" y="176" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.85">what you observe, one 200 bp bin at a time</text>
+<g>
+<rect x="150" y="192" width="48" height="26" fill="var(--ok-vermillion, #D55E00)" opacity="0.85"/>
+<rect x="202" y="192" width="48" height="26" fill="var(--ok-vermillion, #D55E00)" opacity="0.85"/>
+<rect x="254" y="192" width="48" height="26" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<rect x="306" y="192" width="48" height="26" fill="var(--ok-vermillion, #D55E00)" opacity="0.85"/>
+<rect x="358" y="192" width="48" height="26" fill="var(--ok-vermillion, #D55E00)" opacity="0.85"/>
+<rect x="410" y="192" width="48" height="26" fill="none" stroke="currentColor" stroke-width="1.2"/>
+</g>
+<text x="174" y="236" text-anchor="middle" font-size="10.5" fill="currentColor">bin 1</text>
+<text x="226" y="236" text-anchor="middle" font-size="10.5" fill="currentColor">2</text>
+<text x="278" y="236" text-anchor="middle" font-size="10.5" fill="currentColor">3</text>
+<text x="330" y="236" text-anchor="middle" font-size="10.5" fill="currentColor">4</text>
+<text x="382" y="236" text-anchor="middle" font-size="10.5" fill="currentColor">5</text>
+<text x="434" y="236" text-anchor="middle" font-size="10.5" fill="currentColor">6</text>
+<text x="490" y="209" text-anchor="start" font-size="10.5" fill="currentColor" opacity="0.85">filled = H3K27ac peak</text>
+</svg>
+<figcaption>A two-state hidden Markov model with one binary emission. The numbers on the arrows are transition probabilities; the numbers under the states are emission probabilities. The six bins at the bottom are what you see.</figcaption>
+</figure>
+
+Those parameters are a teaching example, chosen by hand so the arithmetic below is small enough to print. The arithmetic itself is real.
+
+The self-transition probabilities, 0.90 and 0.70, are the whole point. They say that states persist. An enhancer state expects to stay an enhancer for an average of $1/(1-0.70) = 3.3$ bins, and a quiescent state for 10. That expectation is what stops the model from flickering between labels on noisy data, and it is why an HMM beats a per-bin classifier on a genome.
+
+## Two different questions
+
+Given the observed sequence of six bins, peak, peak, none, peak, peak, none, there are two questions you might want answered, and they are not the same.
+
+### "How likely is this sequence under the model?"
+
+There are $2^6 = 64$ possible state paths. The probability of the observations is the sum over all of them. Computing it by enumerating all 64 gives **0.0025559382**.
+
+The forward algorithm gets the same number without enumerating anything. It carries one quantity per state per bin: $\alpha_t(k)$, the joint probability of everything observed up to bin $t$ together with being in state $k$ at bin $t$. Each is built from the previous bin's values.
+
+![The forward trellis, with the alpha value in every cell and the Viterbi path marked.](../_generated/classical-hmm-trellis.svg){#fig-trellis}
+
+Read the first column. The chain starts quiescent with probability 0.8, and quiescent emits a peak with probability 0.05, so $\alpha_1(\text{quiescent}) = 0.8 \times 0.05 = 0.04$. Starting enhancer has probability 0.2 and enhancer emits a peak with probability 0.80, so $\alpha_1(\text{enhancer}) = 0.2 \times 0.80 = 0.16$. The second column mixes both: $\alpha_2(\text{enhancer}) = (0.04 \times 0.10 + 0.16 \times 0.70) \times 0.80 = 0.0928$.
+
+The total at the last column is 0.0025559382, the same as enumerating the 64 paths. The saving is the point: the forward algorithm costs $O(T k^2)$ instead of $O(k^T)$, which is the difference between instant and never for a genome with millions of bins.
+
+### "What is the single best state path?"
+
+Viterbi runs the same recursion with the sum replaced by a maximum, and keeps a pointer to which predecessor won. Then it walks the pointers back from the end.
+
+Here it returns enhancer, enhancer, enhancer, enhancer, enhancer, quiescent, with probability **0.0011211325**.
+
+Three things to notice. Bin 3 has no peak, and the best path calls it enhancer anyway, because leaving and coming back costs more transition probability than staying and emitting an unlikely observation. That is persistence doing its job.
+
+Second, 0.0011211325 is **43.9 percent** of the 0.0025559382 total. The single most probable path accounts for under half the probability. The other 56 percent is spread over the remaining 63 paths, several of which are nearly as good.
+
+Third, the two questions genuinely differ. Forward asks how much probability the model puts on what you saw, summed over every explanation. Viterbi asks which single explanation is best. A segmentation is a Viterbi answer. A likelihood-ratio test between two models is a forward answer. They are computed by the same recursion with one operator swapped, and conflating them is the usual confusion.
+
+::: {.callout-note collapse="true"}
+## The math
+
+An HMM has start probabilities $\pi_k$, transitions $A_{jk} = P(z_t = k \mid z_{t-1} = j)$ and emissions $b_k(x) = P(x \mid z = k)$.
+
+**Forward.** $\alpha_1(k) = \pi_k b_k(x_1)$ and
+
+$$\alpha_t(k) = \left[\sum_j \alpha_{t-1}(j) A_{jk}\right] b_k(x_t) \qquad P(x_{1:T}) = \sum_k \alpha_T(k)$$
+
+**Viterbi.** $\delta_1(k) = \pi_k b_k(x_1)$ and
+
+$$\delta_t(k) = \left[\max_j \delta_{t-1}(j) A_{jk}\right] b_k(x_t) \qquad \psi_t(k) = \arg\max_j \delta_{t-1}(j) A_{jk}$$
+
+ending with $\max_k \delta_T(k)$ and a backtrace through $\psi$. One sum became a max; everything else is identical.
+
+**Fitting.** With no labeled states, the parameters come from Baum-Welch, which is EM for this model. The E step is the forward-backward algorithm, producing $\gamma_t(k) = P(z_t = k \mid x_{1:T})$, the posterior over states at each position, and $\xi_t(j,k)$, the posterior over transitions. The M step re-estimates $\pi$, $A$ and the emission parameters as weighted counts, exactly as [the mixture M step](07-mixtures-em.qmd) does.
+
+On real sequence lengths the $\alpha$ values underflow within a few hundred positions, so implementations rescale each column to sum to 1 and accumulate the log of the scaling factors. That is the same number, computed in a way that fits in a float.
+
+Posterior decoding is a third option: take $\arg\max_k \gamma_t(k)$ at each position. It maximizes the expected number of correct positions, and unlike Viterbi it can return a path the transition matrix forbids.
+:::
+
+## ChromHMM
+
+The HMM everybody in chromatin biology has used is ChromHMM, from **Jason Ernst and Manolis Kellis**. They introduced the multivariate HMM for chromatin states in *Nature Biotechnology* in 2010, defining 51 states in human T cells from recurrent, spatially coherent combinations of marks. The software paper is the 2012 *Nature Methods* note. Between them came the nine-cell-type analysis in *Nature* in 2011 that linked enhancer states to candidate target genes, and the Roadmap Epigenomics integrative analysis of 111 reference human epigenomes in *Nature* in 2015, which is where most people met the 15-state and 18-state models they now reuse.
+
+The model is the one above with two changes.
+
+**The observations are binarized.** For each mark in each 200 bp bin you record present or absent, not a signal level. That is a substantial loss of information, done on purpose: it makes the model comparable across marks, cell types and labs whose dynamic ranges differ, and it makes the emission parameters a simple set of probabilities.
+
+**The emissions are multivariate.** Each state emits a vector, one 0/1 per mark, and within a state the marks are modeled as independent. So state $k$ is summarized by one probability per mark, and nothing else. That independence-within-a-state assumption is the same one a PWM makes about positions and a naive Bayes classifier makes about features, which [the first page of this part](01-knn-naive-bayes.qmd) set out. It is wrong, and it is what makes the model fit a genome in minutes.
+
+### A real one, fitted here
+
+To make the shape concrete, here is a six-state multivariate-Bernoulli HMM fitted by Baum-Welch to real ENCODE HCT116 peak calls on chr8, in 200 bp bins. Five marks: H3K4me3 (`ENCFF193OXS`), H3K27ac (`ENCFF282FCC`), H3K4me1 (`ENCFF090TSM`), H3K27me3 (`ENCFF139GNZ`) and CTCF (`ENCFF072BUT`). chr8 gives 725,693 bins, of which 131,077 carry at least one mark; training used 215,975 bins. The log-likelihood rose from −686,229 to −170,677 over 25 iterations.
+
+![Emission probabilities of the six fitted states, with the share of bins each takes.](../_generated/classical-hmm-emissions.svg){#fig-emissions}
+
+| state | H3K4me3 | H3K27ac | H3K4me1 | H3K27me3 | CTCF | share of bins | self-transition |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.05 | 0.00 | 0.00 | 0.00 | 0.05 | 39.2% | 0.937 |
+| 2 | 0.00 | 0.00 | 0.00 | 0.91 | 0.01 | 38.8% | 0.968 |
+| 3 | 0.07 | 0.00 | 0.97 | 0.00 | 0.05 | 8.7% | 0.810 |
+| 4 | 0.00 | 0.97 | 0.71 | 0.00 | 0.04 | 6.8% | 0.801 |
+| 5 | 0.99 | 0.92 | 0.84 | 0.00 | 0.06 | 5.4% | 0.872 |
+| 6 | 0.37 | 0.16 | 0.47 | 0.86 | 0.07 | 1.1% | 0.747 |
+
+: A real six-state model. Computed in `_scripts/fig_classical_hmm.py`. {tbl-colwidths="[9,13,13,13,14,10,15,13]"}
+
+### The part people get wrong
+
+Look at that table again and ask what the model produced. It produced six probability vectors, a transition matrix, and an assignment of every bin to a numbered state. Nothing else.
+
+It did not produce the words "enhancer" or "promoter". **The biological labels on chromatin states are assigned by people, after the fact, by looking at the emission table.** That is not a criticism of ChromHMM; Ernst and Kellis are explicit that the method is unsupervised and that states are characterized by their enrichments afterward. But it does change what a chromatin state annotation is, and how you should read one.
+
+Here is the reading, and it is the reading a person supplies:
+
+State 5 has high H3K4me3 with H3K27ac, which is the signature of an active promoter. State 4 has H3K27ac with H3K4me1 and no H3K4me3, the signature of an active enhancer. State 3 has H3K4me1 alone, often called a primed or poised enhancer. State 2 is H3K27me3 at 0.91 and nothing else, Polycomb-repressed. State 1 has nothing, and takes 39.2 percent of chr8: quiescent. State 6, at 1.1 percent, mixes H3K27me3 with partial active marks, and a careful person would label it "mixed" or leave it numbered.
+
+Three things follow.
+
+**The names are hypotheses.** "Enhancer" on a browser track means "a state whose emission vector resembled what the field calls an enhancer". It is not a measurement of enhancer activity, and a reporter assay will disagree with it a good fraction of the time.
+
+**The number of states is a choice.** Fit eight and state 4 may split into two. Fit four and states 3 and 4 merge. The 15-state Roadmap model is a convention, not a discovery, and the states in a 15-state model are not the states in an 18-state model.
+
+**The states are only as good as the marks.** CTCF in the table has an emission probability between 0.01 and 0.07 in every state: this model found no state defined by CTCF, because CTCF peaks do not co-occur strongly with any of these four histone marks at 200 bp resolution. A model trained without H3K27me3 would not have produced state 2 at all, and 38.8 percent of chr8 would have landed somewhere else. What you can see depends on what you measured.
+
+## Segway, for contrast
+
+**Michael Hoffman, Orion Buske, Jie Wang, Zhiping Weng, Jeff Bilmes and William Stafford Noble** published Segway in *Nature Methods* in 2012, trained on chromatin data from a human chronic myeloid leukemia line, and identifying patterns associated with transcription start sites, gene ends, enhancers, CTCF-bound regions and repressed regions.
+
+The differences from ChromHMM are specific and worth knowing.
+
+Segway is a dynamic Bayesian network rather than a plain HMM, which gives it a more flexible dependency structure. It works on **continuous signal at 1 bp resolution** rather than binarized marks in 200 bp bins, so it does not throw away signal level and can place a boundary precisely. It handles missing data natively, which matters when a cell type lacks one assay. And it costs considerably more compute for all of that.
+
+The trade is legible. ChromHMM is fast, coarse, and comparable across hundreds of cell types, which is why consortium annotations use it. Segway is finer and more expensive, which suits a focused question in one or a few cell types. A useful habit is to run both and treat the regions where they agree as the ones you would build on.
+
+## Older HMMs in genomics
+
+The chromatin application is recent. HMMs have been load-bearing in genomics since the 1990s, and two examples are worth knowing because they show the range.
+
+GENSCAN, from **Chris Burge and Samuel Karlin** in the *Journal of Molecular Biology* in 1997, predicts complete gene structures with a probabilistic model of transcriptional, translational and splicing signals, together with length distributions and composition of exons, introns and intergenic regions, using separate parameter sets for different GC compositions. They report 75 to 80 percent of exons identified exactly. The hidden states there are "I am in an intron", "I am in the second exon", and so on, and the emissions are sequence.
+
+PennCNV, cited on [the mixtures page](07-mixtures-em.qmd), uses an HMM over copy-number states, where persistence is the biological fact that copy-number variants are contiguous.
+
+```r
+#| eval: false
+# ChromHMM itself is a Java tool, run from the shell:
+#   java -mx4000M -jar ChromHMM.jar BinarizeBed  CHROMSIZES bed/ cellmarkfiletable.txt binarized/
+#   java -mx4000M -jar ChromHMM.jar LearnModel   binarized/ output/ 15 hg38
+#
+# Then read the emissions back in R and decide what the states are:
+em <- read.delim("output/emissions_15.txt", row.names = 1)
+round(em, 2)        # this table is the thing you are naming
+```
+
+Read `emissions_15.txt` before you use anyone's state annotation, including your own from last year. It takes a minute and it tells you what the numbered states actually are.
+
+## The papers
+
+Ernst J, Kellis M. **Discovery and characterization of chromatin states for systematic annotation of the human genome.** *Nature Biotechnology* 2010;28(8):817-825. PMID [20657582](https://pubmed.ncbi.nlm.nih.gov/20657582/). DOI [10.1038/nbt.1662](https://doi.org/10.1038/nbt.1662).
+
+Ernst J, Kheradpour P, Mikkelsen TS, et al. **Mapping and analysis of chromatin state dynamics in nine human cell types.** *Nature* 2011;473(7345):43-49. PMID [21441907](https://pubmed.ncbi.nlm.nih.gov/21441907/). DOI [10.1038/nature09906](https://doi.org/10.1038/nature09906).
+
+Ernst J, Kellis M. **ChromHMM: automating chromatin-state discovery and characterization.** *Nature Methods* 2012;9(3):215-216. PMID [22373907](https://pubmed.ncbi.nlm.nih.gov/22373907/). DOI [10.1038/nmeth.1906](https://doi.org/10.1038/nmeth.1906).
+
+Hoffman MM, Buske OJ, Wang J, Weng Z, Bilmes JA, Noble WS. **Unsupervised pattern discovery in human chromatin structure through genomic segmentation.** *Nature Methods* 2012;9(5):473-476. PMID [22426492](https://pubmed.ncbi.nlm.nih.gov/22426492/). DOI [10.1038/nmeth.1937](https://doi.org/10.1038/nmeth.1937).
+
+Roadmap Epigenomics Consortium, Kundaje A, Meuleman W, Ernst J, et al. **Integrative analysis of 111 reference human epigenomes.** *Nature* 2015;518(7539):317-330. PMID [25693563](https://pubmed.ncbi.nlm.nih.gov/25693563/). DOI [10.1038/nature14248](https://doi.org/10.1038/nature14248).
+
+Burge C, Karlin S. **Prediction of complete gene structures in human genomic DNA.** *Journal of Molecular Biology* 1997;268(1):78-94. PMID [9149143](https://pubmed.ncbi.nlm.nih.gov/9149143/). DOI [10.1006/jmbi.1997.0951](https://doi.org/10.1006/jmbi.1997.0951).
+
+The Baum-Welch algorithm (Baum et al., *Annals of Mathematical Statistics* 1970), the Viterbi algorithm (*IEEE Transactions on Information Theory* 1967) and Rabiner's tutorial (*Proceedings of the IEEE* 1989) are not indexed in PubMed.
+
+## Where this shows up
+
+- [ChromHMM](../atlas/chromhmm.qmd) is the atlas card for the model this page builds to.
+- [Mixtures and EM](07-mixtures-em.qmd) is this model with the transitions removed, and supplies the fitting algorithm.
+- [Dilated convolutions](../deep/06-dilated-convolutions.qmd) is how deep models get the long-range context an HMM gets from persistence.
+- [Failure modes](../reading/04-failure-modes.qmd) covers what goes wrong when a state annotation is used as ground truth.

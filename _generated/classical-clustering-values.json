@@ -6,9 +6,9 @@
     {
       "ari_vs_peak_label": 0.0013,
       "k": 2,
-      "mean_bootstrap_ari": 0.9764,
+      "mean_bootstrap_ari": 0.9762,
       "mean_silhouette": 0.2599,
-      "sd_bootstrap_ari": 0.0177,
+      "sd_bootstrap_ari": 0.0176,
       "wcss": 14518.1
     },
     {

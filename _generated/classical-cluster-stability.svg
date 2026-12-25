@@ -38,8 +38,8 @@
 <text x="58.00" y="41.05" text-anchor="end" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">1.00</text>
 <text x="351.00" y="342.00" text-anchor="middle" font-size="12.5" font-weight="normal" fill="currentColor" opacity="1.0">k</text>
 <text x="14" y="161.00" text-anchor="middle" font-size="12.5" fill="currentColor" transform="rotate(-90 14 161.00)">mean adjusted Rand index over 50 subsamples</text>
-<line x1="97.67" y1="47.82" x2="97.67" y2="38.59" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
-<circle cx="97.67" cy="43.21" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
+<line x1="97.67" y1="47.85" x2="97.67" y2="38.67" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
+<circle cx="97.67" cy="43.26" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
 <line x1="161.00" y1="113.43" x2="161.00" y2="37.05" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
 <circle cx="161.00" cy="60.17" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
 <line x1="224.33" y1="78.88" x2="224.33" y2="57.32" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
@@ -56,5 +56,5 @@
 <circle cx="541.00" cy="116.61" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
 <line x1="604.33" y1="173.06" x2="604.33" y2="117.53" stroke="var(--ok-blue, #0072B2)" stroke-width="1.4" opacity="1.0" />
 <circle cx="604.33" cy="145.29" r="5" fill="var(--ok-blue, #0072B2)" stroke="none" stroke-width="1.2" />
-<text x="97.67" y="33.21" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.98</text>
+<text x="97.67" y="33.26" text-anchor="middle" font-size="11" font-weight="normal" fill="currentColor" opacity="1.0">0.98</text>
 </svg>

@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -255,6 +256,24 @@ def run_task(task: dict) -> dict | None:
 RESERVED_VALUE_NAMES = {"manifest", "values"}
 
 
+def finite_only(node, path: str, bad: list[str]):
+    """Replace NaN and +/-Infinity with null, recording where they were.
+
+    Python's json.dump writes those three as bare NaN/Infinity, which is not
+    valid JSON. A single one of them anywhere makes the whole of values.json
+    unreadable to the {{< val >}} shortcode, and every number on every page
+    silently turns into a missing-value marker. So they are scrubbed here,
+    loudly, rather than being allowed to take the site down."""
+    if isinstance(node, dict):
+        return {k: finite_only(v, f"{path}.{k}", bad) for k, v in node.items()}
+    if isinstance(node, list):
+        return [finite_only(v, f"{path}[{i}]", bad) for i, v in enumerate(node)]
+    if isinstance(node, float) and not math.isfinite(node):
+        bad.append(f"{path.lstrip('.')}={node}")
+        return None
+    return node
+
+
 def group_name(path: Path) -> str:
     """The {{< val >}} group a JSON file's numbers live under: its file stem.
 
@@ -297,14 +316,20 @@ def merge_values() -> int:
             # a copy of a raw JASPAR record, not a page's numbers: too big to put
             # in front of every page, and the figure script reads it from disk
             continue
+        bad: list[str] = []
+        data = finite_only(data, "", bad)
+        if bad:
+            log(f"{path.name}: {len(bad)} non-finite number(s) written as null "
+                f"(first: {bad[0]}); the script should not emit NaN or Infinity")
         if name in merged:
             log(f"{path.name}: group {name!r} is already filled; this file wins")
         merged[name] = data
 
     try:
-        VALUES.write_text(json.dumps(merged, indent=2, sort_keys=True) + "\n",
-                          encoding="utf-8")
-    except OSError as e:
+        VALUES.write_text(
+            json.dumps(merged, indent=2, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8")
+    except (OSError, ValueError) as e:
         log(f"cannot write _generated/values.json: {e}")
         return 0
     size = VALUES.stat().st_size

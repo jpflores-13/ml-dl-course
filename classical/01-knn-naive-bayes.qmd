@@ -1,0 +1,161 @@
+---
+title: "Nearest neighbors and naive Bayes"
+subtitle: "The classical zoo 1"
+description: Two models with almost no parameters, and what each of them assumes about your data without telling you.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- The whole k-nearest-neighbors algorithm, read off one picture.
+- Why the distance metric, not k, is the real modeling decision.
+- What happens to "nearest" when you have two thousand features, measured on real chromatin data.
+- What the "naive" in naive Bayes assumes, and why you already accepted that assumption when you first used a PWM.
+:::
+
+## A model that does not fit anything
+
+Every model in [Foundations](../foundations/01-what-is-a-model.qmd) had parameters. Linear regression had slopes. Logistic regression had log-odds weights. A PWM had a number for every base at every position.
+
+k-nearest neighbors has none. You keep the training data. When a new region arrives you find the k training regions closest to it and let them vote.
+
+Here are twelve labeled regions, placed by DNase signal and conservation. Six were bound in the experiment, six were not. The query region sits at DNase 7.0, conservation 0.56.
+
+![k-nearest neighbors on twelve teaching regions. The dashed rings mark the three and the seven nearest neighbors measured in the raw units of the two axes.](../_generated/classical-knn-example.svg){#fig-knn}
+
+These twelve points are an invented teaching example, not measurements. The arithmetic on them is real.
+
+In the raw units of the plot, the three nearest neighbors are B4, B6 and A6, at distances 0.531, 0.583 and 1.003. Two of the three are unbound, so k = 3 predicts unbound. Widen to seven and you pick up B5, A4, B2 and A2: four unbound against three bound. Still unbound. Every value of k from 1 to 7 gives the same answer.
+
+That looks stable. It is not.
+
+## The distance metric is the model
+
+Look at the axes in @fig-knn. DNase runs from 0 to about 15. Conservation runs from 0 to 1. A one-unit change in DNase and a one-unit change in conservation are not comparable quantities, but Euclidean distance adds their squares as though they were. In raw units the conservation axis contributes almost nothing, and the ranking is set by DNase alone.
+
+Divide DNase by its range first, so both features span the unit interval, and the neighbor list changes completely:
+
+| k | nearest neighbors, raw units | vote | nearest neighbors, rescaled | vote |
+|---|---|---|---|---|
+| 1 | B4 | not bound | A6 | bound |
+| 3 | B4, B6, A6 | 2 to 1 not bound | A6, B5, B4 | 2 to 1 not bound |
+| 5 | B4, B6, A6, B5, A4 | 3 to 2 not bound | A6, B5, B4, A5, A2 | 3 to 2 bound |
+| 7 | + B2, A2 | 4 to 3 not bound | + B6, A4 | 4 to 3 bound |
+
+: The same query, the same data, two distance metrics. Computed in `_scripts/fig_classical_knn.py`. {tbl-colwidths="[6,34,18,24,18]"}
+
+Nothing about the data changed. The prediction flipped because you chose a different definition of "near". k-nearest neighbors has no parameters to fit, so all of the modeling went into the distance function, where it is easy not to notice.
+
+On the real chr8 data below, the choice is worth a few points of auROC:
+
+| distance | auROC | auPRC |
+|---|---|---|
+| Euclidean on raw 4-mer counts | 0.620 | 0.644 |
+| Euclidean on standardized counts | 0.629 | 0.651 |
+| Cosine on raw counts | 0.628 | 0.650 |
+| Manhattan on standardized counts | 0.628 | 0.656 |
+
+: k = 25, held-out half of chr8. {tbl-colwidths="[46,27,27]"}
+
+::: {.callout-note collapse="true"}
+## The math
+
+For a query $x$ and training points $x_i$, kNN predicts by majority vote over the $k$ smallest values of $d(x, x_i)$. The Minkowski family covers the common choices:
+
+$$d_p(x, z) = \left( \sum_{j=1}^{P} |x_j - z_j|^p \right)^{1/p}$$
+
+with $p = 2$ Euclidean and $p = 1$ Manhattan. Cosine distance drops the magnitude entirely:
+
+$$d_{\cos}(x, z) = 1 - \frac{x^\top z}{\lVert x \rVert \, \lVert z \rVert}$$
+
+which is why it behaves differently on count data, where the total count varies with how much sequence you handed it.
+
+Standardizing feature $j$ by its standard deviation $s_j$ is equivalent to a weighted Euclidean distance with weights $1/s_j^2$. There is no reason to believe those are the right weights. There is also no reason to believe that 1 is.
+:::
+
+## The curse of dimensionality, measured
+
+The appeal of kNN is that "nearby" means "similar". In two dimensions that holds. In a thousand it stops holding, and it stops holding for a reason you can measure.
+
+Take 1,200 real 200 bp windows from chr8 and ask, for each of 400 query windows, how far away the nearest of the others is and how far away the farthest is. Then do it again using more features.
+
+![Distance contrast against the number of real k-mer features used to compute it.](../_generated/classical-knn-curse.svg){#fig-curse}
+
+The contrast rises first and then collapses. With one feature the farthest window is only 0.77 times farther than the nearest, because a single k-mer count takes few distinct values and ties are everywhere. Contrast peaks around 16 features, where the farthest is 6.2 times farther than the nearest. After that it falls the whole way: 1.79 at 136 features, 1.14 at 300, and 0.62 once all 2,080 canonical 6-mer counts are in the distance. At that point the farthest of 1,200 windows is about one and a half times as far as the nearest, every window is roughly equidistant from every other, and "the 25 nearest" has stopped being a meaningful set.
+
+This is not a quirk of chromatin data. It happens whenever the features are many and only weakly informative, which describes most genomics feature tables. It is also why dimension reduction almost always comes before a distance-based method, and why [PCA](04-pca-svd-nmf.qmd) shows up at the start of so many single-cell pipelines.
+
+## kNN on real data
+
+The dataset for the next three pages is the same one, so it is worth stating once.
+
+Positives are the 2,641 ENCODE HCT116 CTCF IDR peaks (`ENCFF072BUT`) that fall on chr8, taken as 200 bp windows centered on each peak's own summit. Negatives are 2,641 chr8 windows that overlap no peak in that file, **GC-matched to the positives** in two-percent bins: the median GC of both classes is 0.445, so GC content on its own cannot separate them. Sequence is hg38 chr8 from UCSC. Windows whose center is below chr8:90,000,000 train; the rest are held out. The split is positional rather than random, for the reason given in [cross-validation](../foundations/08-cross-validation.qmd).
+
+That leaves 2,914 training windows and 2,368 held out. Features are counts of canonical 4-mers, 136 of them.
+
+![Held-out auROC against k.](../_generated/classical-knn-k.svg){#fig-knnk}
+
+One neighbor gives auROC 0.554, barely above chance. Performance climbs steadily to 0.656 at k = 401, which is a seventh of the training set. That is the opposite of the usual story about large k oversmoothing, and it tells you something: at these feature counts a single neighbor carries almost no signal, and the model only works by averaging a large neighborhood. Accuracy peaks earlier, at 0.579 around k = 25, because accuracy and ranking are different questions ([evaluation](../foundations/09-evaluation.qmd)).
+
+```r
+#| eval: false
+library(class)
+
+# X_train: windows x k-mer counts, standardized with the TRAINING statistics
+sc <- scale(X_train)
+pred <- knn(train = sc,
+            test  = scale(X_test, center = attr(sc, "scaled:center"),
+                                  scale  = attr(sc, "scaled:scale")),
+            cl    = y_train,
+            k     = 25,
+            prob  = TRUE)
+```
+
+Scaling the test set with the training set's own center and scale, rather than its own, is not a detail. Doing it the other way is a quiet form of leakage.
+
+## Naive Bayes, and the assumption you already made
+
+Naive Bayes turns the question around. Instead of asking which training points a region resembles, it asks: under a model of what bound regions look like, and a model of what the background looks like, which is more likely to have produced this one?
+
+By Bayes' rule you want $P(\text{bound} \mid x)$ and you have models of $P(x \mid \text{bound})$. The awkward part is that $x$ has many components, and modeling their joint distribution is hopeless. So you assume they are independent given the class, multiply the per-feature probabilities, and accept whatever that costs you. That assumption is the "naive".
+
+Fit a multinomial naive Bayes on the same 4-mer counts and you get auROC 0.633 and auPRC 0.642 on the held-out half, slightly ahead of kNN at any k tried, from a model that is one pass over the training counts. The 4-mers with the largest log-ratio between the two classes are `GCGC` (0.703), `CGCG` (0.616), `AGCG` (0.476) and `CGAC` (0.433): CpG-containing words, which fits what is known about CTCF sites, and which GC matching does not remove because GC content and CpG density are different things.
+
+### A PWM is a naive Bayes classifier
+
+Here is the link back to the spine of this guide. A position weight matrix scores a sequence by adding up one number per position:
+
+$$\text{score}(s) = \sum_{j=1}^{L} \log_2 \frac{p_{j, s_j}}{b_{s_j}}$$
+
+Each term is $\log_2 P(\text{base at } j \mid \text{bound}) - \log_2 P(\text{base at } j \mid \text{background})$. Adding them is multiplying the probabilities. Multiplying them assumes the positions are independent given the class.
+
+That is exactly the naive Bayes assumption, applied to sequence positions instead of to features. When [the PWM page](../foundations/04-pwm.qmd) said that a PWM cannot represent a dependency between position 3 and position 7, it was saying that a naive Bayes classifier cannot represent an interaction between two features. Same limitation, two names.
+
+::: {.callout-note collapse="true"}
+## The math
+
+With class $y$ and features $x_1, \dots, x_P$:
+
+$$P(y \mid x) \propto P(y) \prod_{j=1}^{P} P(x_j \mid y)$$
+
+Taking logs and forming the log-odds between two classes:
+
+$$\log \frac{P(y = 1 \mid x)}{P(y = 0 \mid x)} = \log \frac{P(y=1)}{P(y=0)} + \sum_{j=1}^{P} \log \frac{P(x_j \mid y = 1)}{P(x_j \mid y = 0)}$$
+
+which is an intercept plus a sum of per-feature log-ratios: a linear function of those log-ratios. A PWM is this with $x_j$ the base at position $j$, the prior folded into the threshold, and $P(x_j \mid y = 0)$ the background base composition.
+
+The difference from [logistic regression](../foundations/03-logistic-regression.qmd) is where the weights come from. Naive Bayes reads them off the class-conditional counts and never looks at them again. Logistic regression fits them jointly, so a weight can shrink to account for what another feature already explains. That is why logistic regression handles correlated features better, and why naive Bayes can still win when $n$ is small.
+:::
+
+Naive Bayes stays useful for the same reason PWMs do. It needs very little data per parameter, it trains in one pass, and when the features really are close to conditionally independent the independence assumption costs almost nothing. When they are not, it is overconfident: the probabilities it reports are pushed toward 0 and 1, because it counts the same evidence several times through correlated features. Its ranking can still be good while its calibration is poor, which is a case [the evaluation page](../foundations/09-evaluation.qmd) treats directly.
+
+## The papers
+
+Nearest neighbors (Fix and Hodges 1951; Cover and Hart, *IEEE Transactions on Information Theory* 1967) and naive Bayes predate the biomedical indexing of either, so they are named here without a PMID. The genomics use of a naive Bayes assumption over sequence positions is the position weight matrix, whose papers are cited on [that page](../foundations/04-pwm.qmd).
+
+## Where this shows up
+
+- [Trees, forests and boosting](02-trees-forests-boosting.qmd) take the same chr8 features and do far better, by letting features interact.
+- [PCA, SVD and NMF](04-pca-svd-nmf.qmd) is the usual answer to @fig-curse.
+- [Position weight matrices](../foundations/04-pwm.qmd) is the naive Bayes classifier most genomicists met first.
+- [scVI](../atlas/scvi.qmd) replaces the kNN graph's input space with a learned one, for exactly the reason in @fig-curse.

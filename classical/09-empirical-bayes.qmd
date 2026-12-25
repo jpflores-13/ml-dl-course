@@ -1,0 +1,198 @@
+---
+title: "Empirical Bayes and shrinkage"
+subtitle: "The classical zoo 9"
+description: Why borrowing strength across genes is the right move when you have three replicates, and what limma and DESeq2 are actually doing when they shrink.
+---
+
+::: {.callout-note}
+## What you'll get out of this
+
+- What shrinkage is, shown on real per-gene variance estimates.
+- Why a per-gene estimate from three replicates is close to useless on its own.
+- What limma's moderated t and DESeq2's dispersion shrinkage compute, with the hyperparameters fitted here on real data.
+- When shrinkage helps and when it hides the thing you were looking for.
+:::
+
+## The problem with three
+
+You ran three replicates. For each of twelve thousand genes you now have a mean and a variance, and you want to know which genes moved.
+
+The mean is fine. Three numbers give a tolerable estimate of a mean. The variance is the problem: a sample variance from $n = 3$ has two degrees of freedom, and its sampling distribution is so wide that some genes will show a variance near zero purely by accident. Those genes get a huge t-statistic and go to the top of your list, and they are not real.
+
+This is not a small effect. Using five real K562 RNA-seq libraries from ENCODE, with 11,159 genes expressed in all of them, the per-gene sample variance of $\log_2(\text{TPM}+1)$ ranges from **0.000117 to 32.23**, a spread of 275,000-fold, with a median of 0.0995. Some genes really are more variable than others. Nothing like a 275,000-fold spread is real.
+
+The fix is the one every genomicist half-knows: genes with similar expression behave similarly, so use the other eleven thousand genes to inform what you expect from this one. Formalized, that is empirical Bayes.
+
+## Shrinkage, drawn
+
+The idea in one sentence: pull every noisy estimate part of the way toward a common value, with the pull larger when the estimate is noisier.
+
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="100%" role="img" aria-label="Twelve per-gene estimates on a line are shown twice: in the upper row they are spread widely, and in the lower row each has moved toward a central prior value, with the most extreme estimates moving furthest." font-family="system-ui, sans-serif">
+<title>Shrinkage toward a common prior</title>
+<line x1="60" y1="60" x2="600" y2="60" stroke="currentColor" stroke-width="1.2"/>
+<line x1="60" y1="180" x2="600" y2="180" stroke="currentColor" stroke-width="1.2"/>
+<text x="54" y="64" text-anchor="end" font-size="11.5" fill="currentColor">raw</text>
+<text x="54" y="184" text-anchor="end" font-size="11.5" fill="currentColor">moderated</text>
+<line x1="330" y1="36" x2="330" y2="204" stroke="var(--ok-vermillion, #D55E00)" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="336" y="32" text-anchor="start" font-size="11.5" fill="var(--ok-vermillion, #D55E00)">the prior, fitted from all the genes</text>
+<g>
+<circle cx="78" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="162" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 78 68 L 162 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="130" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="199" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 130 68 L 199 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="205" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="252" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 205 68 L 252 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="268" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="296" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 268 68 L 296 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="316" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="326" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 316 68 L 326 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="352" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="345" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 352 68 L 345 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="404" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="378" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 404 68 L 378 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="470" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="420" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 470 68 L 420 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="548" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="470" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 548 68 L 470 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+<circle cx="588" cy="60" r="5" fill="var(--ok-blue, #0072B2)"/><circle cx="496" cy="180" r="5" fill="var(--ok-blue, #0072B2)"/><path d="M 588 68 L 496 172" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+</g>
+<text x="330" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.85">per-gene variance estimate, increasing to the right</text>
+</svg>
+<figcaption>Each gene's own estimate moves toward a prior value fitted from all the genes together. The furthest estimates move the furthest, because an extreme estimate from a handful of replicates is more likely to be noise than news.</figcaption>
+</figure>
+
+The pull is not arbitrary. It is a weighted average of this gene's estimate and the prior, with the weights set by how much information each carries. That is what makes it a Bayesian posterior rather than a fudge, and "empirical" Bayes means the prior itself is estimated from the data instead of being asserted.
+
+## limma: moderated variance
+
+**Gordon Smyth** set this out in *Statistical Applications in Genetics and Molecular Biology* in 2004, developing an earlier hierarchical model of Lönnstedt and Speed into a method for arbitrary designs. The implementation is limma, whose current description is in *Nucleic Acids Research* in 2015 from **Matthew Ritchie, Belinda Phipson, Di Wu, Yifang Hu, Charity Law, Wei Shi and Gordon Smyth**.
+
+The model assumes that gene-level variances are themselves drawn from a distribution, with a prior pinned down by two numbers: prior degrees of freedom $d_0$, which says how much the prior is worth, and a prior variance $s_0^2$, which says what it points at. Both are estimated from the observed spread of all the genes' variances. The estimate limma then uses for a gene is a weighted average of the prior variance and that gene's own, with the weights being exactly those two degrees-of-freedom counts.
+
+Fitted on the five real K562 libraries, with $d_g = 4$ residual degrees of freedom per gene, this gives **$d_0 = 2.10$** and **$s_0^2 = 0.0781$**.
+
+::: {.callout-note collapse="true"}
+## The math
+
+Write the gene-level model hierarchically. Given the gene's true variance $\sigma_g^2$, the sample variance is chi-square distributed:
+
+$$s_g^2 \mid \sigma_g^2 \;\sim\; \frac{\sigma_g^2}{d_g} \chi^2_{d_g}$$
+
+and the true variances are themselves drawn from a scaled inverse chi-square prior:
+
+$$\frac{1}{\sigma_g^2} \;\sim\; \frac{1}{d_0 s_0^2} \chi^2_{d_0}$$
+
+That prior is conjugate, so the posterior mean of $\sigma_g^2$ has a closed form, and it is the weighted average quoted above:
+
+$$\tilde{s}_g^2 = \frac{d_0 s_0^2 + d_g s_g^2}{d_0 + d_g}$$
+
+The two hyperparameters come from matching moments on the log scale, which is Smyth's construction. With $z_g = \log s_g^2$, the model implies
+
+$$\mathrm{E}[z_g] = \log s_0^2 + \psi\!\left(\tfrac{d_g}{2}\right) - \psi\!\left(\tfrac{d_0}{2}\right) + \log\frac{d_0}{d_g}$$
+$$\mathrm{Var}[z_g] = \psi'\!\left(\tfrac{d_g}{2}\right) + \psi'\!\left(\tfrac{d_0}{2}\right)$$
+
+with $\psi$ the digamma function and $\psi'$ the trigamma function. Set the observed mean and variance of $z_g$ equal to these and solve: the variance equation gives $d_0$, and substituting it into the mean equation gives $s_0^2$. The trigamma term $\psi'(d_g/2)$ is the variance a log sample variance has purely from sampling, so the whole construction amounts to asking how much of the observed spread in $z_g$ is more than sampling noise can explain, and calling the rest real biological heterogeneity. If the observed spread is no larger than $\psi'(d_g/2)$, the estimate of $d_0$ runs to infinity and every gene gets the pooled variance.
+
+The statistic is then $\tilde{t}_g = \hat{\beta}_g / (\tilde{s}_g \sqrt{v_g})$, which under the null follows a t-distribution on $d_g + d_0$ degrees of freedom, not $d_g$. Those extra 2.10 degrees of freedom are where the increased power comes from; they are not free, and they are only valid if the hierarchical model is roughly right.
+
+`_scripts/fig_classical_eb.py` implements exactly this moment matching on the real ENCODE variances.
+:::
+
+Read $d_0$ as replicates. The prior carries the weight of 2.10 extra degrees of freedom per gene, so the moderated variance is $2.10/(2.10+4) = 34.4$ percent prior and 65.6 percent this gene's own data. Borrowing strength across 11,159 genes bought the equivalent of about two more replicates, for free.
+
+![Raw against moderated per-gene variance on five real K562 libraries, both on log scales.](../_generated/classical-eb-shrinkage.svg){#fig-shrink}
+
+The spread collapses from 275,000-fold to **785-fold**. Of the 11,159 genes, 6,329 had their variance revised down and 4,830 revised up. That second number is the half people forget: shrinkage is not a variance reduction, it is a correction toward the middle, and genes whose sample variance came out implausibly small get pushed up, which is exactly the fix for the spurious-t problem.
+
+The statistic limma then reports is the **moderated t**: the same t-statistic with $\tilde{s}_g^2$ in place of $s_g^2$, and with a distribution that accounts for the extra degrees of freedom the prior contributed. On this data, the top 200 genes by raw t and by moderated t overlap in only 94 of 200. Almost half the top of the list changes.
+
+### Why this matters most when n is 3
+
+Take the first three of the five libraries and redo everything with two degrees of freedom. The fitted prior is $d_0 = 1.84$, $s_0^2 = 0.0656$.
+
+Now ask how well the three-replicate analysis reproduces the five-replicate one. Rank genes by the five-replicate moderated t, take the top 200, and see how many of the three-replicate top 200 are in it:
+
+| three-replicate statistic | top-200 genes shared with the five-replicate result |
+|---|---|
+| raw t | 46 of 200 |
+| moderated t | **151 of 200** |
+
+: Computed in `_scripts/fig_classical_eb.py`. {tbl-colwidths="[50,50]"}
+
+With raw t, three replicates reproduce under a quarter of what five replicates find. With moderated t, three quarters. The extra information did not come from the experiment. It came from the assumption that genes resemble each other, which is cheap, checkable, and close enough to true.
+
+Note the one thing moderation does not change: the ranking of the variances themselves. The Spearman correlation between the three-replicate and five-replicate variance estimates is 0.874 whether or not you moderate, because at fixed degrees of freedom the formula above is monotone in $s_g^2$. What changes is which *genes* come top, because the statistic divides a per-gene effect size by it.
+
+## DESeq2: dispersion shrinkage
+
+Count data need the same idea in a different place. [Generalized linear models](../foundations/06-glms.qmd) got as far as the negative binomial, whose variance is
+
+$$\mathrm{Var}(K) = \mu + \alpha \mu^2$$
+
+with $\alpha$ the dispersion. There is one $\alpha$ per gene, estimated from the same handful of replicates, with the same instability.
+
+What DESeq2 adds, from **Michael Love, Wolfgang Huber and Simon Anders** in *Genome Biology* in 2014, is that dispersion is not independent of expression: low-count genes are relatively noisier. So the prior is not a single number but a **trend**, a smooth curve of dispersion against mean, fitted across all genes. Each gene's dispersion is then shrunk toward the trend at its own mean.
+
+Fitted on the same five real K562 libraries, 11,034 genes have an estimable dispersion. The trend, parameterized as $\alpha(\mu) = a_1/\mu + a_0$, comes out as $a_1 = 2.169$ and $a_0 = 0.0957$: dispersion falls with expression and flattens to about 0.096 for well-expressed genes. The log residuals around that trend have standard deviation 1.361, which is what sets the shrinkage weight, here 0.742 on the gene's own estimate.
+
+![Gene-wise dispersion against mean count, with the fitted trend and the shrunk estimates.](../_generated/classical-eb-dispersion.svg){#fig-disp}
+
+The interquartile range of the dispersions narrows from 0.0989 to 0.0829 and the median moves from 0.0554 to 0.0645, while the trend itself does not move. Low-count genes, where the estimate was worst, move most.
+
+DESeq2 does something important that limma's variance moderation does not, and it is worth knowing: **genes with dispersion far above the trend are not shrunk**. A gene that is genuinely much noisier than its neighbors keeps its high dispersion, because shrinking it would manufacture false positives for it. The shrinkage is deliberately one-sided in its aggressiveness. If you have an outlier gene, the model is built to let it stay an outlier.
+
+### The second shrinkage: fold changes
+
+DESeq2 also shrinks the log fold changes themselves. The reason is visible in any MA plot: a gene with five counts in one condition and one in the other has an estimated log2 fold change of 2.3, and no information behind it. Without shrinkage those genes dominate any ranking by effect size.
+
+The modern estimator is apeglm, from **Anqi Zhu, Joseph Ibrahim and Michael Love** in *Bioinformatics* in 2019, which uses a heavy-tailed Cauchy prior on the effect sizes. Heavy tails matter: a normal prior shrinks genuinely large fold changes toward zero along with the noise, while a Cauchy prior leaves a large, well-supported fold change nearly alone and still crushes the unsupported ones. Their reported result is lower bias than earlier shrinkage estimators while still reducing variance for genes with little information.
+
+So a DESeq2 run contains two separate empirical-Bayes steps, on two different quantities, for two different reasons: dispersion shrinkage so the test is calibrated, and log fold change shrinkage so the effect sizes rank sensibly. The `lfcShrink()` call is not cosmetic, and `results()` without it gives you the unshrunk estimates.
+
+```r
+#| eval: false
+library(DESeq2)
+
+dds <- DESeqDataSetFromMatrix(counts, coldata, ~ condition) |> DESeq()
+
+plotDispEsts(dds)      # @fig-disp for your own data; look at it every time
+
+res <- lfcShrink(dds, coef = "condition_treated_vs_control", type = "apeglm")
+```
+
+```r
+#| eval: false
+library(limma)
+
+fit <- lmFit(logcpm, design) |> eBayes()
+
+fit$df.prior        # d0, the prior degrees of freedom
+fit$s2.prior        # s0^2, the prior variance
+topTable(fit, coef = 2, number = 20)
+```
+
+`fit$df.prior` is the single most informative number in a limma run and almost nobody prints it. A $d_0$ near zero means the genes disagree so much that the prior carries no weight, and the moderated analysis is nearly the unmoderated one. A very large $d_0$ means the gene-level variances are nearly identical, and you are effectively doing a t-test with a pooled variance. Either extreme is worth noticing before you read the gene list.
+
+## When shrinkage is the wrong move
+
+Shrinkage trades variance for bias, deliberately. Three situations where the trade goes badly:
+
+**When the thing you are looking for is the variance.** If your question is which genes are more variable between individuals, or which regions are more variable across cell types, shrinking the variances toward a common value removes the signal. Use a method built for differential variability instead.
+
+**When the genes do not form one population.** The prior is fitted across all genes at once. If your matrix contains two very different sets, spike-ins and endogenous genes, or a knocked-out gene among normal ones, the fitted prior belongs to neither, and every gene is pulled toward an average of two things. Filter first.
+
+**When n is actually large.** With twenty replicates, $d_g = 19$ swamps any plausible $d_0$, and the moderated estimate is the raw one. That is the method behaving correctly. It also means that quoting shrinkage as a methodological strength in a large study is quoting something that did nothing.
+
+The general shape is one worth carrying beyond differential expression. Whenever you have many parallel estimates of the same kind of quantity, each from very little data, the individual estimates are worse than they look and the collection tells you how to improve each one. That is the argument behind limma, behind DESeq2, behind the adaptive shrinkage used for false discovery rates, and behind a good deal of what regularization does in [the foundations](../foundations/05-regularization.qmd). A ridge penalty is a normal prior on the coefficients; a lasso penalty is a Laplace prior. Shrinkage and regularization are the same instinct, applied once per gene instead of once per coefficient.
+
+## The papers
+
+Smyth GK. **Linear models and empirical Bayes methods for assessing differential expression in microarray experiments.** *Statistical Applications in Genetics and Molecular Biology* 2004;3:Article3. PMID [16646809](https://pubmed.ncbi.nlm.nih.gov/16646809/). DOI [10.2202/1544-6115.1027](https://doi.org/10.2202/1544-6115.1027).
+
+Ritchie ME, Phipson B, Wu D, et al. **limma powers differential expression analyses for RNA-sequencing and microarray studies.** *Nucleic Acids Research* 2015;43(7):e47. PMID [25605792](https://pubmed.ncbi.nlm.nih.gov/25605792/). DOI [10.1093/nar/gkv007](https://doi.org/10.1093/nar/gkv007).
+
+Love MI, Huber W, Anders S. **Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2.** *Genome Biology* 2014;15(12):550. PMID [25516281](https://pubmed.ncbi.nlm.nih.gov/25516281/). DOI [10.1186/s13059-014-0550-8](https://doi.org/10.1186/s13059-014-0550-8).
+
+Zhu A, Ibrahim JG, Love MI. **Heavy-tailed prior distributions for sequence count data: removing the noise and preserving large differences.** *Bioinformatics* 2019;35(12):2084-2092. PMID [30395178](https://pubmed.ncbi.nlm.nih.gov/30395178/). DOI [10.1093/bioinformatics/bty895](https://doi.org/10.1093/bioinformatics/bty895).
+
+The James-Stein estimator (*Proceedings of the Fourth Berkeley Symposium* 1961) and Efron and Morris's papers on empirical Bayes in the 1970s are not indexed in PubMed and are named here without a PMID.
+
+## Where this shows up
+
+- [Generalized linear models](../foundations/06-glms.qmd) is where the negative binomial and its dispersion came from; this page closes that loop.
+- [Regularization](../foundations/05-regularization.qmd) is the same instinct applied to coefficients.
+- [Evaluation](../foundations/09-evaluation.qmd) is where the false discovery rate control that follows these statistics lives.
+- [Mixtures and EM](07-mixtures-em.qmd) shares the latent-variable machinery that fits hierarchical models of this kind.
+- [The referee checklist](../reading/05-referee-checklist.qmd) asks whether the shrinkage step was reported, which it frequently is not.
